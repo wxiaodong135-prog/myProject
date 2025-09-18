@@ -1,0 +1,149 @@
+.user-setup {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  background-color: #f5f5f5;
+}
+
+.setup-card {
+  width: 400px;
+  padding: 30px;
+  background-color: white;
+  border-radius: 10px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+}
+
+.setup-card h2 {
+  text-align: center;
+  margin-bottom: 30px;
+  color: #333;
+}
+
+.random-name-section {
+  margin-top: 7px;
+}
+
+.toggle-panel-btn {
+  font-size: 12px;
+  padding: 0;
+  color: #409eff;
+}
+
+.toggle-panel-btn i {
+  margin-right: 3px;
+}
+
+.name-panel {
+  margin-top: 10px;
+  padding: 15px;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e7f4 100%);
+  border-radius: 8px;
+  border: 1px solid #ebeef5;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.name-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.refresh-btn, .view-all-btn {
+  font-size: 12px;
+  border-radius: 15px;
+}
+
+.refresh-btn i, .view-all-btn i {
+  margin-right: 3px;
+}
+
+.suggested-name {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.name-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name-display .label {
+  font-size: 13px;
+  color: #606266;
+  font-weight: 500;
+}
+
+.name-tag {
+  cursor: pointer;
+  font-size: 13px;
+  padding: 0 10px;
+}
+
+.no-suggestion {
+  text-align: center;
+  color: #909399;
+  font-size: 13px;
+  padding: 10px 0;
+}
+
+.no-suggestion i {
+  margin-right: 5px;
+}
+
+.random-name-section .el-button {
+  font-size: 12px;
+  padding: 0;
+}
+
+.name-categories {
+  margin-top: 15px;
+}
+
+.name-category {
+  margin-bottom: 20px;
+}
+
+.name-category h4 {
+  margin: 0 0 10px 0;
+  color: #333;
+  font-weight: normal;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 5px;
+}
+
+.name-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.name-tag {
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.name-tag:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.used-name {
+  background-color: #fff7e6 !important;
+  border-color: #ffd591 !important;
+  color: #fa8c16 !important;
+}
+
+.used-label {
+  font-size: 10px;
+  margin-left: 3px;
+}
+
+.no-names {
+  text-align: center;
+  color: #999;
+  padding: 20px;
+}

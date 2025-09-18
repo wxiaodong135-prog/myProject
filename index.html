@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>一站式 · 娱乐工作台</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --primary:#6366f1;
+            --bg:#f5f7fa;
+            --card:#ffffff;
+            --text:#334155;
+            --sub:#64748b;
+            --shadow:0 8px 32px rgba(99,102,241,.15);
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+            background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);
+            font-family:'Noto Sans SC',sans-serif;
+            color:var(--text);
+            min-height:100vh;
+            padding:20px;
+        }
+        .container{
+            width:100%;
+            max-width:1200px;
+            margin:0 auto;
+        }
+        header {
+            text-align:center;
+            padding:30px 0;
+        }
+        h1{
+            font-weight:700;
+            font-size:28px;
+            margin-bottom:8px;
+            color:var(--primary);
+        }
+        .subtitle{
+            font-size:16px;
+            color:var(--sub);
+            margin-bottom:40px;
+        }
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+        .card{
+            background:var(--card);
+            border-radius:20px;
+            box-shadow:var(--shadow);
+            padding:28px 32px;
+            transition:transform .3s;
+            cursor:pointer;
+            border:1px solid #e2e8f0;
+            text-decoration:none;
+            color:inherit;
+            display:block;
+            text-align:center;
+        }
+        .card:hover{
+            transform:translateY(-6px);
+        }
+        .card h2{
+            font-size:20px;
+            margin-bottom:6px;
+        }
+        .card p{
+            font-size:14px;
+            color:var(--sub);
+            line-height: 1.5;
+        }
+        .icon{
+            font-size:32px;
+            margin-bottom:12px;
+        }
+        footer{
+            text-align:center;
+            font-size:13px;
+            color:var(--sub);
+            padding:20px 0;
+        }
+        
+        @media (max-width: 768px) {
+            .cards-container {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 16px;
+            }
+            .container {
+                padding: 0 10px;
+            }
+            body {
+                padding: 15px;
+            }
+            header {
+                padding: 20px 0;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 30px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .cards-container {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .card {
+                padding: 24px;
+            }
+            .card h2 {
+                font-size: 18px;
+            }
+            .card p {
+                font-size: 13px;
+            }
+            .icon {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>一站式 · 娱乐工作台</h1>
+            <p class="subtitle">工作、游戏、聊天，一站直达，效率与快乐并存</p>
+        </header>
+
+        <div class="cards-container">
+
+            <a class="card" href="http://192.144.225.145/file-convert-web/">
+                <div class="icon">🔄</div>
+                <h2>文件转换工具箱</h2>
+                <p>PDF分割、文档转换、图片压缩，一站式文件处理解决方案</p>
+            </a>
+
+            <a class="card" href="http://192.144.225.145/chat/">
+                <div class="icon">💬</div>
+                <h2>实时聊天室</h2>
+                <p>零延迟沟通，跨端畅聊，让灵感随时碰撞</p>
+            </a>
+
+            <a class="card" href="http://192.144.225.145/snake-game/">
+                <div class="icon">🐍</div>
+                <h2>多人贪吃蛇</h2>
+                <p>指尖微操，好友同屏竞技，重温经典快乐</p>
+            </a>
+
+            <a class="card" href="http://192.144.225.145/todo/">
+                <div class="icon">✅</div>
+                <h2>任务管理器</h2>
+                <p>轻量高效 · 多平台同步 · 让目标清晰可见</p>
+            </a>
+            
+            <!--<a class="card" href="http://129.204.45.65/QAtools/">
+                <div class="icon">📝</div>
+                <h2>软考在线答题系统</h2>
+                <p>覆盖近年真题与高频考点，智能组卷、即时解析、错题回顾，助你高效通关软考！</p>
+            </a>-->
+
+        </div>
+
+        <footer> 2025 轻量云工作台 · 打开即玩，用完即走</footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,171 @@
+.word-card {
+  position: relative;
+  width: 90%;
+  max-width: 500px;
+  margin: 20px auto;
+  padding: 30px;
+  background: white;
+  border-radius: var(--card-border-radius);
+  box-shadow: var(--card-shadow);
+  transform: translateY(100vh);
+  animation: slideUp var(--card-slide-duration) var(--ease-out-back) forwards;
+}
+
+@keyframes slideUp {
+  to {
+    transform: translateY(0);
+  }
+}
+
+.word-display {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 120px;
+  margin-bottom: 20px;
+}
+
+.word-letters {
+  display: flex;
+  justify-content: center;
+  font-family: var(--english-font);
+  font-weight: bold;
+  font-size: 48px;
+  text-align: center;
+}
+
+.letter {
+  opacity: 0;
+  transform: scale(0.8);
+  animation: letterFadeIn var(--letter-fade-duration) ease-out forwards;
+  animation-delay: calc(var(--delay) * 1ms);
+}
+
+@keyframes letterFadeIn {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.chinese-meaning {
+  font-family: var(--chinese-font);
+  font-size: 24px;
+  text-align: center;
+  color: #333;
+  margin: 20px 0;
+  opacity: 0;
+  transform: scale(1);
+  animation: heartbeat var(--heartbeat-duration) ease-out 2 alternate;
+  animation-delay: 400ms;
+  animation-fill-mode: forwards;
+}
+
+@keyframes heartbeat {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.copywriting {
+  font-family: var(--chinese-font);
+  font-size: 18px;
+  text-align: center;
+  color: #FF4D4F;
+  margin: 20px 0;
+  padding: 15px;
+  border-radius: 8px;
+  background-color: #fff5f5;
+  display: none;
+}
+
+.copywriting.show {
+  display: block;
+  animation: fadeIn 300ms ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.handwriting-container {
+  width: 90%;
+  margin: 20px auto;
+  text-align: center;
+}
+
+.handwriting-pad {
+  width: 100%;
+  height: 150px;
+  border: 1px dashed var(--handwriting-line);
+  background-color: var(--handwriting-bg);
+  border-radius: 8px;
+  margin-bottom: 20px;
+  position: relative;
+  touch-action: none;
+}
+
+.submit-button {
+  background-color: #ccc;
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  font-size: 18px;
+  border-radius: 30px;
+  cursor: not-allowed;
+  transition: background-color 300ms;
+}
+
+.submit-button.active {
+  background-color: var(--primary-color);
+  cursor: pointer;
+}
+
+.submit-button.active:hover {
+  background-color: #5555e5;
+}
+
+.feedback {
+  text-align: center;
+  margin: 20px 0;
+  min-height: 30px;
+}
+
+.feedback.correct {
+  color: var(--success-color);
+}
+
+.feedback.incorrect {
+  color: var(--error-color);
+  animation: shake 100ms;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+
+.particle-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}

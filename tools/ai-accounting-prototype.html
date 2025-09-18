@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI记账APP原型设计</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .prototype-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .prototype-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .prototype-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+        
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        /* 首页原型样式 */
+        .home-screen .balance-card {
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .balance-amount {
+            font-size: 32px;
+            font-weight: 700;
+            margin: 10px 0;
+        }
+        
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-amount {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #777;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            background: #f0f4ff;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .action-btn:hover {
+            background: #e1e8ff;
+        }
+        
+        .action-btn i {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #667eea;
+        }
+        
+        .action-btn span {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .recent-transactions h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .transaction-list {
+            list-style: none;
+        }
+        
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+        
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+        
+        .transaction-icon.expense {
+            background: #ffeaea;
+            color: #ff6b6b;
+        }
+        
+        .transaction-icon.income {
+            background: #e8f7f0;
+            color: #43cea2;
+        }
+        
+        .transaction-details {
+            flex: 1;
+        }
+        
+        .transaction-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .transaction-time {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .transaction-amount {
+            font-weight: 600;
+        }
+        
+        .expense .transaction-amount {
+            color: #ff6b6b;
+        }
+        
+        .income .transaction-amount {
+            color: #43cea2;
+        }
+        
+        /* 记账页面原型样式 */
+        .add-transaction-screen .amount-input {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .amount-input .currency {
+            font-size: 24px;
+            color: #333;
+        }
+        
+        .amount-input .amount {
+            font-size: 48px;
+            font-weight: 700;
+            border: none;
+            outline: none;
+            width: 200px;
+            text-align: center;
+        }
+        
+        .numpad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .numpad-btn {
+            height: 60px;
+            border: none;
+            border-radius: 10px;
+            background: #f5f7fa;
+            font-size: 24px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .numpad-btn:hover {
+            background: #e2e8f0;
+        }
+        
+        .numpad-btn.operator {
+            background: #667eea;
+            color: white;
+        }
+        
+        .numpad-btn.operator:hover {
+            background: #5a6fd8;
+        }
+        
+        .transaction-form {
+            margin-top: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        .category-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .category-item:hover, .category-item.active {
+            background: #f0f4ff;
+        }
+        
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 5px;
+            font-size: 18px;
+        }
+        
+        .category-name {
+            font-size: 12px;
+            color: #333;
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+        
+        /* AI聊天记账页面原型样式 */
+        .ai-chat-screen {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            max-width: 80%;
+        }
+        
+        .user-message {
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .ai-message {
+            margin-right: auto;
+        }
+        
+        .message-bubble {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 18px;
+            font-size: 14px;
+        }
+        
+        .user-bubble {
+            background: #667eea;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        
+        .ai-bubble {
+            background: #eef2f7;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 24px;
+            font-size: 14px;
+        }
+        
+        .chat-input button {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            border: none;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+        }
+        
+        /* 统计页面原型样式 */
+        .stats-screen .chart-container {
+            height: 200px;
+            background: #f0f4ff;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            padding: 10px;
+        }
+        
+        .chart-bar {
+            width: 30px;
+            background: linear-gradient(to top, #667eea, #764ba2);
+            border-radius: 4px 4px 0 0;
+        }
+        
+        .chart-label {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 5px;
+            color: #666;
+        }
+        
+        .expense-categories {
+            margin-top: 20px;
+        }
+        
+        .category-progress {
+            margin-bottom: 15px;
+        }
+        
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        
+        .category-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .category-percent {
+            color: #666;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: #eef2f7;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 4px;
+        }
+        
+        /* 预算页面原型样式 */
+        .budget-screen .budget-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .budget-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .budget-title {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .budget-amount {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .budget-progress {
+            height: 10px;
+            background: #eef2f7;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+        
+        .budget-progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #43cea2, #185a9d);
+            border-radius: 5px;
+        }
+        
+        .budget-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        
+        .budget-used {
+            color: #ff6b6b;
+        }
+        
+        .budget-remaining {
+            color: #43cea2;
+        }
+        
+        /* 设置页面原型样式 */
+        .settings-screen .setting-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+        
+        .setting-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f4ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: #667eea;
+        }
+        
+        .setting-content {
+            flex: 1;
+        }
+        
+        .setting-title {
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 3px;
+        }
+        
+        .setting-desc {
+            font-size: 12px;
+            color: #777;
+        }
+        
+        .setting-action {
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI智能记账APP原型设计</h1>
+        
+        <div class="prototype-grid">
+            <!-- 首页原型 -->
+            <div class="prototype-card home-screen">
+                <div class="card-header">
+                    <i class="fas fa-home"></i> 首页
+                </div>
+                <div class="card-body">
+                    <div class="balance-card">
+                        <div class="balance-label">账户余额</div>
+                        <div class="balance-amount">¥8,654.80</div>
+                        <div class="balance-label">本月支出 ¥2,345.60</div>
+                    </div>
+                    
+                    <div class="stats-container">
+                        <div class="stat-item">
+                            <div class="stat-amount">¥3,200.00</div>
+                            <div class="stat-label">收入</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-amount">¥2,345.60</div>
+                            <div class="stat-label">支出</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-amount">¥854.40</div>
+                            <div class="stat-label">结余</div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <div class="action-btn">
+                            <i class="fas fa-comment-dollar"></i>
+                            <span>AI记账</span>
+                        </div>
+                        <div class="action-btn">
+                            <i class="fas fa-calculator"></i>
+                            <span>手动记账</span>
+                        </div>
+                        <div class="action-btn">
+                            <i class="fas fa-chart-pie"></i>
+                            <span>统计分析</span>
+                        </div>
+                        <div class="action-btn">
+                            <i class="fas fa-wallet"></i>
+                            <span>预算管理</span>
+                        </div>
+                    </div>
+                    
+                    <div class="recent-transactions">
+                        <h3>近期交易</h3>
+                        <ul class="transaction-list">
+                            <li class="transaction-item expense">
+                                <div class="transaction-icon expense">
+                                    <i class="fas fa-utensils"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <div class="transaction-name">餐厅消费</div>
+                                    <div class="transaction-time">今天 12:30</div>
+                                </div>
+                                <div class="transaction-amount">-¥86.50</div>
+                            </li>
+                            <li class="transaction-item income">
+                                <div class="transaction-icon income">
+                                    <i class="fas fa-yen-sign"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <div class="transaction-name">工资收入</div>
+                                    <div class="transaction-time">昨天</div>
+                                </div>
+                                <div class="transaction-amount">+¥8,000.00</div>
+                            </li>
+                            <li class="transaction-item expense">
+                                <div class="transaction-icon expense">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="transaction-details">
+                                    <div class="transaction-name">超市购物</div>
+                                    <div class="transaction-time">前天</div>
+                                </div>
+                                <div class="transaction-amount">-¥156.80</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI聊天记账页面原型 -->
+            <div class="prototype-card ai-chat-screen">
+                <div class="card-header">
+                    <i class="fas fa-robot"></i> AI聊天记账
+                </div>
+                <div class="card-body">
+                    <div class="chat-messages">
+                        <div class="message ai-message">
+                            <div class="message-bubble ai-bubble">
+                                您好！我是您的AI记账助手，有什么可以帮助您的吗？
+                            </div>
+                        </div>
+                        <div class="message user-message">
+                            <div class="message-bubble user-bubble">
+                                我刚才买了杯咖啡花了28元
+                            </div>
+                        </div>
+                        <div class="message ai-message">
+                            <div class="message-bubble ai-bubble">
+                                已为您记录：<br>
+                                类别：餐饮<br>
+                                金额：¥28.00<br>
+                                时间：今天 14:30<br>
+                                是否正确？
+                            </div>
+                        </div>
+                        <div class="message user-message">
+                            <div class="message-bubble user-bubble">
+                                对的，帮我记一下
+                            </div>
+                        </div>
+                        <div class="message ai-message">
+                            <div class="message-bubble ai-bubble">
+                                好的，已为您记录这笔消费。您本月餐饮支出已达¥420，比上月同期增加15%。
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input">
+                        <input type="text" placeholder="请输入记账信息...">
+                        <button><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 手动记账页面原型 -->
+            <div class="prototype-card add-transaction-screen">
+                <div class="card-header">
+                    <i class="fas fa-calculator"></i> 手动记账
+                </div>
+                <div class="card-body">
+                    <div class="amount-input">
+                        <span class="currency">¥</span>
+                        <input type="text" class="amount" value="0.00" readonly>
+                    </div>
+                    
+                    <div class="numpad">
+                        <button class="numpad-btn">1</button>
+                        <button class="numpad-btn">2</button>
+                        <button class="numpad-btn">3</button>
+                        <button class="numpad-btn">4</button>
+                        <button class="numpad-btn">5</button>
+                        <button class="numpad-btn">6</button>
+                        <button class="numpad-btn">7</button>
+                        <button class="numpad-btn">8</button>
+                        <button class="numpad-btn">9</button>
+                        <button class="numpad-btn">.</button>
+                        <button class="numpad-btn">0</button>
+                        <button class="numpad-btn operator">⌫</button>
+                    </div>
+                    
+                    <div class="transaction-form">
+                        <div class="form-group">
+                            <label class="form-label">交易类型</label>
+                            <div class="category-grid">
+                                <div class="category-item active">
+                                    <div class="category-icon" style="background: #ffeaea; color: #ff6b6b;">
+                                        <i class="fas fa-minus"></i>
+                                    </div>
+                                    <div class="category-name">支出</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="category-icon" style="background: #e8f7f0; color: #43cea2;">
+                                        <i class="fas fa-plus"></i>
+                                    </div>
+                                    <div class="category-name">收入</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">类别</label>
+                            <div class="category-grid">
+                                <div class="category-item active">
+                                    <div class="category-icon">
+                                        <i class="fas fa-utensils"></i>
+                                    </div>
+                                    <div class="category-name">餐饮</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="category-icon">
+                                        <i class="fas fa-shopping-cart"></i>
+                                    </div>
+                                    <div class="category-name">购物</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="category-icon">
+                                        <i class="fas fa-car"></i>
+                                    </div>
+                                    <div class="category-name">交通</div>
+                                </div>
+                                <div class="category-item">
+                                    <div class="category-icon">
+                                        <i class="fas fa-home"></i>
+                                    </div>
+                                    <div class="category-name">住房</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">备注</label>
+                            <input type="text" class="form-input" placeholder="请输入备注信息">
+                        </div>
+                        
+                        <button class="submit-btn">
+                            <i class="fas fa-save"></i> 保存记录
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 统计分析页面原型 -->
+            <div class="prototype-card stats-screen">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar"></i> 统计分析
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <div class="chart-item">
+                            <div class="chart-bar" style="height: 60%;"></div>
+                            <div class="chart-label">周一</div>
+                        </div>
+                        <div class="chart-item">
+                            <div class="chart-bar" style="height: 80%;"></div>
+                            <div class="chart-label">周二</div>
+                        </div>
+                        <div class="chart-item">
+                            <div class="chart-bar" style="height: 40%;"></div>
+                            <div class="chart-label">周三</div>
+                        </div>
+                        <div class="chart-item">
+                            <div class="chart-bar" style="height: 70%;"></div>
+                            <div class="chart-label">周四</div>
+                        </div>
+                        <div class="chart-item">
+                            <div class="chart-bar" style="height: 90%;"></div>
+                            <div class="chart-label">周五</div>
+                        </div>
+                        <div class="chart-item">
+                            <div class="chart-bar" style="height: 30%;"></div>
+                            <div class="chart-label">周六</div>
+                        </div>
+                        <div class="chart-item">
+                            <div class="chart-bar" style="height: 50%;"></div>
+                            <div class="chart-label">周日</div>
+                        </div>
+                    </div>
+                    
+                    <div class="expense-categories">
+                        <h3>支出类别</h3>
+                        <div class="category-progress">
+                            <div class="category-header">
+                                <div class="category-name">餐饮</div>
+                                <div class="category-percent">32%</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 32%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="category-progress">
+                            <div class="category-header">
+                                <div class="category-name">购物</div>
+                                <div class="category-percent">25%</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 25%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="category-progress">
+                            <div class="category-header">
+                                <div class="category-name">交通</div>
+                                <div class="category-percent">18%</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 18%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="category-progress">
+                            <div class="category-header">
+                                <div class="category-name">娱乐</div>
+                                <div class="category-percent">15%</div>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 15%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 预算管理页面原型 -->
+            <div class="prototype-card budget-screen">
+                <div class="card-header">
+                    <i class="fas fa-wallet"></i> 预算管理
+                </div>
+                <div class="card-body">
+                    <div class="budget-card">
+                        <div class="budget-header">
+                            <div class="budget-title">月度总预算</div>
+                            <div class="budget-amount">¥5,000.00</div>
+                        </div>
+                        <div class="budget-progress">
+                            <div class="budget-progress-fill" style="width: 67%"></div>
+                        </div>
+                        <div class="budget-stats">
+                            <div class="budget-used">已用 ¥3,350.00</div>
+                            <div class="budget-remaining">剩余 ¥1,650.00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="budget-card">
+                        <div class="budget-header">
+                            <div class="budget-title">餐饮预算</div>
+                            <div class="budget-amount">¥1,200.00</div>
+                        </div>
+                        <div class="budget-progress">
+                            <div class="budget-progress-fill" style="width: 95%; background: linear-gradient(90deg, #ff6b6b, #ffa502)"></div>
+                        </div>
+                        <div class="budget-stats">
+                            <div class="budget-used">已用 ¥1,140.00</div>
+                            <div class="budget-remaining" style="color: #ff6b6b;">超支 ¥60.00</div>
+                        </div>
+                    </div>
+                    
+                    <div class="budget-card">
+                        <div class="budget-header">
+                            <div class="budget-title">购物预算</div>
+                            <div class="budget-amount">¥1,500.00</div>
+                        </div>
+                        <div class="budget-progress">
+                            <div class="budget-progress-fill" style="width: 42%; background: linear-gradient(90deg, #43cea2, #185a9d)"></div>
+                        </div>
+                        <div class="budget-stats">
+                            <div class="budget-used">已用 ¥630.00</div>
+                            <div class="budget-remaining">剩余 ¥870.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 设置页面原型 -->
+            <div class="prototype-card settings-screen">
+                <div class="card-header">
+                    <i class="fas fa-cog"></i> 设置
+                </div>
+                <div class="card-body">
+                    <div class="setting-item">
+                        <div class="setting-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="setting-content">
+                            <div class="setting-title">个人资料</div>
+                            <div class="setting-desc">头像、昵称、联系方式</div>
+                        </div>
+                        <div class="setting-action">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-icon">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div class="setting-content">
+                            <div class="setting-title">提醒设置</div>
+                            <div class="setting-desc">每日记账提醒、预算超支提醒</div>
+                        </div>
+                        <div class="setting-action">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="setting-content">
+                            <div class="setting-title">AI助手设置</div>
+                            <div class="setting-desc">语音识别、智能分类、个性化</div>
+                        </div>
+                        <div class="setting-action">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="setting-content">
+                            <div class="setting-title">数据同步</div>
+                            <div class="setting-desc">云备份、多设备同步</div>
+                        </div>
+                        <div class="setting-action">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <div class="setting-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="setting-content">
+                            <div class="setting-title">隐私与安全</div>
+                            <div class="setting-desc">密码设置、指纹解锁</div>
+                        </div>
+                        <div class="setting-action">
+                            <i class="fas fa-chevron-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

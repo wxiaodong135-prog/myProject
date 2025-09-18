@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI术语动态可视化</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#3B82F6',
+            secondary: '#10B981',
+            accent: '#8B5CF6',
+            dark: '#1E293B',
+            light: '#F8FAFC'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .term-node {
+        @apply cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-lg select-none;
+      }
+      .term-active {
+        @apply scale-125 ring-4 ring-accent shadow-xl z-10;
+      }
+      .connection-line {
+        @apply absolute bg-gray-300 z-0 transition-all duration-500 ease-in-out;
+        transform-origin: 0 50%;
+      }
+      .connection-line-highlighted {
+        @apply bg-accent scale-x-125;
+      }
+      .info-card {
+        @apply bg-white rounded-xl shadow-2xl p-6 absolute z-50 max-w-md transition-all duration-300 opacity-0 translate-y-4 pointer-events-none;
+      }
+      .info-card-visible {
+        @apply opacity-100 translate-y-0 pointer-events-auto;
+      }
+      .related-node {
+        @apply filter brightness-130 z-10;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-light to-gray-100 min-h-screen font-sans text-dark">
+  <!-- 顶部导航 -->
+  <header class="sticky top-0 bg-white/80 backdrop-blur-md shadow-sm z-40 transition-all duration-300">
+    <div class="container mx-auto px-4 py-3 flex flex-wrap gap-2 justify-center md:justify-start">
+      <button class="category-btn px-4 py-2 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors active" data-category="all">全部术语</button>
+      <button class="category-btn px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors" data-category="basic">基础前提</button>
+      <button class="category-btn px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors" data-category="nn">神经网络</button>
+      <button class="category-btn px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors" data-category="optim">参数优化</button>
+      <button class="category-btn px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors" data-category="model">模型演进</button>
+      <button class="category-btn px-4 py-2 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors" data-category="large">大模型</button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto px-4 py-8 relative">
+    <!-- 术语关系图谱容器 -->
+    <div id="graph-container" class="w-full h-[600px] md:h-[700px] relative border border-gray-200 rounded-xl bg-white/50 overflow-hidden">
+      <!-- 加载提示 -->
+      <div id="loading-indicator" class="absolute inset-0 flex items-center justify-center bg-white/70 z-50">
+        <div class="flex flex-col items-center">
+          <div class="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin mb-3"></div>
+          <p class="text-gray-600">加载术语图谱中...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 动态信息卡片 -->
+    <div id="info-card" class="info-card">
+      <button id="close-card" class="absolute top-3 right-3 text-gray-400 hover:text-gray-600 transition-colors">
+        <i class="fa fa-times"></i>
+      </button>
+      <h3 id="term-title" class="text-xl font-bold text-primary mb-2"></h3>
+      <p id="term-desc" class="text-gray-700 mb-3"></p>
+      <div id="term-relations" class="text-sm text-gray-500">
+        <span class="font-medium">关联术语：</span>
+        <span id="related-terms"></span>
+      </div>
+      <div id="term-visual" class="mt-4 rounded-lg overflow-hidden border border-gray-200"></div>
+    </div>
+  </main>
+
+  <!-- 右侧控制栏 -->
+  <aside class="fixed right-4 top-1/2 -translate-y-1/2 bg-white rounded-lg shadow-lg p-4 z-30 hidden md:block transition-all duration-300">
+    <div class="mb-4">
+      <label class="block text-sm font-medium text-gray-600 mb-1">动画速度</label>
+      <input type="range" id="animation-speed" min="1" max="10" value="5" class="w-full accent-primary">
+    </div>
+    <div class="mb-4">
+      <label class="block text-sm font-medium text-gray-600 mb-1">显示关联</label>
+      <div class="flex items-center gap-2">
+        <button id="show-relations" class="px-3 py-1 bg-primary text-white rounded text-sm hover:bg-primary/90 transition-colors">显示</button>
+        <button id="hide-relations" class="px-3 py-1 bg-gray-200 text-gray-700 rounded text-sm hover:bg-gray-300 transition-colors">隐藏</button>
+      </div>
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-600 mb-1">难度级别</label>
+      <select id="difficulty" class="w-full border border-gray-300 rounded p-1 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
+        <option value="simple">基础（简单解释）</option>
+        <option value="medium" selected>中等（详细解释）</option>
+        <option value="advanced">高级（专业术语）</option>
+      </select>
+    </div>
+  </aside>
+
+  <!-- 移动端控制栏 -->
+  <div class="md:hidden fixed bottom-0 left-0 right-0 bg-white shadow-lg p-3 z-30">
+    <div class="flex justify-around items-center">
+      <button id="mobile-show-relations" class="flex flex-col items-center text-sm text-gray-600">
+        <i class="fa fa-link mb-1"></i>
+        <span>关联</span>
+      </button>
+      <button id="mobile-difficulty" class="flex flex-col items-center text-sm text-gray-600">
+        <i class="fa fa-graduation-cap mb-1"></i>
+        <span>难度</span>
+      </button>
+      <button id="mobile-reset" class="flex flex-col items-center text-sm text-gray-600">
+        <i class="fa fa-refresh mb-1"></i>
+        <span>重置</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // 工具函数：节流处理
+    function throttle(func, limit) {
+      let inThrottle;
+      return function() {
+        const args = arguments;
+        const context = this;
+        if (!inThrottle) {
+          func.apply(context, args);
+          inThrottle = true;
+          setTimeout(() => inThrottle = false, limit);
+        }
+      }
+    }
+
+    // 术语数据
+    const terms = [
+      {
+        id: "function",
+        name: "函数",
+        category: "basic",
+        desc: "描述输入与输出映射关系的数学表达式，是AI模型的基础，通过组合简单函数可表达复杂规律。",
+        advancedDesc: "从集合论角度定义为定义域到值域的映射关系，AI中用于描述特征变换与决策逻辑。",
+        relations: ["符号主义", "连接主义", "神经网络"],
+        icon: "fa-calculator",
+        color: "#3B82F6",
+        position: { x: 200, y: 150 }
+      },
+      {
+        id: "symbolism",
+        name: "符号主义",
+        category: "basic",
+        desc: "早期AI思路，试图用精确的逻辑规则和符号表达知识，如数学公式和逻辑推理。",
+        advancedDesc: "基于一阶谓词逻辑的AI范式，强调显式知识表示与符号操作，代表系统如专家系统。",
+        relations: ["函数", "连接主义"],
+        icon: "fa-code-fork",
+        color: "#6366F1",
+        position: { x: 100, y: 250 }
+      },
+      {
+        id: "connectionism",
+        name: "连接主义",
+        category: "basic",
+        desc: "现代AI主流思路，通过神经网络的连接结构模拟人脑，不追求精确规则，而是通过数据学习规律。",
+        advancedDesc: "基于分布式表示的AI范式，通过多层非线性变换逼近复杂函数，核心是端到端学习。",
+        relations: ["函数", "符号主义", "神经网络"],
+        icon: "fa-sitemap",
+        color: "#6366F1",
+        position: { x: 300, y: 250 }
+      },
+      {
+        id: "neural-network",
+        name: "神经网络",
+        category: "nn",
+        desc: "由大量神经元连接组成的网络结构，通过多层计算实现从输入到输出的映射，是AI模型的基础架构。",
+        advancedDesc: "由输入层、隐藏层和输出层构成的有向图模型，通过权重参数优化实现非线性函数拟合。",
+        relations: ["神经元", "输入层", "隐藏层", "输出层", "前向传播"],
+        icon: "fa-brain",
+        color: "#10B981",
+        position: { x: 500, y: 150 }
+      },
+      {
+        id: "neuron",
+        name: "神经元",
+        category: "nn",
+        desc: "神经网络的基本单元，接收多个输入信号，通过加权求和与激活函数处理后输出信号。",
+        advancedDesc: "模拟生物神经元的计算单元，数学表达为y=σ(w·x+b)，其中σ为激活函数。",
+        relations: ["神经网络", "激活函数"],
+        icon: "fa-circle",
+        color: "#10B981",
+        position: { x: 450, y: 250 }
+      },
+      {
+        id: "input-layer",
+        name: "输入层",
+        category: "nn",
+        desc: "神经网络的第一层，接收原始数据输入（如图像像素、文本向量），直接传递给隐藏层。",
+        advancedDesc: "网络的数据入口层，神经元数量与输入特征维度一致，无参数学习仅负责数据传递。",
+        relations: ["神经网络", "隐藏层"],
+        icon: "fa-sign-in",
+        color: "#10B981",
+        position: { x: 550, y: 250 }
+      },
+      {
+        id: "hidden-layer",
+        name: "隐藏层",
+        category: "nn",
+        desc: "位于输入层和输出层之间的网络层，负责提取和转换特征，层数和神经元数量决定网络能力。",
+        advancedDesc: "实现特征非线性变换的核心层，通过多层叠加可表达复杂特征空间映射。",
+        relations: ["神经网络", "输入层", "输出层"],
+        icon: "fa-layer-group",
+        color: "#10B981",
+        position: { x: 650, y: 250 }
+      },
+      {
+        id: "output-layer",
+        name: "输出层",
+        category: "nn",
+        desc: "神经网络的最后一层，输出模型的预测结果（如分类标签、回归值）。",
+        advancedDesc: "网络的决策输出层，神经元数量与任务目标维度一致，激活函数根据任务类型选择。",
+        relations: ["神经网络", "隐藏层", "前向传播"],
+        icon: "fa-sign-out",
+        color: "#10B981",
+        position: { x: 750, y: 250 }
+      },
+      {
+        id: "forward-prop",
+        name: "前向传播",
+        category: "nn",
+        desc: "神经网络的计算过程，从输入层开始，依次通过各层计算，最终在输出层得到预测结果。",
+        advancedDesc: "信号从输入到输出的正向传递过程，通过矩阵乘法与激活函数实现特征变换。",
+        relations: ["神经网络", "输出层", "反向传播"],
+        icon: "fa-arrow-right",
+        color: "#10B981",
+        position: { x: 600, y: 350 }
+      },
+      {
+        id: "activation",
+        name: "激活函数",
+        category: "nn",
+        desc: "给神经元引入非线性特性的函数，使神经网络能拟合复杂的非线性关系。",
+        advancedDesc: "对神经元加权和进行非线性变换的函数，如ReLU、Sigmoid等，解决线性模型表达能力不足问题。",
+        relations: ["神经元", "神经网络"],
+        icon: "fa-curve-square",
+        color: "#10B981",
+        position: { x: 450, y: 350 }
+      },
+      {
+        id: "params",
+        name: "参数(w、b)",
+        category: "optim",
+        desc: "神经网络中的权重(w)和偏置(b)，决定了输入到输出的映射关系，通过训练不断优化。",
+        advancedDesc: "模型学习的核心变量，权重表示特征重要性，偏置调整激活阈值，共同决定函数映射关系。",
+        relations: ["损失函数", "梯度下降"],
+        icon: "fa-sliders",
+        color: "#F59E0B",
+        position: { x: 200, y: 400 }
+      },
+      {
+        id: "loss-function",
+        name: "损失函数",
+        category: "optim",
+        desc: "衡量模型预测结果与真实结果差距的函数，训练目标是最小化损失函数的值。",
+        advancedDesc: "量化预测误差的数学函数，如均方误差、交叉熵等，是参数优化的目标函数。",
+        relations: ["参数(w、b)", "梯度下降", "均方误差"],
+        icon: "fa-chart-line",
+        color: "#F59E0B",
+        position: { x: 300, y: 400 }
+      },
+      {
+        id: "mse",
+        name: "均方误差",
+        category: "optim",
+        desc: "常用的损失函数之一，计算预测值与真实值差值的平方的平均值，用于回归问题。",
+        advancedDesc: "定义为MSE=E[(y-ŷ)²]，具有连续可导特性，便于梯度计算，对异常值敏感。",
+        relations: ["损失函数", "导数"],
+        icon: "fa-square-root-variable",
+        color: "#F59E0B",
+        position: { x: 400, y: 400 }
+      },
+      {
+        id: "derivative",
+        name: "导数",
+        category: "optim",
+        desc: "表示函数在某一点的变化率，在AI中用于计算参数对损失函数的影响程度。",
+        advancedDesc: "函数在某点的瞬时变化率，用于梯度计算，反映参数微小变化对损失的影响幅度。",
+        relations: ["损失函数", "梯度下降", "偏导数"],
+        icon: "fa-calculator",
+        color: "#F59E0B",
+        position: { x: 200, y: 500 }
+      },
+      {
+        id: "gradient",
+        name: "梯度下降",
+        category: "optim",
+        desc: "优化参数的核心算法，沿着损失函数梯度下降的方向调整参数，逐步找到使损失最小的参数组合。",
+        advancedDesc: "基于一阶导数的优化方法，通过迭代更新参数w=w-η∇L，其中η为学习率，∇L为损失梯度。",
+        relations: ["参数(w、b)", "损失函数", "反向传播"],
+        icon: "fa-arrow-down",
+        color: "#F59E0B",
+        position: { x: 300, y: 500 }
+      },
+      {
+        id: "backprop",
+        name: "反向传播",
+        category: "optim",
+        desc: "计算梯度的高效算法，从输出层开始反向计算各层参数对损失函数的影响，为梯度下降提供依据。",
+        advancedDesc: "基于链式法则的梯度计算方法，从输出层误差反向传播至输入层，高效计算各参数的偏导数。",
+        relations: ["神经网络", "梯度下降", "前向传播"],
+        icon: "fa-arrow-left",
+        color: "#F59E0B",
+        position: { x: 400, y: 500 }
+      },
+      {
+        id: "cnn",
+        name: "CNN",
+        category: "model",
+        desc: "卷积神经网络，擅长处理图像等网格结构数据，通过卷积操作提取局部特征，减少参数数量。",
+        advancedDesc: "基于局部感受野和权值共享的深度网络，通过卷积层、池化层实现空间特征提取，适用于视觉任务。",
+        relations: ["卷积核", "池化层", "全连接层"],
+        icon: "fa-image",
+        color: "#EC4899",
+        position: { x: 600, y: 450 }
+      },
+      {
+        id: "rnn",
+        name: "RNN",
+        category: "model",
+        desc: "循环神经网络，用于处理序列数据（如文本、语音），通过循环结构保留历史信息。",
+        advancedDesc: "具有时间递归结构的网络，隐藏状态包含历史信息，适用于序列建模，但存在长程依赖问题。",
+        relations: ["LSTM", "GRU", "Transformer"],
+        icon: "fa-repeat",
+        color: "#EC4899",
+        position: { x: 700, y: 450 }
+      },
+      {
+        id: "lstm",
+        name: "LSTM",
+        category: "model",
+        desc: "长短期记忆网络，RNN的改进版本，通过门控机制解决长序列依赖问题，能更好地记住长期信息。",
+        advancedDesc: "包含输入门、遗忘门和输出门的循环单元，通过细胞状态控制信息流动，缓解梯度消失问题。",
+        relations: ["RNN", "GRU"],
+        icon: "fa-clock-rotate-left",
+        color: "#EC4899",
+        position: { x: 800, y: 450 }
+      },
+      {
+        id: "transformer",
+        name: "Transformer",
+        category: "model",
+        desc: "基于自注意力机制的模型，并行计算能力强，能有效捕捉长距离依赖，是现代大模型的基础架构。",
+        advancedDesc: "采用编码器-解码器架构的深度网络，核心是自注意力机制，摆脱RNN的序列依赖，支持并行训练。",
+        relations: ["自注意力机制", "多头注意力", "编码器-解码器架构"],
+        icon: "fa-exchange",
+        color: "#EC4899",
+        position: { x: 700, y: 550 }
+      },
+      {
+        id: "attention",
+        name: "自注意力机制",
+        category: "model",
+        desc: "Transformer的核心机制，能让模型在处理序列时关注不同位置的重要信息，类似人类的注意力。",
+        advancedDesc: "通过计算序列内部元素的关联权重实现上下文建模，数学上表现为Query、Key、Value的矩阵运算。",
+        relations: ["Transformer", "多头注意力"],
+        icon: "fa-eye",
+        color: "#EC4899",
+        position: { x: 800, y: 550 }
+      },
+      {
+        id: "large-model",
+        name: "大模型",
+        category: "large",
+        desc: "具有海量参数（亿级至万亿级）的AI模型，通过大规模数据训练，能实现复杂的理解和生成任务。",
+        advancedDesc: "基于Transformer架构的超大参数模型，通过预训练+微调范式实现通用人工智能能力，依赖大规模算力。",
+        relations: ["预训练", "海量参数", "算力"],
+        icon: "fa-server",
+        color: "#8B5CF6",
+        position: { x: 500, y: 600 }
+      },
+      {
+        id: "pretrain",
+        name: "预训练",
+        category: "large",
+        desc: "大模型的训练阶段，在海量通用数据上训练模型，使其学习基础语言知识和世界规律。",
+        advancedDesc: "在大规模无标注数据上进行的初始训练过程，学习通用特征表示，为下游任务提供基础能力。",
+        relations: ["大模型", "微调"],
+        icon: "fa-download",
+        color: "#8B5CF6",
+        position: { x: 600, y: 600 }
+      },
+      {
+        id: "massive-params",
+        name: "海量参数",
+        category: "large",
+        desc: "大模型的显著特征，参数数量达到亿级甚至万亿级，是模型具备强大能力的重要基础。",
+        advancedDesc: "模型中可学习参数的规模，通常与模型能力正相关，万亿级参数是当前大模型的典型特征。",
+        relations: ["大模型", "算力"],
+        icon: "fa-cubes-stacked",
+        color: "#8B5CF6",
+        position: { x: 700, y: 600 }
+      }
+    ];
+
+    // 全局变量
+    const graphContainer = document.getElementById('graph-container');
+    const infoCard = document.getElementById('info-card');
+    const termTitle = document.getElementById('term-title');
+    const termDesc = document.getElementById('term-desc');
+    const relatedTerms = document.getElementById('related-terms');
+    const termVisual = document.getElementById('term-visual');
+    const animationSpeed = document.getElementById('animation-speed');
+    const difficulty = document.getElementById('difficulty');
+    const loadingIndicator = document.getElementById('loading-indicator');
+    const closeCard = document.getElementById('close-card');
+
+    // 存储所有节点元素和连接线
+    const termElements = {};
+    const connectionLines = new Map(); // 使用Map存储连接线，便于查找
+    let animationFrameId = null;
+    let currentAnimationSpeed = 5;
+
+    // 初始化函数
+    function init() {
+      // 创建术语节点
+      createTermNodes();
+
+      // 延迟创建连接线，提升初始加载体验
+      setTimeout(() => {
+        createConnectionLines();
+        // 隐藏加载指示器
+        loadingIndicator.classList.add('opacity-0', 'pointer-events-none');
+        loadingIndicator.style.transition = 'opacity 0.5s ease-out';
+        setTimeout(() => loadingIndicator.style.display = 'none', 500);
+      }, 300);
+
+      // 绑定事件监听
+      bindEvents();
+    }
+
+    // 创建术语节点
+    function createTermNodes() {
+      terms.forEach(term => {
+        const node = document.createElement('div');
+        node.id = term.id;
+        node.className = `term-node absolute rounded-full flex items-center justify-center w-16 h-16 md:w-20 md:h-20 text-white font-medium text-sm md:text-base`;
+        node.style.left = `${term.position.x}px`;
+        node.style.top = `${term.position.y}px`;
+        node.style.backgroundColor = term.color;
+        node.innerHTML = `<i class="fa ${term.icon} mr-1"></i>${term.name}`;
+        node.setAttribute('data-category', term.category);
+        node.setAttribute('data-name', term.name);
+
+        // 点击事件
+        node.addEventListener('click', () => showTermInfo(term));
+
+        graphContainer.appendChild(node);
+        termElements[term.id] = node;
+      });
+    }
+
+    // 创建术语间的连接线 - 优化版本
+    function createConnectionLines() {
+      // 清除现有连接线
+      connectionLines.forEach(line => line.remove());
+      connectionLines.clear();
+
+      terms.forEach(term => {
+        term.relations.forEach(relationName => {
+          // 找到关联术语
+          const relationTerm = terms.find(t => t.name === relationName);
+          if (!relationTerm) return;
+
+          // 避免重复创建，使用排序后的ID作为键
+          const ids = [term.id, relationTerm.id].sort();
+          const lineId = `line-${ids[0]}-${ids[1]}`;
+
+          // 如果已存在则跳过
+          if (connectionLines.has(lineId)) return;
+
+          const fromNode = termElements[term.id];
+          const toNode = termElements[relationTerm.id];
+
+          // 计算位置
+          const fromX = fromNode.offsetLeft + fromNode.offsetWidth / 2;
+          const fromY = fromNode.offsetTop + fromNode.offsetHeight / 2;
+          const toX = toNode.offsetLeft + toNode.offsetWidth / 2;
+          const toY = toNode.offsetTop + toNode.offsetHeight / 2;
+
+          // 创建线
+          const line = document.createElement('div');
+          line.id = lineId;
+          line.className = 'connection-line';
+
+          // 计算线的长度和角度
+          const length = Math.sqrt(Math.pow(toX - fromX, 2) + Math.pow(toY - fromY, 2));
+          const angle = Math.atan2(toY - fromY, toX - fromX) * 180 / Math.PI;
+
+          // 设置线的位置和样式
+          line.style.width = `${length}px`;
+          line.style.height = '2px';
+          line.style.left = `${fromX}px`;
+          line.style.top = `${fromY}px`;
+          line.style.transform = `rotate(${angle}deg)`;
+          line.style.opacity = 0.3;
+          line.dataset.source = term.id;
+          line.dataset.target = relationTerm.id;
+
+          graphContainer.appendChild(line);
+          connectionLines.set(lineId, line);
+        });
+      });
+    }
+
+    // 显示术语信息
+    function showTermInfo(term) {
+      // 取消之前的动画帧
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+
+      // 更新节点样式
+      document.querySelectorAll('.term-node').forEach(node => {
+        node.classList.remove('term-active', 'related-node');
+      });
+
+      const currentNode = document.getElementById(term.id);
+      currentNode.classList.add('term-active');
+
+      // 更新信息卡片
+      termTitle.textContent = term.name;
+      termDesc.textContent = difficulty.value === 'advanced' ? term.advancedDesc :
+                            difficulty.value === 'simple' ? term.desc.split('。')[0] + '。' : term.desc;
+
+      // 显示关联术语
+      relatedTerms.innerHTML = term.relations.join('、');
+
+      // 生成可视化内容
+      generateVisual(term);
+
+      // 定位信息卡片
+      positionInfoCard(currentNode);
+
+      // 显示卡片
+      infoCard.classList.add('info-card-visible');
+
+      // 高亮关联术语和连接线
+      highlightRelations(term);
+    }
+
+    // 定位信息卡片
+    function positionInfoCard(node) {
+      const nodeRect = node.getBoundingClientRect();
+      const containerRect = graphContainer.getBoundingClientRect();
+      const cardWidth = 300; // 信息卡片大致宽度
+
+      // 计算初始位置
+      let left = nodeRect.left - containerRect.left + 60;
+      let top = nodeRect.top - containerRect.top;
+
+      // 确保卡片不超出容器右侧
+      if (left + cardWidth > containerRect.width) {
+        left = Math.max(20, left - cardWidth - 80);
+      }
+
+      // 确保卡片不超出容器底部
+      if (top + 300 > containerRect.height) {
+        top = Math.max(20, top - 200);
+      }
+
+      infoCard.style.left = `${left}px`;
+      infoCard.style.top = `${top}px`;
+    }
+
+    // 高亮关联术语和连接线 - 优化版本
+    function highlightRelations(term) {
+      // 重置所有连接线
+      connectionLines.forEach(line => {
+        line.classList.remove('connection-line-highlighted');
+      });
+
+      // 收集所有关联术语ID
+      const relatedTermIds = term.relations
+        .map(name => terms.find(t => t.name === name)?.id)
+        .filter(id => id);
+
+      // 高亮关联节点和线
+      relatedTermIds.forEach(relatedId => {
+        // 高亮节点
+        const relNode = termElements[relatedId];
+        if (relNode) relNode.classList.add('related-node');
+
+        // 高亮连接线
+        const ids = [term.id, relatedId].sort();
+        const lineId = `line-${ids[0]}-${ids[1]}`;
+        const line = connectionLines.get(lineId);
+
+        if (line) {
+          // 使用requestAnimationFrame优化动画性能
+          animationFrameId = requestAnimationFrame(() => {
+            line.classList.add('connection-line-highlighted');
+          });
+        }
+      });
+    }
+
+    // 生成可视化内容
+    function generateVisual(term) {
+      // 清空之前的可视化内容
+      termVisual.innerHTML = '';
+
+      // 根据术语ID生成不同的可视化内容
+      switch(term.id) {
+        case 'function':
+          termVisual.innerHTML = `
+            <div class="p-4">
+              <div class="flex justify-center mb-2">
+                <span class="text-lg">线性函数示例: y = 2x + 3</span>
+              </div>
+              <canvas id="function-chart" width="300" height="150"></canvas>
+            </div>
+          `;
+          // 绘制函数图像
+          const funcCtx = document.getElementById('function-chart').getContext('2d');
+          new Chart(funcCtx, {
+            type: 'line',
+            data: {
+              labels: [-3, -2, -1, 0, 1, 2, 3],
+              datasets: [{
+                label: 'y=2x+3',
+                data: [-3, -1, 1, 3, 5, 7, 9],
+                borderColor: term.color,
+                tension: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { y: { beginAtZero: true } }
+            }
+          });
+          break;
+
+        case 'neural-network':
+          termVisual.innerHTML = `
+            <div class="p-4">
+              <div class="text-center text-sm mb-3">简单神经网络结构</div>
+              <div class="flex justify-center gap-6">
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center mb-2">x1</div>
+                  <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center mb-2">x2</div>
+                  <div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">x3</div>
+                  <div class="mt-2 text-xs text-gray-500">输入层</div>
+                </div>
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-primary/40 flex items-center justify-center mb-2 animate-pulse"></div>
+                  <div class="w-8 h-8 rounded-full bg-primary/40 flex items-center justify-center mb-2 animate-pulse" style="animation-delay: 0.2s"></div>
+                  <div class="w-8 h-8 rounded-full bg-primary/40 flex items-center justify-center animate-pulse" style="animation-delay: 0.4s"></div>
+                  <div class="mt-2 text-xs text-gray-500">隐藏层</div>
+                </div>
+                <div class="flex flex-col items-center">
+                  <div class="w-8 h-8 rounded-full bg-primary/60 flex items-center justify-center mb-2"></div>
+                  <div class="w-8 h-8 rounded-full bg-primary/60 flex items-center justify-center"></div>
+                  <div class="mt-2 text-xs text-gray-500">输出层</div>
+                </div>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 'gradient':
+          termVisual.innerHTML = `
+            <div class="p-4">
+              <div class="flex justify-center mb-2">
+                <span class="text-sm">梯度下降示意图</span>
+              </div>
+              <canvas id="gradient-chart" width="300" height="150"></canvas>
+            </div>
+          `;
+          // 绘制梯度下降图像
+          const gradCtx = document.getElementById('gradient-chart').getContext('2d');
+          new Chart(gradCtx, {
+            type: 'line',
+            data: {
+              labels: Array.from({length: 20}, (_, i) => i),
+              datasets: [{
+                label: '损失值',
+                data: [10, 8.5, 7.2, 6.1, 5.2, 4.5, 3.9, 3.4, 3.0, 2.7, 2.4, 2.2, 2.0, 1.8, 1.7, 1.6, 1.5, 1.4, 1.3, 1.2],
+                borderColor: term.color,
+                fill: true,
+                backgroundColor: 'rgba(245, 158, 11, 0.1)'
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: { title: { display: true, text: '损失值' } },
+                x: { title: { display: true, text: '迭代次数' } }
+              }
+            }
+          });
+          break;
+
+        case 'transformer':
+          termVisual.innerHTML = `
+            <div class="p-3">
+              <div class="text-center text-xs mb-2">Transformer基本结构</div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-gray-100 p-2 rounded text-center">编码器</div>
+                <div class="bg-gray-100 p-2 rounded text-center">解码器</div>
+                <div class="bg-pink-50 p-1 rounded text-center border border-pink-100">多头自注意力</div>
+                <div class="bg-pink-50 p-1 rounded text-center border border-pink-100">掩码多头注意力</div>
+                <div class="bg-pink-50 p-1 rounded text-center border border-pink-100">前馈网络</div>
+                <div class="bg-pink-50 p-1 rounded text-center border border-pink-100">编码器-解码器注意力</div>
+                <div class="bg-pink-50 p-1 rounded text-center border border-pink-100">层归一化</div>
+                <div class="bg-pink-50 p-1 rounded text-center border border-pink-100">前馈网络</div>
+              </div>
+            </div>
+          `;
+          break;
+
+        case 'large-model':
+          termVisual.innerHTML = `
+            <div class="p-4">
+              <div class="text-center text-sm mb-3">模型参数规模对比</div>
+              <canvas id="model-chart" width="300" height="150"></canvas>
+            </div>
+          `;
+          // 绘制模型对比图
+          const modelCtx = document.getElementById('model-chart').getContext('2d');
+          new Chart(modelCtx, {
+            type: 'bar',
+            data: {
+              labels: ['简单模型', '中等模型', '大模型', '超大模型'],
+              datasets: [{
+                label: '参数规模（亿）',
+                data: [0.1, 1, 100, 1000],
+                backgroundColor: [
+                  'rgba(139, 92, 246, 0.3)',
+                  'rgba(139, 92, 246, 0.5)',
+                  'rgba(139, 92, 246, 0.7)',
+                  'rgba(139, 92, 246, 0.9)'
+                ]
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { y: { type: 'logarithmic' } }
+            }
+          });
+          break;
+
+        default:
+          termVisual.innerHTML = `
+            <div class="p-4 text-center text-gray-500">
+              <i class="fa ${term.icon} text-2xl mb-2 text-gray-300"></i>
+              <p class="text-sm">点击探索更多关于${term.name}的信息</p>
+            </div>
+          `;
+      }
+    }
+
+    // 按分类筛选术语
+    function filterByCategory(category) {
+      terms.forEach(term => {
+        const node = termElements[term.id];
+        if (category === 'all' || term.category === category) {
+          node.style.display = 'flex';
+          node.style.opacity = 1;
+          node.style.pointerEvents = 'auto';
+        } else {
+          node.style.opacity = 0.2;
+          node.style.pointerEvents = 'none';
+        }
+      });
+
+      // 调整连接线显示
+      connectionLines.forEach(line => {
+        const source = termElements[line.dataset.source];
+        const target = termElements[line.dataset.target];
+
+        if (category === 'all' ||
+            (source.dataset.category === category && target.dataset.category === category)) {
+          line.style.opacity = 0.3;
+        } else {
+          line.style.opacity = 0.05;
+        }
+      });
+    }
+
+    // 绑定事件
+    function bindEvents() {
+      // 分类筛选
+      document.querySelectorAll('.category-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const category = e.target.dataset.category;
+          filterByCategory(category);
+          // 更新按钮样式
+          document.querySelectorAll('.category-btn').forEach(b => {
+            b.classList.remove('active', 'bg-primary/10', 'text-primary');
+            b.classList.add('bg-gray-100', 'text-gray-700');
+          });
+          e.target.classList.add('active', 'bg-primary/10', 'text-primary');
+          e.target.classList.remove('bg-gray-100', 'text-gray-700');
+        });
+      });
+
+      // 关联显示控制
+      document.getElementById('show-relations').addEventListener('click', () => {
+        connectionLines.forEach(line => line.style.opacity = 1);
+      });
+
+      document.getElementById('hide-relations').addEventListener('click', () => {
+        connectionLines.forEach(line => line.style.opacity = 0);
+      });
+
+      // 移动端关联控制
+      document.getElementById('mobile-show-relations').addEventListener('click', () => {
+        const allLines = Array.from(connectionLines.values());
+        const firstOpacity = allLines[0]?.style.opacity || 0;
+
+        if (parseFloat(firstOpacity) > 0) {
+          connectionLines.forEach(line => line.style.opacity = 0);
+        } else {
+          connectionLines.forEach(line => line.style.opacity = 1);
+        }
+      });
+
+      // 难度调整
+      difficulty.addEventListener('change', () => {
+        const activeTerm = document.querySelector('.term-active');
+        if (activeTerm) {
+          const term = terms.find(t => t.id === activeTerm.id);
+          if (term) showTermInfo(term);
+        }
+      });
+
+      // 移动端难度调整
+      document.getElementById('mobile-difficulty').addEventListener('click', () => {
+        const currentIndex = Array.from(difficulty.options).findIndex(option => option.selected);
+        const nextIndex = (currentIndex + 1) % difficulty.options.length;
+        difficulty.selectedIndex = nextIndex;
+
+        // 触发难度变化事件
+        const event = new Event('change');
+        difficulty.dispatchEvent(event);
+      });
+
+      // 动画速度调整
+      animationSpeed.addEventListener('input', (e) => {
+        currentAnimationSpeed = parseInt(e.target.value);
+        // 更新所有动画的持续时间
+        document.documentElement.style.setProperty('--animation-speed', `${500 / currentAnimationSpeed}ms`);
+      });
+
+      // 关闭信息卡片
+      closeCard.addEventListener('click', () => {
+        infoCard.classList.remove('info-card-visible');
+        // 重置高亮状态
+        document.querySelectorAll('.term-node').forEach(node => {
+          node.classList.remove('term-active', 'related-node');
+        });
+        connectionLines.forEach(line => {
+          line.classList.remove('connection-line-highlighted');
+        });
+      });
+
+      // 移动端重置按钮
+      document.getElementById('mobile-reset').addEventListener('click', () => {
+        // 重置视图
+        infoCard.classList.remove('info-card-visible');
+        document.querySelectorAll('.term-node').forEach(node => {
+          node.classList.remove('term-active', 'related-node');
+        });
+        connectionLines.forEach(line => {
+          line.classList.remove('connection-line-highlighted');
+          line.style.opacity = 0.3;
+        });
+        // 重置分类筛选
+        filterByCategory('all');
+        document.querySelectorAll('.category-btn').forEach((b, i) => {
+          if (i === 0) {
+            b.classList.add('active', 'bg-primary/10', 'text-primary');
+            b.classList.remove('bg-gray-100', 'text-gray-700');
+          } else {
+            b.classList.remove('active', 'bg-primary/10', 'text-primary');
+            b.classList.add('bg-gray-100', 'text-gray-700');
+          }
+        });
+      });
+
+      // 窗口大小变化时重新计算连接线（带节流）
+      window.addEventListener('resize', throttle(() => {
+        createConnectionLines();
+        // 如果有活跃的信息卡片，重新定位
+        if (infoCard.classList.contains('info-card-visible')) {
+          const activeTerm = document.querySelector('.term-active');
+          if (activeTerm) {
+            positionInfoCard(activeTerm);
+          }
+        }
+      }, 100));
+    }
+
+    // 初始化界面
+    window.addEventListener('load', init);
+
+    // 清理函数
+    window.addEventListener('unload', () => {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文档转换工具</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .converter-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fafafa;
+        }
+        
+        .converter-section h2 {
+            color: #555;
+            margin-top: 0;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 5px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            transition: border-color 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: #007bff;
+        }
+        
+        .upload-area.dragover {
+            border-color: #007bff;
+            background-color: #e3f2fd;
+        }
+        
+        .file-input {
+            margin: 10px 0;
+        }
+        
+        .btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        .btn:hover {
+            background-color: #0056b3;
+        }
+        
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .status.loading {
+            background-color: #e3f2fd;
+            color: #007bff;
+        }
+        
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        .supported-formats {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 文档格式转换工具</h1>
+        
+        <!-- Word转PDF -->
+        <div class="converter-section">
+            <h2>Word 转 PDF</h2>
+            <div class="upload-area" id="wordUploadArea">
+                <p>拖拽Word文件到此处或点击选择文件</p>
+                <input type="file" id="wordFile" class="file-input" accept=".doc,.docx">
+            </div>
+            <div class="supported-formats">支持格式: .doc, .docx (文件大小限制: 60MB)</div>
+            <button id="convertWordBtn" class="btn" disabled>转换为PDF</button>
+            <div id="wordStatus" class="status" style="display: none;"></div>
+        </div>
+        
+        <!-- Excel转PDF -->
+        <div class="converter-section">
+            <h2>Excel 转 PDF</h2>
+            <div class="upload-area" id="excelUploadArea">
+                <p>拖拽Excel文件到此处或点击选择文件</p>
+                <input type="file" id="excelFile" class="file-input" accept=".xls,.xlsx">
+            </div>
+            <div class="supported-formats">支持格式: .xls, .xlsx (文件大小限制: 60MB)</div>
+            <button id="convertExcelBtn" class="btn" disabled>转换为PDF</button>
+            <div id="excelStatus" class="status" style="display: none;"></div>
+        </div>
+        
+        <!-- PDF转Word -->
+        <div class="converter-section">
+            <h2>PDF 转 Word</h2>
+            <div class="upload-area" id="pdfUploadArea">
+                <p>拖拽PDF文件到此处或点击选择文件</p>
+                <input type="file" id="pdfFile" class="file-input" accept=".pdf">
+            </div>
+            <div class="supported-formats">支持格式: .pdf (文件大小限制: 60MB)</div>
+            <button id="convertPdfBtn" class="btn" disabled>转换为Word</button>
+            <div id="pdfStatus" class="status" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Word转PDF功能
+        const wordFileInput = document.getElementById('wordFile');
+        const wordUploadArea = document.getElementById('wordUploadArea');
+        const convertWordBtn = document.getElementById('convertWordBtn');
+        const wordStatus = document.getElementById('wordStatus');
+        
+        // Excel转PDF功能
+        const excelFileInput = document.getElementById('excelFile');
+        const excelUploadArea = document.getElementById('excelUploadArea');
+        const convertExcelBtn = document.getElementById('convertExcelBtn');
+        const excelStatus = document.getElementById('excelStatus');
+        
+        // PDF转Word功能
+        const pdfFileInput = document.getElementById('pdfFile');
+        const pdfUploadArea = document.getElementById('pdfUploadArea');
+        const convertPdfBtn = document.getElementById('convertPdfBtn');
+        const pdfStatus = document.getElementById('pdfStatus');
+        
+        // 文件大小限制 (60MB)
+        const MAX_FILE_SIZE = 60 * 1024 * 1024;
+        
+        // Word上传区域事件处理
+        setupDragAndDrop(wordUploadArea, wordFileInput, convertWordBtn);
+        wordFileInput.addEventListener('change', function() {
+            if (checkFileSize(this.files[0])) {
+                convertWordBtn.disabled = !this.files.length;
+            } else {
+                convertWordBtn.disabled = true;
+            }
+        });
+        
+        // Excel上传区域事件处理
+        setupDragAndDrop(excelUploadArea, excelFileInput, convertExcelBtn);
+        excelFileInput.addEventListener('change', function() {
+            if (checkFileSize(this.files[0])) {
+                convertExcelBtn.disabled = !this.files.length;
+            } else {
+                convertExcelBtn.disabled = true;
+            }
+        });
+        
+        // PDF上传区域事件处理
+        setupDragAndDrop(pdfUploadArea, pdfFileInput, convertPdfBtn);
+        pdfFileInput.addEventListener('change', function() {
+            if (checkFileSize(this.files[0])) {
+                convertPdfBtn.disabled = !this.files.length;
+            } else {
+                convertPdfBtn.disabled = true;
+            }
+        });
+        
+        // 转换按钮事件处理
+        convertWordBtn.addEventListener('click', convertWordToPdf);
+        convertExcelBtn.addEventListener('click', convertExcelToPdf);
+        convertPdfBtn.addEventListener('click', convertPdfToWord);
+        
+        // 设置拖拽功能
+        function setupDragAndDrop(uploadArea, fileInput, convertButton) {
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+            
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    if (checkFileSize(fileInput.files[0])) {
+                        convertButton.disabled = false;
+                    } else {
+                        convertButton.disabled = true;
+                    }
+                }
+            });
+            
+            uploadArea.addEventListener('click', function() {
+                fileInput.click();
+            });
+        }
+        
+        // 检查文件大小
+        function checkFileSize(file) {
+            if (file && file.size > MAX_FILE_SIZE) {
+                showStatus(getStatusElementByFileInput(file), 'error', 
+                          '文件大小超过限制(最大60MB)，请选择较小的文件。');
+                return false;
+            }
+            return true;
+        }
+        
+        // 根据文件输入元素获取对应的状态显示元素
+        function getStatusElementByFileInput(fileInput) {
+            if (fileInput === wordFileInput) return wordStatus;
+            if (fileInput === excelFileInput) return excelStatus;
+            if (fileInput === pdfFileInput) return pdfStatus;
+            return null;
+        }
+        
+        // Word转PDF
+        async function convertWordToPdf() {
+            const file = wordFileInput.files[0];
+            if (!file) return;
+            
+            showStatus(wordStatus, 'loading', '正在转换Word文档为PDF...');
+            convertWordBtn.disabled = true;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/convert/word-to-pdf', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'converted-word.pdf';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    showStatus(wordStatus, 'success', 'Word转PDF成功！文件已开始下载。');
+                } else {
+                    throw new Error('转换失败');
+                }
+            } catch (error) {
+                showStatus(wordStatus, 'error', '转换失败: ' + error.message);
+            } finally {
+                convertWordBtn.disabled = false;
+            }
+        }
+        
+        // Excel转PDF
+        async function convertExcelToPdf() {
+            const file = excelFileInput.files[0];
+            if (!file) return;
+            
+            showStatus(excelStatus, 'loading', '正在转换Excel文档为PDF...');
+            convertExcelBtn.disabled = true;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/convert/excel-to-pdf', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'converted-excel.pdf';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    showStatus(excelStatus, 'success', 'Excel转PDF成功！文件已开始下载。');
+                } else {
+                    throw new Error('转换失败');
+                }
+            } catch (error) {
+                showStatus(excelStatus, 'error', '转换失败: ' + error.message);
+            } finally {
+                convertExcelBtn.disabled = false;
+            }
+        }
+        
+        // PDF转Word
+        async function convertPdfToWord() {
+            const file = pdfFileInput.files[0];
+            if (!file) return;
+            
+            showStatus(pdfStatus, 'loading', '正在转换PDF文档为Word...');
+            convertPdfBtn.disabled = true;
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('http://localhost:8080/api/convert/pdf-to-word', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'converted-pdf.docx';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    showStatus(pdfStatus, 'success', 'PDF转Word成功！文件已开始下载。');
+                } else {
+                    throw new Error('转换失败');
+                }
+            } catch (error) {
+                showStatus(pdfStatus, 'error', '转换失败: ' + error.message);
+            } finally {
+                convertPdfBtn.disabled = false;
+            }
+        }
+        
+        // 显示状态信息
+        function showStatus(statusElement, type, message) {
+            statusElement.className = 'status ' + type;
+            statusElement.textContent = message;
+            statusElement.style.display = 'block';
+            
+            // 3秒后自动隐藏成功信息
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusElement.style.display = 'none';
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>

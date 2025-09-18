@@ -1,0 +1,101 @@
+<div class="user-setup">
+  <div class="setup-card">
+    <h2>欢迎使用聊天室</h2>
+    <el-alert
+      v-if="reconnectInfo"
+      :title="reconnectInfo"
+      type="info"
+      show-icon
+      :closable="false"
+      style="margin-bottom: 20px;">
+    </el-alert>
+    <el-form @submit.native.prevent="onConnect">
+      <el-form-item label="您的昵称">
+        <el-input 
+          v-model="localUserName" 
+          placeholder="请输入您的昵称">
+        </el-input>
+        <div class="random-name-section">
+          <el-button 
+            type="text" 
+            @click="toggleNamePanel" 
+            class="toggle-panel-btn">
+            <i :class="namePanelVisible ? 'el-icon-arrow-up' : 'el-icon-arrow-down'"></i>
+            {{ namePanelVisible ? '收起推荐名称' : '系统推荐名称' }}
+          </el-button>
+          
+          <div v-show="namePanelVisible" class="name-panel">
+            <div class="name-actions">
+              <el-button 
+                type="primary" 
+                plain 
+                size="mini" 
+                @click="generateRandomName"
+                class="refresh-btn">
+                <i class="el-icon-refresh"></i>
+                换一个
+              </el-button>
+              <el-button 
+                type="success" 
+                plain 
+                size="mini" 
+                @click="showAllNames"
+                class="view-all-btn">
+                <i class="el-icon-search"></i>
+                查看全部
+              </el-button>
+            </div>
+            
+            <div v-if="suggestedName" class="suggested-name">
+              <div class="name-display">
+                <span class="label">推荐名称:</span>
+                <el-tag 
+                  type="success" 
+                  size="small" 
+                  closable
+                  @close="clearSuggestedName"
+                  @click="useSuggestedName"
+                  class="name-tag">
+                  {{ suggestedName }}
+                </el-tag>
+              </div>
+            </div>
+            
+            <div v-else class="no-suggestion">
+              <i class="el-icon-info"></i>
+              点击"换一个"获取推荐名称
+            </div>
+          </div>
+        </div>
+      </el-form-item>
+      
+      <el-form-item label="服务器地址">
+        <el-input 
+          v-model="localServerUrl" 
+          placeholder="请输入服务器地址">
+        </el-input>
+      </el-form-item>
+      
+      <el-form-item>
+        <el-checkbox v-model="localRememberMe">记住我（保存昵称和服务器地址）</el-checkbox>
+      </el-form-item>
+      
+      <el-form-item>
+        <el-button 
+          type="primary" 
+          @click="onConnect" 
+          :disabled="!localUserName.trim() || !localServerUrl.trim()"
+          style="width: 100%">
+          连接聊天室
+        </el-button>
+      </el-form-item>
+    </el-form>
+  </div>
+  
+  <AllNamesDialog 
+    :visible.sync="showAllNamesDialog"
+    :name-collections="nameCollections"
+    :existing-users="existingUsers"
+    @select="handleSelectName"
+  />
+</div>

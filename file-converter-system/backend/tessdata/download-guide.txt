@@ -1,0 +1,16 @@
+由于网络连接问题无法自动下载，请手动下载以下文件：
+
+1. 英文语言包：eng.traineddata
+   备用下载地址：https://raw.githubusercontent.com/tesseract-ocr/tessdata/main/eng.traineddata
+   文件大小：约23MB
+
+2. 简体中文语言包：chi_sim.traineddata  
+   备用下载地址：https://raw.githubusercontent.com/tesseract-ocr/tessdata/main/chi_sim.traineddata
+   文件大小：约45MB
+
+下载方法：
+1. 直接在浏览器中打开上述链接下载
+2. 将下载的文件保存到：d:\database\webSocket\file-converter-system\backend\tessdata\
+3. 确保文件名完全匹配：eng.traineddata 和 chi_sim.traineddata
+
+测试阶段可以先用英文语言包测试OCR功能。

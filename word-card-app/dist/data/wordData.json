@@ -1,0 +1,62 @@
+[
+  {
+    "id": "umbrella_1",
+    "word": "umbrella",
+    "phonetic": "/ʌmˈbrɛlə/",
+    "chinese": "雨伞",
+    "copy": "下雨啦！umbrella 撑起小伞，雨点噼啪全挡外！",
+    "audio": "umbrella.mp3",
+    "difficulty": 2,
+    "tags": ["weather", "noun"]
+  },
+  {
+    "id": "volcano_1",
+    "word": "volcano",
+    "phonetic": "/vɒlˈkeɪnəʊ/",
+    "chinese": "火山",
+    "copy": "轰隆隆！volcano 火山喷发，岩浆像橙汁咕嘟咕嘟！",
+    "audio": "volcano.mp3",
+    "difficulty": 3,
+    "tags": ["nature", "noun"]
+  },
+  {
+    "id": "whisper_1",
+    "word": "whisper",
+    "phonetic": "/ˈwɪspə/",
+    "chinese": "悄悄话",
+    "copy": "嘘——whisper 悄悄话，小风在耳边说秘密。",
+    "audio": "whisper.mp3",
+    "difficulty": 2,
+    "tags": ["communication", "verb"]
+  },
+  {
+    "id": "butterfly_1",
+    "word": "butterfly",
+    "phonetic": "/ˈbʌtəflaɪ/",
+    "chinese": "蝴蝶",
+    "copy": "翩翩起舞butterfly，彩翼飞舞像花朵！",
+    "audio": "butterfly.mp3",
+    "difficulty": 3,
+    "tags": ["animals", "noun"]
+  },
+  {
+    "id": "chocolate_1",
+    "word": "chocolate",
+    "phonetic": "/ˈtʃɒklət/",
+    "chinese": "巧克力",
+    "copy": "香甜chocolate巧克力，丝滑美味甜如蜜！",
+    "audio": "chocolate.mp3",
+    "difficulty": 2,
+    "tags": ["food", "noun"]
+  },
+  {
+    "id": "dolphin_1",
+    "word": "dolphin",
+    "phonetic": "/ˈdɒlfɪn/",
+    "chinese": "海豚",
+    "copy": "聪明dolphin海豚，水中跳跃舞翩翩！",
+    "audio": "dolphin.mp3",
+    "difficulty": 2,
+    "tags": ["animals", "noun"]
+  }
+]

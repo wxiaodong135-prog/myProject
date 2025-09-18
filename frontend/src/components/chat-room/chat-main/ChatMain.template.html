@@ -1,0 +1,141 @@
+<div class="chat-main">
+  <!-- 侧边栏 - 好友列表 -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h3>在线用户 ({{ uniqueOnlineUsers.length }})</h3>
+    </div>
+    <div class="user-list">
+      <div 
+        v-for="(user, index) in uniqueOnlineUsers" 
+        :key="index"
+        class="user-item"
+        :class="{ active: user === currentUser.name }"
+        @contextmenu.prevent="showUserContextMenu($event, user)"
+        @click="selectUser(user)">
+        <div class="avatar" :style="{ backgroundColor: getAvatarColor(user) }">
+          {{ getInitials(user) }}
+        </div>
+        <div class="user-info">
+          <div class="user-name">{{ user }}</div>
+          <div class="user-status" :class="user === currentUser.name ? 'self' : 'online'">
+            {{ user === currentUser.name ? '我自己' : '在线' }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 右键菜单 -->
+  <div 
+    v-if="contextMenuVisible" 
+    class="context-menu" 
+    :style="{ top: contextMenuY + 'px', left: contextMenuX + 'px' }"
+    @click.stop>
+    <div class="context-menu-item" @click="requestPrivateChat">发起私聊</div>
+  </div>
+  
+  <!-- 私聊请求确认弹窗 -->
+  <div v-if="privateChatRequest" class="private-chat-modal">
+    <div class="private-chat-modal-content">
+      <h3>私聊请求</h3>
+      <p>用户 "{{ privateChatRequest.from }}" 希望与您进行私聊</p>
+      <div class="modal-actions">
+        <el-button type="primary" @click="acceptPrivateChat">接受</el-button>
+        <el-button @click="rejectPrivateChat">拒绝</el-button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 聊天区域 -->
+  <div class="chat-area">
+    <!-- 聊天头部 -->
+    <div class="chat-header">
+      <h3>聊天室</h3>
+      <div class="chat-header-actions">
+        <div class="online-info">
+          在线人数: {{ uniqueOnlineUsers.length }}
+        </div>
+        <el-button 
+          type="danger" 
+          size="mini" 
+          @click="disconnect"
+          icon="el-icon-switch-button">
+          断开连接
+        </el-button>
+      </div>
+    </div>
+    
+    <!-- 消息区域 -->
+    <div class="message-area" ref="messageArea">
+      <div
+          v-for="(msg, index) in messages"
+          :key="index"
+          :class="['message', msg.type]">
+
+        <!-- 别人发的消息：头像在左 -->
+        <template v-if="msg.type === 'received'">
+          <div class="avatar" :style="{ backgroundColor: getAvatarColor(msg.sender) }">
+            {{ getInitials(msg.sender) }}
+          </div>
+          <div class="message-content-wrapper">
+            <div class="sender-name">{{ msg.sender }}</div>
+            <div class="message-content"><pre>{{ msg.content }}</pre></div>
+            <div class="message-time">{{ msg.time }}</div>
+          </div>
+        </template>
+
+        <!-- 自己发的消息：头像在右 -->
+        <template v-if="msg.type === 'sent'">
+          <div class="message-content-wrapper" style="align-items: flex-end;">
+            <div class="message-content"><pre>{{ msg.content }}</pre></div>
+            <div class="message-time">{{ msg.time }}</div>
+            <!-- 已读状态显示 -->
+            <div v-if="msg.readBy && msg.readBy.length > 0" class="read-status">
+              已被 {{ msg.readBy.join(', ') }} 阅读
+            </div>
+            <!-- 消息操作按钮 -->
+            <div class="message-actions" v-if="canRecall(msg)">
+              <el-button 
+                type="text" 
+                size="mini" 
+                @click="recallMessage(msg)"
+                class="recall-btn">
+                撤回
+              </el-button>
+            </div>
+          </div>
+          <div class="avatar" :style="{ backgroundColor: getAvatarColor(msg.sender) }">
+            {{ getInitials(msg.sender) }}
+          </div>
+        </template>
+
+        <!-- 系统消息 -->
+        <template v-if="msg.type === 'system'">
+          <div class="message-content system">{{ msg.content }}</div>
+        </template>
+      </div>
+    </div>
+    
+    <!-- 输入区域 -->
+    <div class="input-area">
+      <el-input
+        type="textarea"
+        :rows="3"
+        placeholder="请输入消息，按Enter发送，Shift+Enter换行"
+        v-model="inputMessage"
+        @keydown.enter.exact.native.prevent="handleEnter"
+        @keydown.enter.shift.exact.native.prevent="addNewLine"
+        resize="none">
+      </el-input>
+      <div class="input-actions">
+        <el-button 
+          type="primary" 
+          @click="sendMessage" 
+          :disabled="!inputMessage.trim()"
+          size="small">
+          发送 (Enter)
+        </el-button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,30 @@
+:root {
+  /* 主色调 */
+  --primary-color: #6366F1; /* Indigo 500 */
+  --success-color: #22C55E; /* 绿色-正确 */
+  --error-color: #EF4444; /* 红色-错误 */
+  --warning-color: #FBBF24; /* 黄色-收藏 */
+  
+  /* 字体 */
+  --english-font: 'Nunito', 'Arial', sans-serif;
+  --chinese-font: 'Noto Sans CJK SC', '微软雅黑', sans-serif;
+  
+  /* 动画缓动函数 */
+  --ease-out-back: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --ease-out-standard: cubic-bezier(0, 0, 0.58, 1);
+  
+  /* 动画时长 */
+  --card-slide-duration: 300ms;
+  --letter-fade-duration: 120ms;
+  --heartbeat-duration: 200ms;
+  --particle-duration: 800ms;
+  
+  /* 卡片样式 */
+  --card-border-radius: 16px;
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  
+  /* 手写区域 */
+  --handwriting-bg: #f8f9fa;
+  --handwriting-border: #e9ecef;
+  --handwriting-line: #ced4da;
+}

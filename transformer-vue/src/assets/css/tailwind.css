@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #3B82F6;
+  --secondary: #10B981;
+  --accent: #8B5CF6;
+  --dark: #1E293B;
+  --light: #F8FAFC;
+}
+
+@layer utilities {
+  .term-node {
+    @apply cursor-pointer transition-all duration-300 hover:scale-110 hover:shadow-lg select-none;
+  }
+  .term-active {
+    @apply scale-125 ring-4 ring-accent shadow-xl z-10;
+  }
+  .connection-line {
+    @apply absolute bg-gray-300 z-0 transition-all duration-500 ease-in-out;
+    transform-origin: 0 50%;
+  }
+  .connection-line-highlighted {
+    @apply bg-accent scale-x-125;
+  }
+  .info-card {
+    @apply bg-white rounded-xl shadow-2xl p-6 absolute z-50 max-w-md;
+  }
+  .info-card-visible {
+    @apply opacity-100 translate-y-0 pointer-events-auto;
+  }
+  .related-node {
+    @apply brightness-150 z-10;
+  }
+  
+  /* 添加动画类 */
+  .fade-in-scale {
+    animation: fadeInScale 0.3s ease-out forwards;
+  }
+  
+  .fade-out-scale {
+    animation: fadeOutScale 0.3s ease-out forwards;
+  }
+  
+  .slide-in-left {
+    animation: slideInLeft 0.4s ease-out forwards;
+  }
+  
+  .slide-in-right {
+    animation: slideInRight 0.4s ease-out 0.1s forwards;
+  }
+  
+  .fade-in-up {
+    animation: fadeInUp 0.4s ease-out 0.2s forwards;
+  }
+  
+  .fade-in {
+    animation: fadeIn 0.4s ease-out 0.3s forwards;
+  }
+  
+  .animate-pulse-once {
+    animation: pulseOnce 0.3s ease-out;
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fadeOutScale {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulseOnce {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
