@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>责任链模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #e8f5e9;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #388e3c;
+        }
+        h1 {
+            text-align: center;
+            background: #388e3c;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #388e3c;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #1b5e20;
+        }
+        pre {
+            background: #c8e6c9;
+            border-left: 4px solid #388e3c;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>责任链模式 (Chain of Responsibility)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>责任链模式（Chain of Responsibility Pattern）为请求创建了一个接收者对象的链。这种模式给予请求的类型，对请求的发送者和接收者进行解耦。责任链模式属于行为型模式，它避免请求发送者与接收者耦合在一起，让多个对象都有可能接收请求，将这些对象连接成一条链，并且沿着这条链传递请求，直到有对象处理它为止。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>可以动态地增加或修改处理一个请求的结构，增强了给对象指派职责的灵活性</li>
+            <li>简化了对象之间的连接，它们仅需保持一个指向其后继者的引用，而不需要保持它所有的候选接受者的引用</li>
+            <li>降低了耦合度，使发送者和接收者都没有对方的明确信息</li>
+            <li>增强了给对象指派职责的灵活性，可以根据需要增加或修改处理一个请求的结构</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>责任链模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象处理者（Handler）</strong>：定义了一个处理请求的接口，同时定义了一个指向下一个处理者的引用</li>
+                <li><strong>具体处理者（ConcreteHandler）</strong>：实现抽象处理者定义的方法，处理它所负责的请求，可以访问它的后继者，如果可以处理请求则处理，否则将请求转发给后继者</li>
+                <li><strong>客户端（Client）</strong>：向链上的具体处理者对象提交请求</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 抽象处理者
+abstract class Logger {
+    public static int INFO = 1;
+    public static int DEBUG = 2;
+    public static int ERROR = 3;
+    
+    protected int level;
+    protected Logger nextLogger;
+    
+    public void setNextLogger(Logger nextLogger) {
+        this.nextLogger = nextLogger;
+    }
+    
+    public void logMessage(int level, String message) {
+        if (this.level <= level) {
+            write(message);
+        }
+        if (nextLogger != null) {
+            nextLogger.logMessage(level, message);
+        }
+    }
+    
+    abstract protected void write(String message);
+}
+
+// 具体处理者 - 控制台日志记录器
+class ConsoleLogger extends Logger {
+    public ConsoleLogger(int level) {
+        this.level = level;
+    }
+    
+    @Override
+    protected void write(String message) {
+        System.out.println("标准控制台::Logger: " + message);
+    }
+}
+
+// 具体处理者 - 错误日志记录器
+class ErrorLogger extends Logger {
+    public ErrorLogger(int level) {
+        this.level = level;
+    }
+    
+    @Override
+    protected void write(String message) {
+        System.out.println("错误控制台::Logger: " + message);
+    }
+}
+
+// 具体处理者 - 文件日志记录器
+class FileLogger extends Logger {
+    public FileLogger(int level) {
+        this.level = level;
+    }
+    
+    @Override
+    protected void write(String message) {
+        System.out.println("文件::Logger: " + message);
+    }
+}
+
+// 客户端代码
+public class ChainPatternDemo {
+    private static Logger getChainOfLoggers() {
+        Logger errorLogger = new ErrorLogger(Logger.ERROR);
+        Logger fileLogger = new FileLogger(Logger.DEBUG);
+        Logger consoleLogger = new ConsoleLogger(Logger.INFO);
+        
+        errorLogger.setNextLogger(fileLogger);
+        fileLogger.setNextLogger(consoleLogger);
+        
+        return errorLogger;
+    }
+    
+    public static void main(String[] args) {
+        Logger loggerChain = getChainOfLoggers();
+        
+        loggerChain.logMessage(Logger.INFO, "这是信息级别的日志");
+        System.out.println();
+        
+        loggerChain.logMessage(Logger.DEBUG, "这是调试级别的日志");
+        System.out.println();
+        
+        loggerChain.logMessage(Logger.ERROR, "这是错误级别的日志");
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. Java Web中的过滤器链</h3>
+            <p>在Java Web应用中，Servlet过滤器就是责任链模式的典型应用：</p>
+            <pre>// 抽象处理者
+public interface Filter {
+    void doFilter(Request request, Response response, FilterChain chain);
+}
+
+// 具体处理者 - 认证过滤器
+public class AuthenticationFilter implements Filter {
+    @Override
+    public void doFilter(Request request, Response response, FilterChain chain) {
+        System.out.println("认证过滤器处理请求: " + request.getUrl());
+        
+        // 检查用户是否已认证
+        if (isAuthenticated(request)) {
+            // 认证通过，继续处理链
+            chain.doFilter(request, response);
+        } else {
+            // 认证失败，返回错误响应
+            response.setStatus(401);
+            response.setBody("未认证");
+        }
+    }
+    
+    private boolean isAuthenticated(Request request) {
+        // 简化的认证逻辑
+        return request.getHeader("Authorization") != null;
+    }
+}
+
+// 具体处理者 - 日志过滤器
+public class LoggingFilter implements Filter {
+    @Override
+    public void doFilter(Request request, Response response, FilterChain chain) {
+        System.out.println("日志过滤器 - 请求开始: " + request.getUrl());
+        long startTime = System.currentTimeMillis();
+        
+        // 继续处理链
+        chain.doFilter(request, response);
+        
+        long endTime = System.currentTimeMillis();
+        System.out.println("日志过滤器 - 请求结束: " + request.getUrl() + 
+                          ", 耗时: " + (endTime - startTime) + "ms");
+    }
+}
+
+// 具体处理者 - 数据压缩过滤器
+public class CompressionFilter implements Filter {
+    @Override
+    public void doFilter(Request request, Response response, FilterChain chain) {
+        System.out.println("数据压缩过滤器处理请求");
+        
+        // 继续处理链
+        chain.doFilter(request, response);
+        
+        // 压缩响应数据
+        if (shouldCompress(response)) {
+            response.setBody(compress(response.getBody()));
+            response.setHeader("Content-Encoding", "gzip");
+        }
+    }
+    
+    private boolean shouldCompress(Response response) {
+        // 简化的压缩条件
+        return response.getBody().length() > 1000;
+    }
+    
+    private String compress(String data) {
+        // 简化的压缩逻辑
+        return "compressed:" + data;
+    }
+}
+
+// 过滤器链
+import java.util.ArrayList;
+import java.util.List;
+
+public class FilterChain {
+    private List<Filter> filters = new ArrayList<>();
+    private int currentIndex = 0;
+    
+    public void addFilter(Filter filter) {
+        filters.add(filter);
+    }
+    
+    public void doFilter(Request request, Response response) {
+        if (currentIndex < filters.size()) {
+            Filter filter = filters.get(currentIndex++);
+            filter.doFilter(request, response, this);
+        } else {
+            // 所有过滤器处理完毕，执行实际业务逻辑
+            processRequest(request, response);
+        }
+    }
+    
+    private void processRequest(Request request, Response response) {
+        System.out.println("执行实际业务逻辑: " + request.getUrl());
+        response.setBody("请求处理完成");
+        response.setStatus(200);
+    }
+}
+
+// 请求和响应类
+class Request {
+    private String url;
+    private String method;
+    private Map<String, String> headers = new HashMap<>();
+    private String body;
+    
+    // 构造函数、getter和setter方法
+    public Request(String url, String method) {
+        this.url = url;
+        this.method = method;
+    }
+    
+    public String getUrl() { return url; }
+    public String getMethod() { return method; }
+    public String getHeader(String name) { return headers.get(name); }
+    public String getBody() { return body; }
+    
+    public void setHeader(String name, String value) { headers.put(name, value); }
+    public void setBody(String body) { this.body = body; }
+}
+
+class Response {
+    private int status;
+    private Map<String, String> headers = new HashMap<>();
+    private String body;
+    
+    // 构造函数、getter和setter方法
+    public int getStatus() { return status; }
+    public String getHeader(String name) { return headers.get(name); }
+    public String getBody() { return body; }
+    
+    public void setStatus(int status) { this.status = status; }
+    public void setHeader(String name, String value) { headers.put(name, value); }
+    public void setBody(String body) { this.body = body; }
+}
+
+// 客户端代码
+public class WebFilterDemo {
+    public static void main(String[] args) {
+        // 创建过滤器链
+        FilterChain filterChain = new FilterChain();
+        filterChain.addFilter(new LoggingFilter());
+        filterChain.addFilter(new AuthenticationFilter());
+        filterChain.addFilter(new CompressionFilter());
+        
+        // 创建请求
+        Request request = new Request("/api/users", "GET");
+        request.setHeader("Authorization", "Bearer token123");
+        
+        // 创建响应
+        Response response = new Response();
+        
+        // 处理请求
+        filterChain.doFilter(request, response);
+        
+        System.out.println("响应状态: " + response.getStatus());
+        System.out.println("响应内容: " + response.getBody());
+    }
+}</pre>
+            
+            <h3>2. 企业审批流程</h3>
+            <p>在企业管理系统中，不同级别的审批可以使用责任链模式实现：</p>
+            <pre>// 抽象处理者
+abstract class Approver {
+    protected Approver successor;
+    protected String name;
+    
+    public Approver(String name) {
+        this.name = name;
+    }
+    
+    public void setSuccessor(Approver successor) {
+        this.successor = successor;
+    }
+    
+    public abstract void processRequest(PurchaseRequest request);
+}
+
+// 具体处理者 - 主任
+class Director extends Approver {
+    public Director(String name) {
+        super(name);
+    }
+    
+    @Override
+    public void processRequest(PurchaseRequest request) {
+        if (request.getAmount() < 5000) {
+            System.out.println("主任 " + this.name + " 审批了采购单: " + request.getId() + 
+                              "，金额: " + request.getAmount() + "元，目的: " + request.getPurpose());
+        } else if (successor != null) {
+            successor.processRequest(request);
+        }
+    }
+}
+
+// 具体处理者 - 副总经理
+class VicePresident extends Approver {
+    public VicePresident(String name) {
+        super(name);
+    }
+    
+    @Override
+    public void processRequest(PurchaseRequest request) {
+        if (request.getAmount() < 10000) {
+            System.out.println("副总经理 " + this.name + " 审批了采购单: " + request.getId() + 
+                              "，金额: " + request.getAmount() + "元，目的: " + request.getPurpose());
+        } else if (successor != null) {
+            successor.processRequest(request);
+        }
+    }
+}
+
+// 具体处理者 - 总经理
+class President extends Approver {
+    public President(String name) {
+        super(name);
+    }
+    
+    @Override
+    public void processRequest(PurchaseRequest request) {
+        if (request.getAmount() < 50000) {
+            System.out.println("总经理 " + this.name + " 审批了采购单: " + request.getId() + 
+                              "，金额: " + request.getAmount() + "元，目的: " + request.getPurpose());
+        } else if (successor != null) {
+            successor.processRequest(request);
+        } else {
+            System.out.println("董事会审批采购单: " + request.getId() + 
+                              "，金额: " + request.getAmount() + "元，目的: " + request.getPurpose());
+        }
+    }
+}
+
+// 采购申请类
+class PurchaseRequest {
+    private int id;
+    private double amount;
+    private String purpose;
+    
+    public PurchaseRequest(int id, double amount, String purpose) {
+        this.id = id;
+        this.amount = amount;
+        this.purpose = purpose;
+    }
+    
+    public int getId() { return id; }
+    public double getAmount() { return amount; }
+    public String getPurpose() { return purpose; }
+}
+
+// 客户端代码
+public class ApprovalChainDemo {
+    public static void main(String[] args) {
+        // 创建审批者
+        Approver director = new Director("张主任");
+        Approver vicePresident = new VicePresident("李副总");
+        Approver president = new President("王总");
+        
+        // 设置责任链
+        director.setSuccessor(vicePresident);
+        vicePresident.setSuccessor(president);
+        
+        // 创建采购请求并处理
+        PurchaseRequest request1 = new PurchaseRequest(1, 3000, "购买办公用品");
+        director.processRequest(request1);
+        
+        PurchaseRequest request2 = new PurchaseRequest(2, 7000, "购买服务器");
+        director.processRequest(request2);
+        
+        PurchaseRequest request3 = new PurchaseRequest(3, 30000, "购买房产");
+        director.processRequest(request3);
+        
+        PurchaseRequest request4 = new PurchaseRequest(4, 100000, "收购公司");
+        director.processRequest(request4);
+    }
+}</pre>
+            
+            <h3>3. 异常处理机制</h3>
+            <p>在程序的异常处理机制中，也可以使用责任链模式：</p>
+            <pre>// 抽象处理者
+abstract class ExceptionHandler {
+    protected ExceptionHandler nextHandler;
+    
+    public void setNextHandler(ExceptionHandler nextHandler) {
+        this.nextHandler = nextHandler;
+    }
+    
+    public void handleException(Exception exception) {
+        if (canHandle(exception)) {
+            doHandle(exception);
+        } else if (nextHandler != null) {
+            nextHandler.handleException(exception);
+        } else {
+            System.out.println("无法处理的异常: " + exception.getClass().getSimpleName() + 
+                              " - " + exception.getMessage());
+        }
+    }
+    
+    protected abstract boolean canHandle(Exception exception);
+    protected abstract void doHandle(Exception exception);
+}
+
+// 具体处理者 - 网络异常处理器
+class NetworkExceptionHandler extends ExceptionHandler {
+    @Override
+    protected boolean canHandle(Exception exception) {
+        return exception instanceof java.net.SocketException || 
+               exception instanceof java.net.UnknownHostException;
+    }
+    
+    @Override
+    protected void doHandle(Exception exception) {
+        System.out.println("网络异常处理器处理: " + exception.getMessage());
+        System.out.println("建议: 检查网络连接或服务器状态");
+    }
+}
+
+// 具体处理者 - 数据库异常处理器
+class DatabaseExceptionHandler extends ExceptionHandler {
+    @Override
+    protected boolean canHandle(Exception exception) {
+        return exception instanceof java.sql.SQLException;
+    }
+    
+    @Override
+    protected void doHandle(Exception exception) {
+        System.out.println("数据库异常处理器处理: " + exception.getMessage());
+        System.out.println("建议: 检查SQL语句或数据库连接");
+    }
+}
+
+// 具体处理者 - 业务异常处理器
+class BusinessExceptionHandler extends ExceptionHandler {
+    @Override
+    protected boolean canHandle(Exception exception) {
+        return exception instanceof IllegalArgumentException || 
+               exception instanceof IllegalStateException;
+    }
+    
+    @Override
+    protected void doHandle(Exception exception) {
+        System.out.println("业务异常处理器处理: " + exception.getMessage());
+        System.out.println("建议: 检查业务逻辑或输入参数");
+    }
+}
+
+// 具体处理者 - 通用异常处理器
+class GeneralExceptionHandler extends ExceptionHandler {
+    @Override
+    protected boolean canHandle(Exception exception) {
+        return true; // 作为默认处理器，处理所有异常
+    }
+    
+    @Override
+    protected void doHandle(Exception exception) {
+        System.out.println("通用异常处理器处理: " + exception.getClass().getSimpleName() + 
+                          " - " + exception.getMessage());
+        System.out.println("建议: 查看详细日志进行问题排查");
+    }
+}
+
+// 客户端代码
+public class ExceptionHandlingDemo {
+    private static ExceptionHandler createHandlerChain() {
+        ExceptionHandler networkHandler = new NetworkExceptionHandler();
+        ExceptionHandler databaseHandler = new DatabaseExceptionHandler();
+        ExceptionHandler businessHandler = new BusinessExceptionHandler();
+        ExceptionHandler generalHandler = new GeneralExceptionHandler();
+        
+        // 构建责任链
+        networkHandler.setNextHandler(databaseHandler);
+        databaseHandler.setNextHandler(businessHandler);
+        businessHandler.setNextHandler(generalHandler);
+        
+        return networkHandler;
+    }
+    
+    public static void main(String[] args) {
+        ExceptionHandler handlerChain = createHandlerChain();
+        
+        // 测试不同类型的异常
+        try {
+            throw new java.net.UnknownHostException("服务器不可达");
+        } catch (Exception e) {
+            handlerChain.handleException(e);
+        }
+        
+        System.out.println();
+        
+        try {
+            throw new java.sql.SQLException("数据库连接失败");
+        } catch (Exception e) {
+            handlerChain.handleException(e);
+        }
+        
+        System.out.println();
+        
+        try {
+            throw new IllegalArgumentException("参数不合法");
+        } catch (Exception e) {
+            handlerChain.handleException(e);
+        }
+        
+        System.out.println();
+        
+        try {
+            throw new RuntimeException("未知运行时异常");
+        } catch (Exception e) {
+            handlerChain.handleException(e);
+        }
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>降低耦合度</strong>：它将请求的发送者和接收者解耦</li>
+                    <li><strong>简化了对象</strong>：使得对象不需要知道链的结构</li>
+                    <li><strong>增强给对象指派职责的灵活性</strong>：通过改变链内的成员或者调动它们的次序，允许动态地新增或者删除责任</li>
+                    <li><strong>增加新的请求处理类很方便</strong>：符合开闭原则</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>不能保证请求一定被接收</strong>：没有明确的接收者，可能落到链尾端也得不到处理</li>
+                    <li><strong>系统性能将受到一定影响</strong>：而且在进行代码调试时不太方便，可能会造成循环调用</li>
+                    <li><strong>不容易观察运行时的特征</strong>：有碍于除错</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>责任链模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与状态模式</strong>：状态模式中状态的改变是固定的，而责任链模式中处理者可以动态改变</li>
+            <li><strong>与命令模式</strong>：命令模式将请求封装成对象，而责任链模式将请求沿着处理者链传递</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>有多个对象可以处理同一个请求，具体哪个对象处理该请求由运行时刻自动确定</li>
+            <li>在不明确指定接收者的情况下，向多个对象中的一个提交一个请求</li>
+            <li>可动态指定一组对象处理请求</li>
+            <li>需要动态组合处理请求的对象集合</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>责任链模式是一种非常实用的行为型设计模式，它通过将请求的发送者和接收者解耦，使得多个对象都有机会处理请求。责任链模式在实际项目中应用广泛，特别是在需要多级处理的场景中，如Web过滤器、企业审批流程、异常处理等。使用责任链模式可以增强系统的灵活性和可扩展性，但也需要注意避免链过长导致的性能问题，以及确保请求最终能够被处理。</p>
+    </div>
+</body>
+</html>

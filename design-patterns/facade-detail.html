@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>外观模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #fff3e0;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #f57c00;
+        }
+        h1 {
+            text-align: center;
+            background: #f57c00;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #f57c00;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #e65100;
+        }
+        pre {
+            background: #ffecb3;
+            border-left: 4px solid #f57c00;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>外观模式 (Facade)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>外观模式（Facade Pattern）隐藏系统的复杂性，并向客户端提供了一个客户端可以访问系统的接口。这种类型的设计模式属于结构型模式，它向现有的系统添加一个接口，来隐藏系统的复杂性。外观模式为子系统中的一组接口提供一个一致的界面，外观模式定义了一个高层接口，这个接口使得这一子系统更加容易使用。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>为复杂的子系统提供一个简单的接口</li>
+            <li>降低客户端与子系统之间的耦合度</li>
+            <li>使得子系统更容易使用</li>
+            <li>实现子系统与客户端之间的松耦合关系</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>外观模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>外观角色（Facade）</strong>：为调用端提供统一的调用接口，外观类知道哪些子系统负责处理请求，从而将调用端的请求代理给适当的子系统对象</li>
+                <li><strong>子系统角色（Sub System）</strong>：可以同时有一个或者多个Sub System。每个Sub System都不是一个单独的类，而是一个类的集合。Sub System并不知道Facade的存在，对于Sub System而言，Facade只是另一个客户端而已</li>
+                <li><strong>客户端角色（Client）</strong>：通过调用Facade接口来完成要实现的功能</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 子系统A
+public class CPU {
+    public void freeze() {
+        System.out.println("CPU冻结");
+    }
+    
+    public void jump(long position) {
+        System.out.println("CPU跳转到位置: " + position);
+    }
+    
+    public void execute() {
+        System.out.println("CPU执行");
+    }
+}
+
+// 子系统B
+public class Memory {
+    public void load(long position, byte[] data) {
+        System.out.println("内存加载数据到位置: " + position);
+    }
+}
+
+// 子系统C
+public class HardDrive {
+    public byte[] read(long lba, int size) {
+        System.out.println("硬盘读取数据，起始位置: " + lba + "，大小: " + size);
+        return new byte[size];
+    }
+}
+
+// 外观角色
+public class ComputerFacade {
+    private CPU cpu;
+    private Memory memory;
+    private HardDrive hardDrive;
+    
+    public ComputerFacade() {
+        this.cpu = new CPU();
+        this.memory = new Memory();
+        this.hardDrive = new HardDrive();
+    }
+    
+    public void start() {
+        System.out.println("计算机启动中...");
+        cpu.freeze();
+        memory.load(0, hardDrive.read(0, 1024));
+        cpu.jump(0);
+        cpu.execute();
+        System.out.println("计算机启动完成");
+    }
+    
+    public void shutdown() {
+        System.out.println("计算机关闭中...");
+        // 关闭操作
+        System.out.println("计算机关闭完成");
+    }
+}
+
+// 客户端代码
+public class FacadePatternDemo {
+    public static void main(String[] args) {
+        ComputerFacade computer = new ComputerFacade();
+        computer.start();
+        System.out.println();
+        computer.shutdown();
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. Spring Framework中的外观模式</h3>
+            <p>Spring框架中的ApplicationContext就是外观模式的应用，它封装了复杂的BeanFactory和ResourceLoader等子系统：</p>
+            <pre>// 简化的Spring ApplicationContext示例
+public interface ApplicationContext {
+    Object getBean(String name);
+    <T> T getBean(Class<T> requiredType);
+    <T> T getBean(String name, Class<T> requiredType);
+    Object getBean(String name, Object... args);
+    boolean containsBean(String name);
+    boolean isSingleton(String name);
+    boolean isPrototype(String name);
+    String[] getBeanNamesForType(Class<?> type);
+}
+
+// 子系统 - Bean工厂
+public class DefaultListableBeanFactory {
+    public Object getBean(String name) {
+        // 复杂的Bean获取逻辑
+        System.out.println("从Bean工厂获取Bean: " + name);
+        return new Object();
+    }
+    
+    public boolean containsBean(String name) {
+        // 检查Bean是否存在
+        System.out.println("检查Bean是否存在: " + name);
+        return true;
+    }
+    
+    // 其他复杂方法...
+}
+
+// 子系统 - 资源加载器
+public class DefaultResourceLoader {
+    public Resource getResource(String location) {
+        // 复杂的资源加载逻辑
+        System.out.println("加载资源: " + location);
+        return new Resource();
+    }
+}
+
+// 子系统 - 环境配置
+public class StandardEnvironment {
+    public String getProperty(String key) {
+        // 获取环境属性
+        System.out.println("获取环境属性: " + key);
+        return "value";
+    }
+    
+    public void setProperty(String key, String value) {
+        // 设置环境属性
+        System.out.println("设置环境属性: " + key + " = " + value);
+    }
+}
+
+// 外观实现
+public class GenericApplicationContext implements ApplicationContext {
+    private DefaultListableBeanFactory beanFactory;
+    private DefaultResourceLoader resourceLoader;
+    private StandardEnvironment environment;
+    
+    public GenericApplicationContext() {
+        this.beanFactory = new DefaultListableBeanFactory();
+        this.resourceLoader = new DefaultResourceLoader();
+        this.environment = new StandardEnvironment();
+    }
+    
+    @Override
+    public Object getBean(String name) {
+        return beanFactory.getBean(name);
+    }
+    
+    @Override
+    public <T> T getBean(Class<T> requiredType) {
+        // 简化实现
+        return (T) new Object();
+    }
+    
+    @Override
+    public <T> T getBean(String name, Class<T> requiredType) {
+        // 简化实现
+        return (T) new Object();
+    }
+    
+    @Override
+    public Object getBean(String name, Object... args) {
+        // 简化实现
+        return new Object();
+    }
+    
+    @Override
+    public boolean containsBean(String name) {
+        return beanFactory.containsBean(name);
+    }
+    
+    @Override
+    public boolean isSingleton(String name) {
+        // 简化实现
+        return true;
+    }
+    
+    @Override
+    public boolean isPrototype(String name) {
+        // 简化实现
+        return false;
+    }
+    
+    @Override
+    public String[] getBeanNamesForType(Class<?> type) {
+        // 简化实现
+        return new String[0];
+    }
+    
+    // 其他方法...
+}
+
+// 客户端代码
+public class SpringDemo {
+    public static void main(String[] args) {
+        // 客户端只需要与外观接口交互
+        ApplicationContext context = new GenericApplicationContext();
+        
+        // 获取Bean
+        Object bean = context.getBean("myBean");
+        
+        // 检查Bean是否存在
+        boolean exists = context.containsBean("myBean");
+        
+        System.out.println("Bean存在: " + exists);
+    }
+}</pre>
+            
+            <h3>2. 电商订单处理系统</h3>
+            <p>在电商系统中，下单操作涉及库存检查、支付处理、物流安排等多个子系统：</p>
+            <pre>// 子系统 - 库存管理
+public class InventoryService {
+    public boolean checkStock(String productId, int quantity) {
+        System.out.println("检查商品 " + productId + " 库存，数量: " + quantity);
+        // 实际的库存检查逻辑
+        return true; // 假设库存充足
+    }
+    
+    public void reserveStock(String productId, int quantity) {
+        System.out.println("预留商品 " + productId + " 库存，数量: " + quantity);
+    }
+    
+    public void releaseStock(String productId, int quantity) {
+        System.out.println("释放商品 " + productId + " 库存，数量: " + quantity);
+    }
+}
+
+// 子系统 - 支付服务
+public class PaymentService {
+    public boolean processPayment(String orderId, double amount, String paymentMethod) {
+        System.out.println("处理订单 " + orderId + " 的支付，金额: " + amount + "，支付方式: " + paymentMethod);
+        // 实际的支付处理逻辑
+        return true; // 假设支付成功
+    }
+    
+    public void refund(String orderId, double amount) {
+        System.out.println("为订单 " + orderId + " 退款，金额: " + amount);
+    }
+}
+
+// 子系统 - 物流服务
+public class ShippingService {
+    public String createShipment(String orderId, String address) {
+        System.out.println("为订单 " + orderId + " 创建物流信息，地址: " + address);
+        // 实际的物流创建逻辑
+        return "SH" + System.currentTimeMillis(); // 生成物流单号
+    }
+    
+    public void updateShipmentStatus(String shipmentId, String status) {
+        System.out.println("更新物流 " + shipmentId + " 状态为: " + status);
+    }
+}
+
+// 子系统 - 邮件服务
+public class EmailService {
+    public void sendOrderConfirmation(String email, String orderId) {
+        System.out.println("向 " + email + " 发送订单确认邮件，订单号: " + orderId);
+    }
+    
+    public void sendShippingNotification(String email, String orderId, String shipmentId) {
+        System.out.println("向 " + email + " 发送发货通知邮件，订单号: " + orderId + "，物流单号: " + shipmentId);
+    }
+}
+
+// 子系统 - 优惠券服务
+public class CouponService {
+    public double applyCoupon(String couponCode, double originalAmount) {
+        System.out.println("应用优惠券 " + couponCode + " 到金额 " + originalAmount);
+        // 实际的优惠券应用逻辑
+        return originalAmount * 0.9; // 假设9折优惠
+    }
+}
+
+// 外观角色 - 订单服务
+public class OrderFacade {
+    private InventoryService inventoryService;
+    private PaymentService paymentService;
+    private ShippingService shippingService;
+    private EmailService emailService;
+    private CouponService couponService;
+    
+    public OrderFacade() {
+        this.inventoryService = new InventoryService();
+        this.paymentService = new PaymentService();
+        this.shippingService = new ShippingService();
+        this.emailService = new EmailService();
+        this.couponService = new CouponService();
+    }
+    
+    public String placeOrder(String productId, int quantity, double price, 
+                            String paymentMethod, String shippingAddress, 
+                            String customerEmail, String couponCode) {
+        System.out.println("=== 开始处理订单 ===");
+        
+        // 1. 检查库存
+        if (!inventoryService.checkStock(productId, quantity)) {
+            System.out.println("库存不足，订单处理失败");
+            return null;
+        }
+        
+        // 2. 计算订单金额
+        double originalAmount = price * quantity;
+        double finalAmount = originalAmount;
+        
+        // 3. 应用优惠券
+        if (couponCode != null && !couponCode.isEmpty()) {
+            finalAmount = couponService.applyCoupon(couponCode, originalAmount);
+        }
+        
+        // 4. 预留库存
+        inventoryService.reserveStock(productId, quantity);
+        
+        // 5. 生成订单号
+        String orderId = "ORD" + System.currentTimeMillis();
+        System.out.println("生成订单号: " + orderId);
+        
+        // 6. 处理支付
+        if (!paymentService.processPayment(orderId, finalAmount, paymentMethod)) {
+            System.out.println("支付失败，释放库存");
+            inventoryService.releaseStock(productId, quantity);
+            return null;
+        }
+        
+        // 7. 创建物流信息
+        String shipmentId = shippingService.createShipment(orderId, shippingAddress);
+        
+        // 8. 发送确认邮件
+        emailService.sendOrderConfirmation(customerEmail, orderId);
+        
+        // 9. 发送发货通知
+        emailService.sendShippingNotification(customerEmail, orderId, shipmentId);
+        
+        System.out.println("=== 订单处理完成 ===");
+        return orderId;
+    }
+    
+    public boolean cancelOrder(String orderId, String productId, int quantity) {
+        System.out.println("=== 开始取消订单 " + orderId + " ===");
+        
+        // 1. 退款
+        // 获取订单金额（这里简化处理）
+        double amount = 100.0; // 假设的订单金额
+        paymentService.refund(orderId, amount);
+        
+        // 2. 释放库存
+        inventoryService.releaseStock(productId, quantity);
+        
+        System.out.println("=== 订单取消完成 ===");
+        return true;
+    }
+}
+
+// 客户端代码
+public class ECommerceDemo {
+    public static void main(String[] args) {
+        OrderFacade orderFacade = new OrderFacade();
+        
+        // 下单
+        String orderId = orderFacade.placeOrder(
+            "PROD001",           // 商品ID
+            2,                   // 数量
+            99.99,               // 单价
+            "支付宝",             // 支付方式
+            "北京市朝阳区xxx街道", // 收货地址
+            "customer@example.com", // 客户邮箱
+            "COUPON123"          // 优惠券代码
+        );
+        
+        if (orderId != null) {
+            System.out.println("订单创建成功，订单号: " + orderId);
+        } else {
+            System.out.println("订单创建失败");
+        }
+        
+        System.out.println();
+        
+        // 取消订单
+        if (orderId != null) {
+            boolean cancelled = orderFacade.cancelOrder(orderId, "PROD001", 2);
+            if (cancelled) {
+                System.out.println("订单取消成功");
+            } else {
+                System.out.println("订单取消失败");
+            }
+        }
+    }
+}</pre>
+            
+            <h3>3. 多媒体播放器</h3>
+            <p>多媒体播放器需要协调音频解码、视频解码、字幕处理等多个子系统：</p>
+            <pre>// 子系统 - 音频解码器
+public class AudioDecoder {
+    public void initialize(String format) {
+        System.out.println("初始化音频解码器，格式: " + format);
+    }
+    
+    public void decode(byte[] data) {
+        System.out.println("解码音频数据，大小: " + data.length + " 字节");
+    }
+    
+    public void release() {
+        System.out.println("释放音频解码器资源");
+    }
+}
+
+// 子系统 - 视频解码器
+public class VideoDecoder {
+    public void initialize(String format) {
+        System.out.println("初始化视频解码器，格式: " + format);
+    }
+    
+    public void decode(byte[] data) {
+        System.out.println("解码视频数据，大小: " + data.length + " 字节");
+    }
+    
+    public void renderFrame() {
+        System.out.println("渲染视频帧");
+    }
+    
+    public void release() {
+        System.out.println("释放视频解码器资源");
+    }
+}
+
+// 子系统 - 字幕处理器
+public class SubtitleProcessor {
+    public void loadSubtitle(String subtitleFile) {
+        System.out.println("加载字幕文件: " + subtitleFile);
+    }
+    
+    public void displaySubtitle(long timestamp) {
+        System.out.println("显示时间戳 " + timestamp + " 的字幕");
+    }
+    
+    public void hideSubtitle() {
+        System.out.println("隐藏字幕");
+    }
+}
+
+// 子系统 - 音频输出
+public class AudioOutput {
+    public void initialize(int sampleRate, int channels) {
+        System.out.println("初始化音频输出，采样率: " + sampleRate + "，声道数: " + channels);
+    }
+    
+    public void playAudio(byte[] audioData) {
+        System.out.println("播放音频数据，大小: " + audioData.length + " 字节");
+    }
+    
+    public void stop() {
+        System.out.println("停止音频播放");
+    }
+}
+
+// 子系统 - 视频输出
+public class VideoOutput {
+    public void initialize(int width, int height) {
+        System.out.println("初始化视频输出，分辨率: " + width + "x" + height);
+    }
+    
+    public void displayFrame(byte[] frameData) {
+        System.out.println("显示视频帧，大小: " + frameData.length + " 字节");
+    }
+    
+    public void clear() {
+        System.out.println("清除视频显示");
+    }
+}
+
+// 外观角色 - 媒体播放器
+public class MediaPlayer {
+    private AudioDecoder audioDecoder;
+    private VideoDecoder videoDecoder;
+    private SubtitleProcessor subtitleProcessor;
+    private AudioOutput audioOutput;
+    private VideoOutput videoOutput;
+    
+    public MediaPlayer() {
+        this.audioDecoder = new AudioDecoder();
+        this.videoDecoder = new VideoDecoder();
+        this.subtitleProcessor = new SubtitleProcessor();
+        this.audioOutput = new AudioOutput();
+        this.videoOutput = new VideoOutput();
+    }
+    
+    public void openFile(String fileName) {
+        System.out.println("=== 打开媒体文件: " + fileName + " ===");
+        
+        // 分析文件格式（简化）
+        String format = fileName.substring(fileName.lastIndexOf('.') + 1).toLowerCase();
+        
+        // 初始化解码器
+        audioDecoder.initialize(format);
+        videoDecoder.initialize(format);
+        
+        // 初始化输出
+        audioOutput.initialize(44100, 2); // 44.1kHz, 双声道
+        videoOutput.initialize(1920, 1080); // 1080p
+        
+        // 加载字幕（如果有）
+        String subtitleFile = fileName.substring(0, fileName.lastIndexOf('.')) + ".srt";
+        subtitleProcessor.loadSubtitle(subtitleFile);
+        
+        System.out.println("媒体文件打开完成");
+    }
+    
+    public void play() {
+        System.out.println("=== 开始播放 ===");
+        
+        // 模拟播放过程
+        for (int i = 0; i < 10; i++) {
+            long timestamp = i * 1000; // 毫秒
+            
+            // 解码和播放音频
+            byte[] audioData = new byte[1024]; // 模拟音频数据
+            audioDecoder.decode(audioData);
+            audioOutput.playAudio(audioData);
+            
+            // 解码和显示视频
+            byte[] videoData = new byte[2048]; // 模拟视频数据
+            videoDecoder.decode(videoData);
+            videoOutput.displayFrame(videoData);
+            videoDecoder.renderFrame();
+            
+            // 显示字幕
+            subtitleProcessor.displaySubtitle(timestamp);
+            
+            // 模拟播放时间间隔
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+        
+        System.out.println("播放完成");
+    }
+    
+    public void pause() {
+        System.out.println("暂停播放");
+        audioOutput.stop();
+        subtitleProcessor.hideSubtitle();
+    }
+    
+    public void stop() {
+        System.out.println("=== 停止播放 ===");
+        audioOutput.stop();
+        videoOutput.clear();
+        subtitleProcessor.hideSubtitle();
+    }
+    
+    public void close() {
+        System.out.println("=== 关闭媒体播放器 ===");
+        stop();
+        audioDecoder.release();
+        videoDecoder.release();
+        System.out.println("媒体播放器已关闭");
+    }
+    
+    // 其他控制方法
+    public void setVolume(int volume) {
+        System.out.println("设置音量: " + volume);
+    }
+    
+    public void setBrightness(int brightness) {
+        System.out.println("设置亮度: " + brightness);
+    }
+}
+
+// 客户端代码
+public class MediaPlayerDemo {
+    public static void main(String[] args) {
+        MediaPlayer player = new MediaPlayer();
+        
+        // 打开媒体文件
+        player.openFile("movie.mp4");
+        
+        System.out.println();
+        
+        // 播放
+        player.play();
+        
+        System.out.println();
+        
+        // 关闭
+        player.close();
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>减少系统相互依赖</strong>：客户端与子系统之间松耦合，子系统内部的模块之间也松耦合</li>
+                    <li><strong>提高灵活性</strong>：不管子系统内部如何变化，只要外观接口不变，客户端始终可以正常工作</li>
+                    <li><strong>提高安全性</strong>：可以只提供外观接口允许客户访问的公共行为，隐藏子系统内部细节</li>
+                    <li><strong>简化客户端调用</strong>：客户端不需要了解子系统内部的实现，只需要与外观交互即可</li>
+                    <li><strong>更好的划分访问层次</strong>：有些方法是对系统外的，有些方法是系统内部相互交互的</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>不符合开闭原则</strong>：修改子系统时可能需要修改外观类，增加新的子系统时也需要修改外观类</li>
+                    <li><strong>增加新的子系统可能需要修改外观类</strong>：违背了开闭原则</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>外观模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与适配器模式</strong>：适配器模式是将一个接口转换成客户希望的另一个接口，解决接口不兼容问题；外观模式是提供一个统一接口，用来访问子系统中的一群接口</li>
+            <li><strong>与中介者模式</strong>：中介者模式是封装了一系列对象之间的交互方式；外观模式是为子系统提供一个简化的接口</li>
+            <li><strong>与单例模式</strong>：外观类可以设计成单例模式，确保系统中只有一个外观实例</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>设计初期阶段，子系统可能因为不断重构演化而变得越来越复杂，增加外观模式可以提供一个简单的接口，减少它们之间的依赖</li>
+            <li>客户程序与多个子系统之间存在很大的依赖性。引入外观模式可将它们解耦</li>
+            <li>在层次化结构中，可以使用外观模式定义系统中每一层的入口</li>
+            <li>子系统需要相互交互，但交互复杂，引入外观模式可以简化调用过程</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>外观模式是一种非常实用的结构型设计模式，它通过为复杂的子系统提供一个简化的接口，降低了客户端与子系统之间的耦合度。外观模式在实际项目中应用广泛，特别是在需要封装复杂系统操作的场景中。许多框架和库都使用外观模式来简化API的使用，如Spring Framework、Java EE等。使用外观模式可以提高系统的可维护性和可扩展性，但需要注意避免外观类变得过于臃肿。</p>
+    </div>
+</body>
+</html>

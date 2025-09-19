@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>观察者模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #e8f5e9;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #388e3c;
+        }
+        h1 {
+            text-align: center;
+            background: #388e3c;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #388e3c;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #1b5e20;
+        }
+        pre {
+            background: #c8e6c9;
+            border-left: 4px solid #388e3c;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>观察者模式 (Observer)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>观察者模式（Observer Pattern）定义了对象之间的一对多依赖关系，当一个对象的状态发生改变时，所有依赖于它的对象都会得到通知并自动更新。观察者模式属于行为型模式，它是一种在对象间定义一个一对多的依赖关系，当一个对象的状态发生改变时，所有依赖于它的对象都得到通知并被自动更新。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>定义了对象之间一对多的依赖关系</li>
+            <li>当一个对象的状态发生改变时，所有依赖于它的对象都得到通知</li>
+            <li>观察者模式提供了一种对象设计，让主题和观察者之间松耦合</li>
+            <li>支持广播通信</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>观察者模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象主题（Subject）</strong>：抽象主题角色把所有对观察者对象的引用保存在一个聚集里，每个主题都可以有任何数量的观察者。抽象主题提供一个接口，可以增加和删除观察者对象</li>
+                <li><strong>具体主题（ConcreteSubject）</strong>：具体主题角色将有关状态存入具体观察者对象；在具体主题的内部状态改变时，给所有登记过的观察者发出通知</li>
+                <li><strong>抽象观察者（Observer）</strong>：抽象观察者角色为所有的具体观察者定义一个接口，在得到主题的通知时更新自己</li>
+                <li><strong>具体观察者（ConcreteObserver）</strong>：具体观察者角色实现抽象观察者角色所要求的更新接口，以便使本身的状态与主题的状态相协调</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 抽象观察者
+class Observer {
+    protected String name;
+    protected Subject subject;
+    
+    public Observer(String name, Subject subject) {
+        this.name = name;
+        this.subject = subject;
+    }
+    
+    public abstract void update();
+}
+
+// 抽象主题
+import java.util.ArrayList;
+import java.util.List;
+
+class Subject {
+    private List<Observer> observers = new ArrayList<>();
+    private int state;
+    
+    public int getState() {
+        return state;
+    }
+    
+    public void setState(int state) {
+        this.state = state;
+        notifyAllObservers();
+    }
+    
+    public void attach(Observer observer) {
+        observers.add(observer);
+    }
+    
+    public void notifyAllObservers() {
+        for (Observer observer : observers) {
+            observer.update();
+        }
+    }
+}
+
+// 具体观察者
+class BinaryObserver extends Observer {
+    public BinaryObserver(Subject subject) {
+        super("Binary Observer", subject);
+    }
+    
+    @Override
+    public void update() {
+        System.out.println("Binary String: " + Integer.toBinaryString(subject.getState()));
+    }
+}
+
+class OctalObserver extends Observer {
+    public OctalObserver(Subject subject) {
+        super("Octal Observer", subject);
+    }
+    
+    @Override
+    public void update() {
+        System.out.println("Octal String: " + Integer.toOctalString(subject.getState()));
+    }
+}
+
+class HexaObserver extends Observer {
+    public HexaObserver(Subject subject) {
+        super("Hexa Observer", subject);
+    }
+    
+    @Override
+    public void update() {
+        System.out.println("Hex String: " + Integer.toHexString(subject.getState()).toUpperCase());
+    }
+}
+
+// 客户端代码
+public class ObserverPatternDemo {
+    public static void main(String[] args) {
+        Subject subject = new Subject();
+        
+        new HexaObserver(subject);
+        new OctalObserver(subject);
+        new BinaryObserver(subject);
+        
+        System.out.println("First state change: 15");
+        subject.setState(15);
+        System.out.println("Second state change: 10");
+        subject.setState(10);
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 气象站系统</h3>
+            <p>使用观察者模式实现气象站数据更新通知：</p>
+            <pre>// 抽象观察者接口
+interface Observer {
+    void update(float temperature, float humidity, float pressure);
+}
+
+// 抽象主题接口
+interface Subject {
+    void registerObserver(Observer o);
+    void removeObserver(Observer o);
+    void notifyObservers();
+}
+
+// 具体主题 - 天气数据
+class WeatherData implements Subject {
+    private List<Observer> observers;
+    private float temperature;
+    private float humidity;
+    private float pressure;
+    
+    public WeatherData() {
+        observers = new ArrayList<>();
+    }
+    
+    @Override
+    public void registerObserver(Observer o) {
+        observers.add(o);
+    }
+    
+    @Override
+    public void removeObserver(Observer o) {
+        observers.remove(o);
+    }
+    
+    @Override
+    public void notifyObservers() {
+        for (Observer observer : observers) {
+            observer.update(temperature, humidity, pressure);
+        }
+    }
+    
+    public void measurementsChanged() {
+        notifyObservers();
+    }
+    
+    public void setMeasurements(float temperature, float humidity, float pressure) {
+        this.temperature = temperature;
+        this.humidity = humidity;
+        this.pressure = pressure;
+        measurementsChanged();
+    }
+    
+    // getter方法
+    public float getTemperature() {
+        return temperature;
+    }
+    
+    public float getHumidity() {
+        return humidity;
+    }
+    
+    public float getPressure() {
+        return pressure;
+    }
+}
+
+// 具体观察者 - 当前条件显示
+class CurrentConditionsDisplay implements Observer {
+    private float temperature;
+    private float humidity;
+    private Subject weatherData;
+    
+    public CurrentConditionsDisplay(Subject weatherData) {
+        this.weatherData = weatherData;
+        weatherData.registerObserver(this);
+    }
+    
+    @Override
+    public void update(float temperature, float humidity, float pressure) {
+        this.temperature = temperature;
+        this.humidity = humidity;
+        display();
+    }
+    
+    public void display() {
+        System.out.println("当前天气状况:");
+        System.out.println("温度: " + temperature + "°C");
+        System.out.println("湿度: " + humidity + "%");
+    }
+}
+
+// 具体观察者 - 天气统计显示
+class StatisticsDisplay implements Observer {
+    private float maxTemp = 0.0f;
+    private float minTemp = 200;
+    private float tempSum = 0.0f;
+    private int numReadings;
+    private Subject weatherData;
+    
+    public StatisticsDisplay(Subject weatherData) {
+        this.weatherData = weatherData;
+        weatherData.registerObserver(this);
+    }
+    
+    @Override
+    public void update(float temperature, float humidity, float pressure) {
+        tempSum += temperature;
+        numReadings++;
+        
+        if (temperature > maxTemp) {
+            maxTemp = temperature;
+        }
+        
+        if (temperature < minTemp) {
+            minTemp = temperature;
+        }
+        
+        display();
+    }
+    
+    public void display() {
+        System.out.println("天气统计:");
+        System.out.println("平均温度: " + (tempSum / numReadings));
+        System.out.println("最高温度: " + maxTemp);
+        System.out.println("最低温度: " + minTemp);
+    }
+}
+
+// 具体观察者 - 天气预报显示
+class ForecastDisplay implements Observer {
+    private float currentPressure = 29.92f;
+    private float lastPressure;
+    private Subject weatherData;
+    
+    public ForecastDisplay(Subject weatherData) {
+        this.weatherData = weatherData;
+        weatherData.registerObserver(this);
+    }
+    
+    @Override
+    public void update(float temperature, float humidity, float pressure) {
+        lastPressure = currentPressure;
+        currentPressure = pressure;
+        display();
+    }
+    
+    public void display() {
+        System.out.print("天气预报: ");
+        if (currentPressure > lastPressure) {
+            System.out.println("天气变好");
+        } else if (currentPressure == lastPressure) {
+            System.out.println("天气不变");
+        } else if (currentPressure < lastPressure) {
+            System.out.println("天气变冷，可能下雨");
+        }
+    }
+}
+
+// 具体观察者 - 热指数显示
+class HeatIndexDisplay implements Observer {
+    private float heatIndex = 0.0f;
+    private Subject weatherData;
+    
+    public HeatIndexDisplay(Subject weatherData) {
+        this.weatherData = weatherData;
+        weatherData.registerObserver(this);
+    }
+    
+    @Override
+    public void update(float temperature, float humidity, float pressure) {
+        heatIndex = computeHeatIndex(temperature, humidity);
+        display();
+    }
+    
+    private float computeHeatIndex(float t, float rh) {
+        float index = (float)((16.923 + (0.185212 * t) + (5.37941 * rh) - (0.100254 * t * rh) +
+                (0.00941695 * (t * t)) + (0.00728898 * (rh * rh)) +
+                (0.000345372 * (t * t * rh)) - (0.000814971 * (t * rh * rh)) +
+                (0.0000102102 * (t * t * rh * rh)) - (0.000038646 * (t * t * t)) +
+                (0.0000291583 * (rh * rh * rh)) + (0.00000142721 * (t * t * t * rh)) +
+                (0.000000197483 * (t * rh * rh * rh)) - (0.0000000218429 * (t * t * t * rh * rh)) +
+                (0.000000000843296 * (t * t * rh * rh * rh)) -
+                (0.0000000000481975 * (t * t * t * rh * rh * rh))));
+        return index;
+    }
+    
+    public void display() {
+        System.out.println("热感指数: " + heatIndex);
+    }
+}
+
+// 客户端代码
+public class WeatherStationDemo {
+    public static void main(String[] args) {
+        WeatherData weatherData = new WeatherData();
+        
+        CurrentConditionsDisplay currentDisplay = new CurrentConditionsDisplay(weatherData);
+        StatisticsDisplay statisticsDisplay = new StatisticsDisplay(weatherData);
+        ForecastDisplay forecastDisplay = new ForecastDisplay(weatherData);
+        HeatIndexDisplay heatIndexDisplay = new HeatIndexDisplay(weatherData);
+        
+        System.out.println("=== 第一次天气测量 ===");
+        weatherData.setMeasurements(80, 65, 30.4f);
+        
+        System.out.println("\n=== 第二次天气测量 ===");
+        weatherData.setMeasurements(82, 70, 29.2f);
+        
+        System.out.println("\n=== 第三次天气测量 ===");
+        weatherData.setMeasurements(78, 90, 29.2f);
+        
+        // 移除一个观察者
+        System.out.println("\n=== 移除热感指数显示 ===");
+        weatherData.removeObserver(heatIndexDisplay);
+        
+        System.out.println("\n=== 第四次天气测量 ===");
+        weatherData.setMeasurements(85, 80, 30.0f);
+    }
+}</pre>
+            
+            <h3>2. 股票价格监控系统</h3>
+            <p>使用观察者模式实现股票价格变动通知：</p>
+            <pre>// 抽象观察者接口
+interface StockObserver {
+    void update(String stockSymbol, double price);
+}
+
+// 抽象主题接口
+interface StockSubject {
+    void registerObserver(StockObserver observer);
+    void removeObserver(StockObserver observer);
+    void notifyObservers(String stockSymbol, double price);
+}
+
+// 具体主题 - 股票市场
+import java.util.*;
+
+class StockMarket implements StockSubject {
+    private Map<String, Double> stockPrices;
+    private List<StockObserver> observers;
+    
+    public StockMarket() {
+        stockPrices = new HashMap<>();
+        observers = new ArrayList<>();
+    }
+    
+    @Override
+    public void registerObserver(StockObserver observer) {
+        observers.add(observer);
+    }
+    
+    @Override
+    public void removeObserver(StockObserver observer) {
+        observers.remove(observer);
+    }
+    
+    @Override
+    public void notifyObservers(String stockSymbol, double price) {
+        for (StockObserver observer : observers) {
+            observer.update(stockSymbol, price);
+        }
+    }
+    
+    public void setStockPrice(String stockSymbol, double price) {
+        stockPrices.put(stockSymbol, price);
+        System.out.println("股票 " + stockSymbol + " 价格更新为: " + price);
+        notifyObservers(stockSymbol, price);
+    }
+    
+    public Double getStockPrice(String stockSymbol) {
+        return stockPrices.get(stockSymbol);
+    }
+}
+
+// 具体观察者 - 交易员
+class Trader implements StockObserver {
+    private String name;
+    private Map<String, Double> watchedStocks;
+    
+    public Trader(String name) {
+        this.name = name;
+        this.watchedStocks = new HashMap<>();
+    }
+    
+    @Override
+    public void update(String stockSymbol, double price) {
+        Double oldPrice = watchedStocks.get(stockSymbol);
+        if (oldPrice != null) {
+            double change = price - oldPrice;
+            double changePercent = (change / oldPrice) * 100;
+            System.out.println("交易员 " + name + " 收到通知: " + stockSymbol + 
+                             " 价格从 " + oldPrice + " 变为 " + price + 
+                             " (变化: " + String.format("%.2f", change) + 
+                             ", " + String.format("%.2f", changePercent) + "%)");
+            
+            // 根据价格变化做出决策
+            if (changePercent > 5) {
+                System.out.println("  -> " + name + ": 股价大涨，考虑买入!");
+            } else if (changePercent < -5) {
+                System.out.println("  -> " + name + ": 股价大跌，考虑卖出!");
+            }
+        }
+        watchedStocks.put(stockSymbol, price);
+    }
+    
+    public void watchStock(StockSubject market, String stockSymbol) {
+        market.registerObserver(this);
+        System.out.println("交易员 " + name + " 开始关注股票 " + stockSymbol);
+    }
+}
+
+// 具体观察者 - 股票分析系统
+class StockAnalyzer implements StockObserver {
+    private Map<String, List<Double>> priceHistory;
+    
+    public StockAnalyzer() {
+        priceHistory = new HashMap<>();
+    }
+    
+    @Override
+    public void update(String stockSymbol, double price) {
+        priceHistory.computeIfAbsent(stockSymbol, k -> new ArrayList<>()).add(price);
+        
+        List<Double> history = priceHistory.get(stockSymbol);
+        if (history.size() > 1) {
+            double avg = history.stream().mapToDouble(Double::doubleValue).average().orElse(0.0);
+            System.out.println("分析系统: " + stockSymbol + " 当前价格 " + price + 
+                             ", 历史平均价格 " + String.format("%.2f", avg));
+            
+            // 简单的趋势分析
+            if (history.size() >= 3) {
+                double prevPrice = history.get(history.size() - 2);
+                double trend = price - prevPrice;
+                if (trend > 0) {
+                    System.out.println("  -> 趋势分析: " + stockSymbol + " 呈上升趋势");
+                } else if (trend < 0) {
+                    System.out.println("  -> 趋势分析: " + stockSymbol + " 呈下降趋势");
+                } else {
+                    System.out.println("  -> 趋势分析: " + stockSymbol + " 趋势平稳");
+                }
+            }
+        }
+    }
+}
+
+// 具体观察者 - 警报系统
+class AlertSystem implements StockObserver {
+    private Map<String, Double> thresholds;
+    
+    public AlertSystem() {
+        thresholds = new HashMap<>();
+    }
+    
+    public void setThreshold(String stockSymbol, double threshold) {
+        thresholds.put(stockSymbol, threshold);
+        System.out.println("警报系统: 设置 " + stockSymbol + " 的警报阈值为 " + threshold);
+    }
+    
+    @Override
+    public void update(String stockSymbol, double price) {
+        Double threshold = thresholds.get(stockSymbol);
+        if (threshold != null && price >= threshold) {
+            System.out.println("*** 警报 *** " + stockSymbol + " 股价达到 " + price + 
+                             "，超过阈值 " + threshold + "!");
+        }
+    }
+}
+
+// 客户端代码
+public class StockMarketDemo {
+    public static void main(String[] args) throws InterruptedException {
+        StockMarket market = new StockMarket();
+        
+        // 创建观察者
+        Trader trader1 = new Trader("张三");
+        Trader trader2 = new Trader("李四");
+        StockAnalyzer analyzer = new StockAnalyzer();
+        AlertSystem alertSystem = new AlertSystem();
+        
+        // 设置警报阈值
+        alertSystem.setThreshold("AAPL", 150.0);
+        alertSystem.setThreshold("GOOGL", 2500.0);
+        
+        // 交易员关注股票
+        trader1.watchStock(market, "AAPL");
+        trader1.watchStock(market, "GOOGL");
+        trader2.watchStock(market, "AAPL");
+        
+        // 注册观察者
+        market.registerObserver(analyzer);
+        market.registerObserver(alertSystem);
+        
+        System.out.println("\n=== 股票市场开始交易 ===");
+        
+        // 模拟股票价格变化
+        market.setStockPrice("AAPL", 145.30);
+        Thread.sleep(1000); // 模拟时间间隔
+        
+        market.setStockPrice("GOOGL", 2450.75);
+        Thread.sleep(1000);
+        
+        market.setStockPrice("AAPL", 148.25);
+        Thread.sleep(1000);
+        
+        market.setStockPrice("AAPL", 152.10); // 触发警报
+        Thread.sleep(1000);
+        
+        market.setStockPrice("GOOGL", 2550.00); // 触发警报
+        Thread.sleep(1000);
+        
+        market.setStockPrice("AAPL", 149.80);
+        Thread.sleep(1000);
+        
+        // 移除一个交易员
+        System.out.println("\n=== 李四停止关注AAPL股票 ===");
+        market.removeObserver(trader2);
+        
+        market.setStockPrice("AAPL", 155.20);
+    }
+}</pre>
+            
+            <h3>3. 社交媒体消息系统</h3>
+            <p>使用观察者模式实现社交媒体中的关注和消息推送：</p>
+            <pre>// 抽象观察者接口
+interface Follower {
+    void update(String username, String post);
+}
+
+// 抽象主题接口
+interface SocialMediaSubject {
+    void follow(Follower follower);
+    void unfollow(Follower follower);
+    void notifyFollowers(String post);
+}
+
+// 具体主题 - 用户
+import java.util.*;
+
+class User implements SocialMediaSubject {
+    private String username;
+    private List<Follower> followers;
+    private List<String> posts;
+    
+    public User(String username) {
+        this.username = username;
+        this.followers = new ArrayList<>();
+        this.posts = new ArrayList<>();
+    }
+    
+    @Override
+    public void follow(Follower follower) {
+        followers.add(follower);
+        System.out.println(((UserFollower) follower).getUsername() + " 开始关注 " + username);
+    }
+    
+    @Override
+    public void unfollow(Follower follower) {
+        followers.remove(follower);
+        System.out.println(((UserFollower) follower).getUsername() + " 取消关注 " + username);
+    }
+    
+    @Override
+    public void notifyFollowers(String post) {
+        System.out.println(username + " 发布新动态: " + post);
+        for (Follower follower : followers) {
+            follower.update(username, post);
+        }
+    }
+    
+    public void post(String content) {
+        posts.add(content);
+        notifyFollowers(content);
+    }
+    
+    public String getUsername() {
+        return username;
+    }
+    
+    public List<String> getPosts() {
+        return new ArrayList<>(posts);
+    }
+    
+    public int getFollowerCount() {
+        return followers.size();
+    }
+}
+
+// 具体观察者 - 用户关注者
+class UserFollower implements Follower {
+    private String username;
+    private List<String> feed;
+    
+    public UserFollower(String username) {
+        this.username = username;
+        this.feed = new ArrayList<>();
+    }
+    
+    @Override
+    public void update(String username, String post) {
+        String feedItem = "来自 " + username + ": " + post;
+        feed.add(0, feedItem); // 添加到feed顶部
+        System.out.println(this.username + " 收到新动态: " + feedItem);
+        
+        // 模拟用户对内容的反应
+        if (post.contains("好消息") || post.contains("庆祝")) {
+            System.out.println("  -> " + this.username + " 点赞了这条动态");
+        } else if (post.contains("求助") || post.contains("问题")) {
+            System.out.println("  -> " + this.username + " 评论: 我来帮你!");
+        }
+    }
+    
+    public void showFeed() {
+        System.out.println("\n=== " + username + " 的动态 feed ===");
+        if (feed.isEmpty()) {
+            System.out.println("暂无动态");
+        } else {
+            for (int i = 0; i < Math.min(5, feed.size()); i++) { // 只显示最近5条
+                System.out.println((i + 1) + ". " + feed.get(i));
+            }
+        }
+    }
+    
+    public String getUsername() {
+        return username;
+    }
+}
+
+// 具体观察者 - 分析系统
+class SocialMediaAnalytics implements Follower {
+    private Map<String, Integer> postCounts;
+    private Map<String, Integer> engagementCounts;
+    
+    public SocialMediaAnalytics() {
+        postCounts = new HashMap<>();
+        engagementCounts = new HashMap<>();
+    }
+    
+    @Override
+    public void update(String username, String post) {
+        postCounts.put(username, postCounts.getOrDefault(username, 0) + 1);
+        engagementCounts.put(username, engagementCounts.getOrDefault(username, 0) + 1);
+        
+        System.out.println("分析系统: " + username + " 发布了第 " + postCounts.get(username) + " 条动态");
+        
+        // 分析内容类型
+        if (post.contains("#")) {
+            System.out.println("  -> 检测到话题标签内容");
+        }
+        if (post.contains("http")) {
+            System.out.println("  -> 检测到链接分享内容");
+        }
+        if (post.length() < 50) {
+            System.out.println("  -> 检测到短内容");
+        }
+    }
+    
+    public void showAnalytics() {
+        System.out.println("\n=== 社交媒体分析报告 ===");
+        for (Map.Entry<String, Integer> entry : postCounts.entrySet()) {
+            System.out.println(entry.getKey() + ": " + entry.getValue() + " 条动态");
+        }
+    }
+}
+
+// 具体观察者 - 内容推荐系统
+class RecommendationSystem implements Follower {
+    private Map<String, List<String>> interests;
+    
+    public RecommendationSystem() {
+        interests = new HashMap<>();
+    }
+    
+    @Override
+    public void update(String username, String post) {
+        // 简单的兴趣分析
+        List<String> userInterests = interests.computeIfAbsent(username, k -> new ArrayList<>());
+        
+        if (post.contains("技术") || post.contains("编程")) {
+            if (!userInterests.contains("技术")) {
+                userInterests.add("技术");
+                System.out.println("推荐系统: 检测到 " + username + " 对技术内容感兴趣");
+            }
+        }
+        
+        if (post.contains("美食") || post.contains("烹饪")) {
+            if (!userInterests.contains("美食")) {
+                userInterests.add("美食");
+                System.out.println("推荐系统: 检测到 " + username + " 对美食内容感兴趣");
+            }
+        }
+        
+        if (post.contains("旅行") || post.contains("旅游")) {
+            if (!userInterests.contains("旅行")) {
+                userInterests.add("旅行");
+                System.out.println("推荐系统: 检测到 " + username + " 对旅行内容感兴趣");
+            }
+        }
+        
+        // 基于兴趣推荐
+        if (!userInterests.isEmpty()) {
+            System.out.println("  -> 为 " + username + " 推荐相关 " + String.join("/", userInterests) + " 内容");
+        }
+    }
+}
+
+// 客户端代码
+public class SocialMediaDemo {
+    public static void main(String[] args) {
+        // 创建用户
+        User user1 = new User("张三");
+        User user2 = new User("李四");
+        User user3 = new User("王五");
+        
+        // 创建关注者
+        UserFollower follower1 = new UserFollower("赵六");
+        UserFollower follower2 = new UserFollower("钱七");
+        UserFollower follower3 = new UserFollower("孙八");
+        
+        // 创建系统观察者
+        SocialMediaAnalytics analytics = new SocialMediaAnalytics();
+        RecommendationSystem recommendation = new RecommendationSystem();
+        
+        System.out.println("=== 用户关注关系建立 ===");
+        // 建立关注关系
+        user1.follow(follower1);
+        user1.follow(follower2);
+        user2.follow(follower1);
+        user2.follow(follower3);
+        user3.follow(follower2);
+        user3.follow(follower3);
+        
+        // 系统观察用户活动
+        user1.follow(analytics);
+        user2.follow(analytics);
+        user3.follow(analytics);
+        user1.follow(recommendation);
+        user2.follow(recommendation);
+        user3.follow(recommendation);
+        
+        System.out.println("\n=== 用户发布动态 ===");
+        // 用户发布动态
+        user1.post("今天学习了设计模式，收获很大！#技术分享");
+        System.out.println();
+        
+        user2.post("庆祝公司上市！这是一个重要的里程碑！ #好消息");
+        System.out.println();
+        
+        user3.post("分享一道简单又美味的家常菜做法 #美食");
+        System.out.println();
+        
+        user1.post("求助：有人知道如何优化Java代码性能吗？ #技术 #问题");
+        System.out.println();
+        
+        user2.post("计划下个月去日本旅行，求推荐景点！ #旅行");
+        System.out.println();
+        
+        user3.post("推荐一本好书：《设计模式》，对编程很有帮助 #技术 #推荐");
+        
+        System.out.println("\n=== 显示用户feed ===");
+        // 显示用户feed
+        follower1.showFeed();
+        follower2.showFeed();
+        follower3.showFeed();
+        
+        System.out.println("\n=== 取消关注 ===");
+        user1.unfollow(follower2);
+        
+        System.out.println("\n=== 用户发布新动态 ===");
+        user1.post("取消关注后，这条动态只有部分关注者能看到");
+        
+        System.out.println("\n=== 显示分析报告 ===");
+        analytics.showAnalytics();
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>观察者和被观察者是抽象耦合的</strong>：容易扩展观察者和被观察者</li>
+                    <li><strong>建立一套触发机制</strong>：形成一条触发链，增强了系统的灵活性</li>
+                    <li><strong>支持广播通信</strong>：被观察者会向所有的登记过的观察者发出通知</li>
+                    <li><strong>符合开闭原则</strong>：增加新的具体观察者无须修改原有代码</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>如果一个被观察者对象有很多的直接和间接的观察者的话，将所有的观察者都通知到会花费很多时间</strong></li>
+                    <li><strong>如果在观察者和观察目标之间有循环依赖的话，观察目标会触发它们之间进行循环调用，可能导致系统崩溃</strong></li>
+                    <li><strong>观察者模式没有相应的机制让观察者知道所观察的目标对象是怎么发生变化的，而仅仅只是知道观察目标发生了变化</strong></li>
+                    <li><strong>在Java中，事件监听模型就是观察者模式的一种变形</strong></li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>观察者模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与中介者模式</strong>：中介者模式封装对象间的交互，观察者模式在对象间定义一个一对多的依赖关系</li>
+            <li><strong>与责任链模式</strong>：责任链模式是每个对象持有下一个对象的引用，而观察者模式是被观察者持有观察者的引用</li>
+            <li><strong>与发布-订阅模式</strong>：发布-订阅模式是观察者模式的一种变形，通常通过事件通道来解耦发布者和订阅者</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>当一个抽象模型有两个方面，其中一个方面依赖于另一方面时</li>
+            <li>当对一个对象的改变需要同时改变其他对象，而不知道具体有多少对象有待改变</li>
+            <li>当一个对象必须通知其他对象，而它又不能假定其他对象是谁时</li>
+            <li>一个对象的改变将导致其他一个或多个对象也发生改变，降低对象之间的耦合度</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>观察者模式是一种非常重要的行为型设计模式，它定义了对象之间的一对多依赖关系，当一个对象的状态发生改变时，所有依赖于它的对象都会得到通知并自动更新。观察者模式在实际项目中应用广泛，特别是在需要实现事件处理、消息推送、状态监控等功能的场景中。使用观察者模式可以实现对象间的松耦合，提高系统的灵活性和可扩展性。在实际应用中，观察者模式常与发布-订阅模式结合使用来实现更复杂的消息传递机制，与中介者模式在某些场景下可以互相替代。</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>组合模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #fff3e0;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #f57c00;
+        }
+        h1 {
+            text-align: center;
+            background: #f57c00;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #f57c00;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #e65100;
+        }
+        pre {
+            background: #ffecb3;
+            border-left: 4px solid #f57c00;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>组合模式 (Composite)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>组合模式（Composite Pattern）又叫部分整体模式，是用于把一组相似的对象当作一个单一的对象。组合模式依据树形结构来组合对象，用来表示部分以及整体层次。这种类型的设计模式属于结构型模式，它创建了对象组的树形结构。组合模式使得用户对单个对象和组合对象的使用具有一致性。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>将对象组合成树形结构以表示"部分-整体"的层次结构</li>
+            <li>使得用户对单个对象和组合对象的使用具有一致性</li>
+            <li>用户可以忽略组合对象与单个对象的不同，统一地使用组合结构中的所有对象</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>组合模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象构件（Component）</strong>：定义参加组合对象的共有方法和属性，可以定义一些默认的行为或属性</li>
+                <li><strong>叶子构件（Leaf）</strong>：叶子对象，其下没有其他的分支，定义参加组合的原始对象的行为</li>
+                <li><strong>树枝构件（Composite）</strong>：树枝对象，作用是组合树枝节点和叶子节点形成一个树形结构</li>
+                <li><strong>客户端（Client）</strong>：通过Component接口操作组合结构中的对象</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 抽象构件
+public abstract class FileSystemComponent {
+    protected String name;
+    
+    public FileSystemComponent(String name) {
+        this.name = name;
+    }
+    
+    public abstract void display(int depth);
+    
+    // 提供默认实现，叶子节点可以覆盖
+    public void add(FileSystemComponent component) {
+        throw new UnsupportedOperationException();
+    }
+    
+    public void remove(FileSystemComponent component) {
+        throw new UnsupportedOperationException();
+    }
+    
+    public FileSystemComponent getChild(int i) {
+        throw new UnsupportedOperationException();
+    }
+}
+
+// 叶子构件 - 文件
+public class File extends FileSystemComponent {
+    public File(String name) {
+        super(name);
+    }
+    
+    @Override
+    public void display(int depth) {
+        System.out.println("-".repeat(depth) + " 文件: " + name);
+    }
+}
+
+// 树枝构件 - 文件夹
+public class Folder extends FileSystemComponent {
+    private List<FileSystemComponent> children = new ArrayList<>();
+    
+    public Folder(String name) {
+        super(name);
+    }
+    
+    @Override
+    public void add(FileSystemComponent component) {
+        children.add(component);
+    }
+    
+    @Override
+    public void remove(FileSystemComponent component) {
+        children.remove(component);
+    }
+    
+    @Override
+    public FileSystemComponent getChild(int i) {
+        return children.get(i);
+    }
+    
+    @Override
+    public void display(int depth) {
+        System.out.println("-".repeat(depth) + " 文件夹: " + name);
+        for (FileSystemComponent component : children) {
+            component.display(depth + 2);
+        }
+    }
+}
+
+// 客户端代码
+public class CompositePatternDemo {
+    public static void main(String[] args) {
+        // 创建根节点
+        Folder root = new Folder("我的电脑");
+        
+        // 创建子文件夹
+        Folder documents = new Folder("文档");
+        Folder images = new Folder("图片");
+        Folder videos = new Folder("视频");
+        
+        // 添加文件夹到根节点
+        root.add(documents);
+        root.add(images);
+        root.add(videos);
+        
+        // 添加文件到文档文件夹
+        documents.add(new File("简历.docx"));
+        documents.add(new File("项目计划.xlsx"));
+        
+        // 添加文件到图片文件夹
+        images.add(new File("风景.jpg"));
+        images.add(new File("肖像.png"));
+        
+        // 添加文件到视频文件夹
+        videos.add(new File("电影.mp4"));
+        videos.add(new File("教程.avi"));
+        
+        // 显示整个文件系统结构
+        root.display(0);
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. GUI界面组件</h3>
+            <p>在图形用户界面中，容器和控件可以形成树形结构，容器可以包含其他容器或控件：</p>
+            <pre>// 抽象构件
+public abstract class Component {
+    protected String name;
+    
+    public Component(String name) {
+        this.name = name;
+    }
+    
+    public abstract void render();
+    
+    // 默认实现，容器可以覆盖
+    public void add(Component component) {
+        throw new UnsupportedOperationException();
+    }
+    
+    public void remove(Component component) {
+        throw new UnsupportedOperationException();
+    }
+    
+    public Component getChild(int index) {
+        throw new UnsupportedOperationException();
+    }
+}
+
+// 叶子构件 - 按钮
+public class Button extends Component {
+    public Button(String name) {
+        super(name);
+    }
+    
+    @Override
+    public void render() {
+        System.out.println("渲染按钮: " + name);
+    }
+}
+
+// 叶子构件 - 文本框
+public class TextBox extends Component {
+    public TextBox(String name) {
+        super(name);
+    }
+    
+    @Override
+    public void render() {
+        System.out.println("渲染文本框: " + name);
+    }
+}
+
+// 树枝构件 - 面板
+public class Panel extends Component {
+    private List<Component> children = new ArrayList<>();
+    
+    public Panel(String name) {
+        super(name);
+    }
+    
+    @Override
+    public void add(Component component) {
+        children.add(component);
+    }
+    
+    @Override
+    public void remove(Component component) {
+        children.remove(component);
+    }
+    
+    @Override
+    public Component getChild(int index) {
+        return children.get(index);
+    }
+    
+    @Override
+    public void render() {
+        System.out.println("渲染面板: " + name);
+        for (Component child : children) {
+            child.render();
+        }
+    }
+}
+
+// 客户端代码
+public class GUIDemo {
+    public static void main(String[] args) {
+        // 创建主窗口
+        Panel mainWindow = new Panel("主窗口");
+        
+        // 创建顶部面板
+        Panel topPanel = new Panel("顶部面板");
+        topPanel.add(new Button("文件"));
+        topPanel.add(new Button("编辑"));
+        topPanel.add(new Button("视图"));
+        
+        // 创建内容面板
+        Panel contentPanel = new Panel("内容面板");
+        contentPanel.add(new TextBox("搜索框"));
+        contentPanel.add(new Button("搜索"));
+        
+        // 创建底部面板
+        Panel bottomPanel = new Panel("底部面板");
+        bottomPanel.add(new Button("确定"));
+        bottomPanel.add(new Button("取消"));
+        
+        // 组装界面
+        mainWindow.add(topPanel);
+        mainWindow.add(contentPanel);
+        mainWindow.add(bottomPanel);
+        
+        // 渲染整个界面
+        mainWindow.render();
+    }
+}</pre>
+            
+            <h3>2. 组织架构管理</h3>
+            <p>在企业管理系统中，组织架构可以表示为树形结构，部门可以包含子部门和员工：</p>
+            <pre>// 抽象构件
+public abstract class OrganizationComponent {
+    protected String name;
+    protected String description;
+    
+    public OrganizationComponent(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+    
+    public abstract void print();
+    
+    // 默认实现
+    public void add(OrganizationComponent component) {
+        throw new UnsupportedOperationException();
+    }
+    
+    public void remove(OrganizationComponent component) {
+        throw new UnsupportedOperationException();
+    }
+    
+    public OrganizationComponent getChild(int index) {
+        throw new UnsupportedOperationException();
+    }
+    
+    // getter方法
+    public String getName() {
+        return name;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+}
+
+// 叶子构件 - 员工
+public class Employee extends OrganizationComponent {
+    private String position;
+    private double salary;
+    
+    public Employee(String name, String description, String position, double salary) {
+        super(name, description);
+        this.position = position;
+        this.salary = salary;
+    }
+    
+    @Override
+    public void print() {
+        System.out.println("员工: " + getName() + 
+                          ", 职位: " + position + 
+                          ", 描述: " + getDescription() + 
+                          ", 薪资: " + salary);
+    }
+    
+    public String getPosition() {
+        return position;
+    }
+    
+    public double getSalary() {
+        return salary;
+    }
+}
+
+// 树枝构件 - 部门
+public class Department extends OrganizationComponent {
+    private List<OrganizationComponent> children = new ArrayList<>();
+    
+    public Department(String name, String description) {
+        super(name, description);
+    }
+    
+    @Override
+    public void add(OrganizationComponent component) {
+        children.add(component);
+    }
+    
+    @Override
+    public void remove(OrganizationComponent component) {
+        children.remove(component);
+    }
+    
+    @Override
+    public OrganizationComponent getChild(int index) {
+        return children.get(index);
+    }
+    
+    @Override
+    public void print() {
+        System.out.println("部门: " + getName() + ", 描述: " + getDescription());
+        for (OrganizationComponent component : children) {
+            component.print();
+        }
+    }
+    
+    // 计算部门总薪资
+    public double calculateTotalSalary() {
+        double total = 0;
+        for (OrganizationComponent component : children) {
+            if (component instanceof Employee) {
+                total += ((Employee) component).getSalary();
+            } else if (component instanceof Department) {
+                total += ((Department) component).calculateTotalSalary();
+            }
+        }
+        return total;
+    }
+}
+
+// 客户端代码
+public class OrganizationDemo {
+    public static void main(String[] args) {
+        // 创建CEO
+        Employee ceo = new Employee("张三", "首席执行官", "CEO", 50000);
+        
+        // 创建开发部门
+        Department development = new Department("开发部", "负责软件开发");
+        Employee devManager = new Employee("李四", "开发经理", "Manager", 30000);
+        Employee dev1 = new Employee("王五", "高级工程师", "Senior Developer", 20000);
+        Employee dev2 = new Employee("赵六", "初级工程师", "Junior Developer", 15000);
+        
+        development.add(devManager);
+        development.add(dev1);
+        development.add(dev2);
+        
+        // 创建销售部门
+        Department sales = new Department("销售部", "负责产品销售");
+        Employee salesManager = new Employee("孙七", "销售经理", "Manager", 25000);
+        Employee sales1 = new Employee("周八", "销售代表", "Sales Representative", 12000);
+        Employee sales2 = new Employee("吴九", "销售代表", "Sales Representative", 12000);
+        
+        sales.add(salesManager);
+        sales.add(sales1);
+        sales.add(sales2);
+        
+        // 组装组织架构
+        Department company = new Department("公司", "科技公司");
+        company.add(ceo);
+        company.add(development);
+        company.add(sales);
+        
+        // 打印组织架构
+        company.print();
+        
+        // 计算各部门薪资
+        System.out.println("开发部总薪资: " + development.calculateTotalSalary());
+        System.out.println("销售部总薪资: " + sales.calculateTotalSalary());
+        System.out.println("公司总薪资: " + company.calculateTotalSalary());
+    }
+}</pre>
+            
+            <h3>3. 菜单系统</h3>
+            <p>在餐饮系统中，菜单可以包含子菜单和菜单项：</p>
+            <pre>// 抽象构件
+public abstract class MenuComponent {
+    public void add(MenuComponent menuComponent) {
+        throw new UnsupportedOperationException();
+    }
+    
+    public void remove(MenuComponent menuComponent) {
+        throw new UnsupportedOperationException();
+    }
+    
+    public MenuComponent getChild(int i) {
+        throw new UnsupportedOperationException();
+    }
+    
+    public String getName() {
+        throw new UnsupportedOperationException();
+    }
+    
+    public String getDescription() {
+        throw new UnsupportedOperationException();
+    }
+    
+    public double getPrice() {
+        throw new UnsupportedOperationException();
+    }
+    
+    public boolean isVegetarian() {
+        throw new UnsupportedOperationException();
+    }
+    
+    public abstract void print();
+}
+
+// 叶子构件 - 菜单项
+public class MenuItem extends MenuComponent {
+    private String name;
+    private String description;
+    private boolean vegetarian;
+    private double price;
+    
+    public MenuItem(String name, String description, boolean vegetarian, double price) {
+        this.name = name;
+        this.description = description;
+        this.vegetarian = vegetarian;
+        this.price = price;
+    }
+    
+    @Override
+    public String getName() {
+        return name;
+    }
+    
+    @Override
+    public String getDescription() {
+        return description;
+    }
+    
+    @Override
+    public double getPrice() {
+        return price;
+    }
+    
+    @Override
+    public boolean isVegetarian() {
+        return vegetarian;
+    }
+    
+    @Override
+    public void print() {
+        System.out.print("  " + getName());
+        if (isVegetarian()) {
+            System.out.print("(v)");
+        }
+        System.out.println(", ￥" + getPrice());
+        System.out.println("    -- " + getDescription());
+    }
+}
+
+// 树枝构件 - 菜单
+public class Menu extends MenuComponent {
+    private List<MenuComponent> menuComponents = new ArrayList<>();
+    private String name;
+    private String description;
+    
+    public Menu(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
+    
+    @Override
+    public void add(MenuComponent menuComponent) {
+        menuComponents.add(menuComponent);
+    }
+    
+    @Override
+    public void remove(MenuComponent menuComponent) {
+        menuComponents.remove(menuComponent);
+    }
+    
+    @Override
+    public MenuComponent getChild(int i) {
+        return menuComponents.get(i);
+    }
+    
+    @Override
+    public String getName() {
+        return name;
+    }
+    
+    @Override
+    public String getDescription() {
+        return description;
+    }
+    
+    @Override
+    public void print() {
+        System.out.print("\n" + getName());
+        System.out.println(", " + getDescription());
+        System.out.println("---------------------");
+        
+        for (MenuComponent menuComponent : menuComponents) {
+            menuComponent.print();
+        }
+    }
+}
+
+// 客户端代码
+public class MenuDemo {
+    public static void main(String[] args) {
+        MenuComponent pancakeHouseMenu = new Menu("煎饼屋菜单", "早餐");
+        MenuComponent dinerMenu = new Menu("餐厅菜单", "午餐");
+        MenuComponent cafeMenu = new Menu("咖啡厅菜单", "晚餐");
+        MenuComponent dessertMenu = new Menu("甜点菜单", "甜点!");
+        
+        MenuComponent allMenus = new Menu("所有菜单", "所有餐厅组合");
+        
+        allMenus.add(pancakeHouseMenu);
+        allMenus.add(dinerMenu);
+        allMenus.add(cafeMenu);
+        
+        // 添加煎饼屋菜单项
+        pancakeHouseMenu.add(new MenuItem("K&B煎饼早餐", "薄煎饼配炒鸡蛋和吐司", true, 2.99));
+        pancakeHouseMenu.add(new MenuItem("常规煎饼早餐", "薄煎饼配炒鸡蛋，香肠", false, 2.99));
+        pancakeHouseMenu.add(new MenuItem("蓝莓煎饼", "新鲜蓝莓制作的煎饼", true, 3.49));
+        pancakeHouseMenu.add(new MenuItem("华夫饼", "华夫饼配浆果和冰淇淋", true, 3.59));
+        
+        // 添加餐厅菜单项
+        dinerMenu.add(new MenuItem("素食BLT", "(仿制)培根配生菜和番茄", true, 2.99));
+        dinerMenu.add(new MenuItem("BLT", "培根配生菜和番茄", false, 2.99));
+        dinerMenu.add(new MenuItem("汤", "今日汤品，配土豆沙拉", false, 3.29));
+        dinerMenu.add(new MenuItem("热狗", "热狗配酸菜，德国泡菜，芥末酱，洋葱", false, 3.05));
+        
+        // 添加甜点菜单到餐厅菜单
+        dinerMenu.add(dessertMenu);
+        
+        // 添加甜点菜单项
+        dessertMenu.add(new MenuItem("苹果派", "苹果派配冰淇淋", true, 1.59));
+        dessertMenu.add(new MenuItem("芝士蛋糕", "纽约芝士蛋糕配蓝莓", true, 1.99));
+        dessertMenu.add(new MenuItem("巧克力布丁", "巧克力布丁配薄荷", true, 1.59));
+        dessertMenu.add(new MenuItem("提拉米苏", "提拉米苏", true, 1.99));
+        
+        // 添加咖啡厅菜单项
+        cafeMenu.add(new MenuItem("素食汉堡", "全麦面包配生菜，番茄和薯条", true, 3.99));
+        cafeMenu.add(new MenuItem("汉堡", "全麦面包配牛肉，生菜，番茄和薯条", false, 4.29));
+        cafeMenu.add(new MenuItem("三明治", "烤面包配培根，生菜和番茄", false, 4.29));
+        
+        // 打印所有菜单
+        allMenus.print();
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>高层模块调用简单</strong>：在组合模式中，客户端可以一致地使用组合结构和单个对象，无需关心处理的是单个对象还是组合结构</li>
+                    <li><strong>节点自由增加</strong>：更容易在组合体内加入新的对象构件，客户端不会因为加入了新的对象构件而更改源代码</li>
+                    <li><strong>符合开闭原则</strong>：对扩展开放，对修改封闭</li>
+                    <li><strong>清晰的层次结构</strong>：组合模式使得用户可以忽略组合对象与单个对象的不同，统一地使用组合结构中的所有对象</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>不易控制构件类型</strong>：在使用组合模式时，很难限制容器中的构件类型</li>
+                    <li><strong>设计变得更加抽象</strong>：对于新接触该模式的开发者来说，理解起来可能比较困难</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>组合模式的两种实现</h2>
+        <ul>
+            <li><strong>透明方式</strong>：在Component中声明所有用于管理子对象的方法，这样做的好处是叶节点和枝节点对于外界没有区别，它们具备完全一致的接口</li>
+            <li><strong>安全方式</strong>：在Component接口中不声明任何用于管理子对象的方法，而是在Composite中声明管理子对象的方法，这样做的好处是安全，因为根本不向叶节点提供这些管理成员对象的方法</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>想表示对象的部分-整体层次结构</li>
+            <li>希望用户忽略组合对象与单个对象的不同，用户将统一地使用组合结构中的所有对象</li>
+            <li>需要遍历组织结构树或菜单树等树形结构</li>
+            <li>需要对树形结构进行统一操作</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>组合模式是一种非常实用的结构型设计模式，它使得客户端可以统一地处理单个对象和组合对象，而无需关心它们的具体类型。组合模式在实际项目中应用广泛，特别是在需要处理树形结构的场景中，如文件系统、GUI界面、组织架构、菜单系统等。使用组合模式可以简化客户端代码，提高系统的可扩展性和可维护性。在实际应用中，需要根据具体需求选择透明方式或安全方式来实现组合模式。</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>单例模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #004e92;
+        }
+        h1 {
+            text-align: center;
+            background: #004e92;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #004e92;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #003366;
+        }
+        pre {
+            background: #f4f4f4;
+            border-left: 4px solid #004e92;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>单例模式 (Singleton)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>单例模式（Singleton Pattern）是Java中最简单的设计模式之一。这种类型的设计模式属于创建型模式，它提供了一种创建对象的最佳方式。这种模式涉及到一个单一的类，该类负责创建自己的对象，同时确保只有单个对象被创建。这个类提供了一种访问其唯一的对象的方式，可以直接访问，不需要实例化该类的对象。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>单例类只能有一个实例</li>
+            <li>单例类必须自己创建自己的唯一实例</li>
+            <li>单例类必须给所有其他对象提供这一实例</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>单例模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>单例类（Singleton）</strong>：包含一个该类的静态私有成员变量，包含一个构造函数（私有），包含一个静态公有的工厂方法</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        
+        <h3>1. 饿汉式（线程安全）</h3>
+        <pre>public class Singleton {
+    // 在类加载时就完成了实例化，避免了线程安全问题
+    private static Singleton instance = new Singleton();
+    
+    // 私有构造函数，防止被实例化
+    private Singleton() {}
+    
+    // 提供一个全局访问点
+    public static Singleton getInstance() {
+        return instance;
+    }
+}</pre>
+        
+        <h3>2. 懒汉式（线程不安全）</h3>
+        <pre>public class Singleton {
+    // 声明静态变量，但不初始化
+    private static Singleton instance;
+    
+    // 私有构造函数
+    private Singleton() {}
+    
+    // 提供全局访问点，使用时才创建实例
+    public static Singleton getInstance() {
+        if (instance == null) {
+            instance = new Singleton();
+        }
+        return instance;
+    }
+}</pre>
+        
+        <h3>3. 懒汉式（线程安全，同步方法）</h3>
+        <pre>public class Singleton {
+    private static Singleton instance;
+    
+    private Singleton() {}
+    
+    // 同步方法，保证线程安全，但效率较低
+    public static synchronized Singleton getInstance() {
+        if (instance == null) {
+            instance = new Singleton();
+        }
+        return instance;
+    }
+}</pre>
+        
+        <h3>4. 双重检查锁定（推荐）</h3>
+        <pre>public class Singleton {
+    // 使用volatile关键字确保多线程环境下的可见性
+    private static volatile Singleton instance;
+    
+    private Singleton() {}
+    
+    // 双重检查锁定
+    public static Singleton getInstance() {
+        // 第一次检查
+        if (instance == null) {
+            synchronized (Singleton.class) {
+                // 第二次检查
+                if (instance == null) {
+                    instance = new Singleton();
+                }
+            }
+        }
+        return instance;
+    }
+}</pre>
+        
+        <h3>5. 静态内部类（推荐）</h3>
+        <pre>public class Singleton {
+    private Singleton() {}
+    
+    // 静态内部类
+    private static class SingletonHolder {
+        private static final Singleton INSTANCE = new Singleton();
+    }
+    
+    // 提供全局访问点
+    public static Singleton getInstance() {
+        return SingletonHolder.INSTANCE;
+    }
+}</pre>
+        
+        <h3>6. 枚举方式（最推荐）</h3>
+        <pre>public enum Singleton {
+    INSTANCE;
+    
+    public void doSomething() {
+        System.out.println("执行某些操作");
+    }
+}
+
+// 使用方式
+Singleton.INSTANCE.doSomething();</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 配置管理器</h3>
+            <p>在应用程序中，配置信息通常只需要一个实例来管理：</p>
+            <pre>public class ConfigManager {
+    private static volatile ConfigManager instance;
+    private Properties config;
+    
+    private ConfigManager() {
+        config = new Properties();
+        try {
+            config.load(new FileInputStream("config.properties"));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    public static ConfigManager getInstance() {
+        if (instance == null) {
+            synchronized (ConfigManager.class) {
+                if (instance == null) {
+                    instance = new ConfigManager();
+                }
+            }
+        }
+        return instance;
+    }
+    
+    public String getProperty(String key) {
+        return config.getProperty(key);
+    }
+    
+    public void setProperty(String key, String value) {
+        config.setProperty(key, value);
+    }
+}</pre>
+            
+            <h3>2. 日志记录器</h3>
+            <p>在系统中，通常只需要一个日志记录器实例来管理日志输出：</p>
+            <pre>public class Logger {
+    private static volatile Logger instance;
+    private PrintWriter writer;
+    
+    private Logger() {
+        try {
+            writer = new PrintWriter(new FileWriter("application.log", true));
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+    
+    public static Logger getInstance() {
+        if (instance == null) {
+            synchronized (Logger.class) {
+                if (instance == null) {
+                    instance = new Logger();
+                }
+            }
+        }
+        return instance;
+    }
+    
+    public void log(String message) {
+        writer.println(new Date() + ": " + message);
+        writer.flush();
+    }
+}</pre>
+            
+            <h3>3. 数据库连接池</h3>
+            <p>数据库连接池通常只需要一个实例来管理所有数据库连接：</p>
+            <pre>public class ConnectionPool {
+    private static volatile ConnectionPool instance;
+    private List<Connection> connections;
+    private int maxConnections = 10;
+    
+    private ConnectionPool() {
+        connections = new ArrayList<>();
+        // 初始化连接池
+        for (int i = 0; i < maxConnections; i++) {
+            connections.add(createConnection());
+        }
+    }
+    
+    public static ConnectionPool getInstance() {
+        if (instance == null) {
+            synchronized (ConnectionPool.class) {
+                if (instance == null) {
+                    instance = new ConnectionPool();
+                }
+            }
+        }
+        return instance;
+    }
+    
+    public synchronized Connection getConnection() {
+        if (!connections.isEmpty()) {
+            return connections.remove(connections.size() - 1);
+        }
+        return null; // 连接池已空
+    }
+    
+    public synchronized void releaseConnection(Connection connection) {
+        if (connections.size() < maxConnections) {
+            connections.add(connection);
+        }
+    }
+    
+    private Connection createConnection() {
+        // 创建数据库连接的逻辑
+        return null; // 简化示例
+    }
+}</pre>
+            
+            <h3>4. 缓存管理器</h3>
+            <p>在Web应用中，缓存管理器通常只需要一个实例：</p>
+            <pre>public class CacheManager {
+    private static volatile CacheManager instance;
+    private Map<String, Object> cache;
+    
+    private CacheManager() {
+        cache = new HashMap<>();
+    }
+    
+    public static CacheManager getInstance() {
+        if (instance == null) {
+            synchronized (CacheManager.class) {
+                if (instance == null) {
+                    instance = new CacheManager();
+                }
+            }
+        }
+        return instance;
+    }
+    
+    public void put(String key, Object value) {
+        cache.put(key, value);
+    }
+    
+    public Object get(String key) {
+        return cache.get(key);
+    }
+    
+    public void remove(String key) {
+        cache.remove(key);
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>内存中只有一个实例</strong>：减少了内存开销，特别是频繁创建和销毁实例时</li>
+                    <li><strong>避免对资源的多重占用</strong>：如文件操作、数据库连接等</li>
+                    <li><strong>设置全局访问点</strong>：可以优化和共享资源访问</li>
+                    <li><strong>允许对操作和表示的精化</strong>：可以通过子类化扩展单例类</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>违背单一职责原则</strong>：一个类应该只关心内部逻辑，而不关心外面怎么样来实例化</li>
+                    <li><strong>难以扩展</strong>：单例模式一般不扩展，若扩展需在原有代码上修改</li>
+                    <li><strong>对测试不友好</strong>：在并行开发环境中，单例模式没有接口，很难进行单元测试</li>
+                    <li><strong>与单一职责原则冲突</strong>：一个类应该只关心内部逻辑，而不关心外面怎么样来实例化</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>注意事项</h2>
+        <ol>
+            <li><strong>线程安全问题</strong>：在多线程环境中，需要考虑线程安全问题</li>
+            <li><strong>防止反射攻击</strong>：可以通过在构造函数中添加检查来防止通过反射创建多个实例</li>
+            <li><strong>防止序列化破坏单例</strong>：可以通过实现readResolve方法来防止序列化破坏单例</li>
+            <li><strong>性能考虑</strong>：懒汉式虽然延迟加载，但需要考虑同步带来的性能问题</li>
+        </ol>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>要求生产唯一序列号的场景</li>
+            <li>在整个项目中需要一个共享访问点或共享数据，如Web中的计数器</li>
+            <li>创建一个对象需要消耗的资源过多，如访问IO和数据库等资源</li>
+            <li>需要定义大量的静态常量和静态方法（如工具类）的环境</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>单例模式是设计模式中最简单的模式之一，但在实际应用中却非常有用。它能够确保一个类只有一个实例，并提供一个全局访问点。在实际项目中，单例模式常用于配置管理、日志记录、数据库连接池等场景。需要注意的是，在多线程环境中使用单例模式时，要特别注意线程安全问题。推荐使用静态内部类或枚举方式来实现单例模式，这两种方式既保证了线程安全，又避免了同步带来的性能问题。</p>
+    </div>
+</body>
+</html>

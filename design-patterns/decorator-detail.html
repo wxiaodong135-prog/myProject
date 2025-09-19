@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>装饰器模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #fff3e0;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #f57c00;
+        }
+        h1 {
+            text-align: center;
+            background: #f57c00;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #f57c00;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #e65100;
+        }
+        pre {
+            background: #ffecb3;
+            border-left: 4px solid #f57c00;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>装饰器模式 (Decorator)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>装饰器模式（Decorator Pattern）允许向一个现有的对象添加新的功能，同时又不改变其结构。这种类型的设计模式属于结构型模式，它是作为现有的类的一个包装。装饰器模式通过将对象包装在装饰器类中，来动态地向对象添加新行为。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>装饰器模式可以动态地给一个对象添加一些额外的职责</li>
+            <li>就增加功能来说，装饰器模式相比生成子类更为灵活</li>
+            <li>装饰器模式可以在不修改任何底层代码的情况下，给对象添加新的功能</li>
+            <li>装饰器模式创建了一个装饰器类来包装原有的类，并在保持类方法签名完整性的前提下，提供了额外的功能</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>装饰器模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象构件（Component）</strong>：定义一个对象接口，可以给这些对象动态地添加职责</li>
+                <li><strong>具体构件（ConcreteComponent）</strong>：定义一个对象，可以给这个对象添加一些职责</li>
+                <li><strong>装饰（Decorator）</strong>：维持一个指向Component对象的引用，并定义一个与Component接口一致的接口</li>
+                <li><strong>具体装饰类（ConcreteDecorator）</strong>：向组件添加职责</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 抽象构件
+public interface Coffee {
+    double getCost(); // 返回咖啡的价格
+    String getDescription(); // 返回咖啡的描述
+}
+
+// 具体构件
+public class SimpleCoffee implements Coffee {
+    @Override
+    public double getCost() {
+        return 1.0;
+    }
+    
+    @Override
+    public String getDescription() {
+        return "普通咖啡";
+    }
+}
+
+// 装饰器
+public abstract class CoffeeDecorator implements Coffee {
+    protected Coffee coffee;
+    
+    public CoffeeDecorator(Coffee coffee) {
+        this.coffee = coffee;
+    }
+    
+    @Override
+    public double getCost() {
+        return coffee.getCost();
+    }
+    
+    @Override
+    public String getDescription() {
+        return coffee.getDescription();
+    }
+}
+
+// 具体装饰类 - 牛奶
+public class Milk extends CoffeeDecorator {
+    public Milk(Coffee coffee) {
+        super(coffee);
+    }
+    
+    @Override
+    public double getCost() {
+        return super.getCost() + 0.5;
+    }
+    
+    @Override
+    public String getDescription() {
+        return super.getDescription() + ", 牛奶";
+    }
+}
+
+// 具体装饰类 - 糖
+public class Sugar extends CoffeeDecorator {
+    public Sugar(Coffee coffee) {
+        super(coffee);
+    }
+    
+    @Override
+    public double getCost() {
+        return super.getCost() + 0.2;
+    }
+    
+    @Override
+    public String getDescription() {
+        return super.getDescription() + ", 糖";
+    }
+}
+
+// 具体装饰类 - 巧克力
+public class Chocolate extends CoffeeDecorator {
+    public Chocolate(Coffee coffee) {
+        super(coffee);
+    }
+    
+    @Override
+    public double getCost() {
+        return super.getCost() + 0.8;
+    }
+    
+    @Override
+    public String getDescription() {
+        return super.getDescription() + ", 巧克力";
+    }
+}
+
+// 客户端代码
+public class DecoratorPatternDemo {
+    public static void main(String[] args) {
+        // 普通咖啡
+        Coffee coffee = new SimpleCoffee();
+        System.out.println(coffee.getDescription() + " = $" + coffee.getCost());
+        
+        // 加牛奶的咖啡
+        coffee = new Milk(coffee);
+        System.out.println(coffee.getDescription() + " = $" + coffee.getCost());
+        
+        // 加糖的咖啡
+        coffee = new Sugar(coffee);
+        System.out.println(coffee.getDescription() + " = $" + coffee.getCost());
+        
+        // 加巧克力的咖啡
+        coffee = new Chocolate(coffee);
+        System.out.println(coffee.getDescription() + " = $" + coffee.getCost());
+        
+        // 组合装饰
+        Coffee specialCoffee = new Chocolate(new Milk(new Sugar(new SimpleCoffee())));
+        System.out.println(specialCoffee.getDescription() + " = $" + specialCoffee.getCost());
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. Java I/O流</h3>
+            <p>Java I/O流是装饰器模式的经典应用，通过不同的装饰器可以为基本的输入输出流添加各种功能：</p>
+            <pre>// 使用Java I/O流的装饰器模式示例
+import java.io.*;
+
+public class IODemo {
+    public static void main(String[] args) {
+        try {
+            // 基本文件输入流
+            FileInputStream fis = new FileInputStream("data.txt");
+            
+            // 使用缓冲装饰器提高性能
+            BufferedInputStream bis = new BufferedInputStream(fis);
+            
+            // 使用数据输入装饰器读取基本数据类型
+            DataInputStream dis = new DataInputStream(bis);
+            
+            // 读取数据
+            int num = dis.readInt();
+            double value = dis.readDouble();
+            String text = dis.readUTF();
+            
+            System.out.println("Number: " + num);
+            System.out.println("Value: " + value);
+            System.out.println("Text: " + text);
+            
+            // 关闭流（会自动关闭所有包装的流）
+            dis.close();
+            
+            // 文件输出流示例
+            FileOutputStream fos = new FileOutputStream("output.txt");
+            
+            // 使用缓冲装饰器
+            BufferedOutputStream bos = new BufferedOutputStream(fos);
+            
+            // 使用数据输出装饰器
+            DataOutputStream dos = new DataOutputStream(bos);
+            
+            // 写入数据
+            dos.writeInt(42);
+            dos.writeDouble(3.14159);
+            dos.writeUTF("Hello, World!");
+            
+            // 刷新并关闭流
+            dos.flush();
+            dos.close();
+            
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}</pre>
+            
+            <h3>2. Web请求处理</h3>
+            <p>在Web应用中，可以使用装饰器模式为HTTP请求和响应添加各种处理功能：</p>
+            <pre>// 抽象构件
+public interface HttpRequest {
+    String getUrl();
+    String getMethod();
+    String getHeader(String name);
+    String getBody();
+}
+
+// 具体构件
+public class BasicHttpRequest implements HttpRequest {
+    private String url;
+    private String method;
+    private Map<String, String> headers;
+    private String body;
+    
+    public BasicHttpRequest(String url, String method) {
+        this.url = url;
+        this.method = method;
+        this.headers = new HashMap<>();
+    }
+    
+    @Override
+    public String getUrl() {
+        return url;
+    }
+    
+    @Override
+    public String getMethod() {
+        return method;
+    }
+    
+    @Override
+    public String getHeader(String name) {
+        return headers.get(name);
+    }
+    
+    @Override
+    public String getBody() {
+        return body;
+    }
+    
+    public void setHeader(String name, String value) {
+        headers.put(name, value);
+    }
+    
+    public void setBody(String body) {
+        this.body = body;
+    }
+}
+
+// 装饰器
+public abstract class HttpRequestDecorator implements HttpRequest {
+    protected HttpRequest request;
+    
+    public HttpRequestDecorator(HttpRequest request) {
+        this.request = request;
+    }
+    
+    @Override
+    public String getUrl() {
+        return request.getUrl();
+    }
+    
+    @Override
+    public String getMethod() {
+        return request.getMethod();
+    }
+    
+    @Override
+    public String getHeader(String name) {
+        return request.getHeader(name);
+    }
+    
+    @Override
+    public String getBody() {
+        return request.getBody();
+    }
+}
+
+// 具体装饰类 - 日志装饰器
+public class LoggingRequestDecorator extends HttpRequestDecorator {
+    public LoggingRequestDecorator(HttpRequest request) {
+        super(request);
+    }
+    
+    @Override
+    public String getUrl() {
+        System.out.println("请求URL: " + request.getUrl());
+        return request.getUrl();
+    }
+    
+    @Override
+    public String getMethod() {
+        System.out.println("请求方法: " + request.getMethod());
+        return request.getMethod();
+    }
+    
+    @Override
+    public String getBody() {
+        String body = request.getBody();
+        System.out.println("请求体: " + body);
+        return body;
+    }
+}
+
+// 具体装饰类 - 认证装饰器
+public class AuthenticationRequestDecorator extends HttpRequestDecorator {
+    private String token;
+    
+    public AuthenticationRequestDecorator(HttpRequest request, String token) {
+        super(request);
+        this.token = token;
+    }
+    
+    @Override
+    public String getHeader(String name) {
+        if ("Authorization".equals(name)) {
+            return "Bearer " + token;
+        }
+        return request.getHeader(name);
+    }
+}
+
+// 具体装饰类 - 压缩装饰器
+public class CompressionRequestDecorator extends HttpRequestDecorator {
+    public CompressionRequestDecorator(HttpRequest request) {
+        super(request);
+    }
+    
+    @Override
+    public String getBody() {
+        String body = request.getBody();
+        // 简化的压缩逻辑
+        String compressed = compress(body);
+        System.out.println("压缩请求体");
+        return compressed;
+    }
+    
+    private String compress(String data) {
+        // 实际应用中会使用真正的压缩算法
+        return "compressed:" + data;
+    }
+}
+
+// 客户端代码
+public class WebRequestDemo {
+    public static void main(String[] args) {
+        // 创建基本请求
+        HttpRequest request = new BasicHttpRequest("/api/users", "POST");
+        ((BasicHttpRequest) request).setBody("{\"name\":\"张三\",\"age\":30}");
+        ((BasicHttpRequest) request).setHeader("Content-Type", "application/json");
+        
+        // 添加日志功能
+        request = new LoggingRequestDecorator(request);
+        
+        // 添加认证功能
+        request = new AuthenticationRequestDecorator(request, "abc123xyz");
+        
+        // 添加压缩功能
+        request = new CompressionRequestDecorator(request);
+        
+        // 使用装饰后的请求
+        System.out.println("URL: " + request.getUrl());
+        System.out.println("Method: " + request.getMethod());
+        System.out.println("Authorization: " + request.getHeader("Authorization"));
+        System.out.println("Body: " + request.getBody());
+    }
+}</pre>
+            
+            <h3>3. 图形界面组件</h3>
+            <p>在图形界面开发中，可以使用装饰器模式为组件添加边框、滚动条等功能：</p>
+            <pre>// 抽象构件
+public interface Widget {
+    void draw();
+}
+
+// 具体构件 - 文本框
+public class TextBox implements Widget {
+    private String text;
+    
+    public TextBox(String text) {
+        this.text = text;
+    }
+    
+    @Override
+    public void draw() {
+        System.out.println("绘制文本框: " + text);
+    }
+}
+
+// 具体构件 - 按钮
+public class Button implements Widget {
+    private String label;
+    
+    public Button(String label) {
+        this.label = label;
+    }
+    
+    @Override
+    public void draw() {
+        System.out.println("绘制按钮: " + label);
+    }
+}
+
+// 装饰器
+public abstract class WidgetDecorator implements Widget {
+    protected Widget widget;
+    
+    public WidgetDecorator(Widget widget) {
+        this.widget = widget;
+    }
+    
+    @Override
+    public void draw() {
+        widget.draw();
+    }
+}
+
+// 具体装饰类 - 边框装饰器
+public class BorderDecorator extends WidgetDecorator {
+    private String borderColor;
+    
+    public BorderDecorator(Widget widget, String borderColor) {
+        super(widget);
+        this.borderColor = borderColor;
+    }
+    
+    @Override
+    public void draw() {
+        System.out.println("绘制" + borderColor + "边框");
+        super.draw();
+        System.out.println("边框绘制完成");
+    }
+}
+
+// 具体装饰类 - 滚动条装饰器
+public class ScrollDecorator extends WidgetDecorator {
+    public ScrollDecorator(Widget widget) {
+        super(widget);
+    }
+    
+    @Override
+    public void draw() {
+        super.draw();
+        System.out.println("添加滚动条");
+    }
+}
+
+// 具体装饰类 - 背景装饰器
+public class BackgroundDecorator extends WidgetDecorator {
+    private String backgroundColor;
+    
+    public BackgroundDecorator(Widget widget, String backgroundColor) {
+        super(widget);
+        this.backgroundColor = backgroundColor;
+    }
+    
+    @Override
+    public void draw() {
+        System.out.println("设置背景颜色: " + backgroundColor);
+        super.draw();
+    }
+}
+
+// 客户端代码
+public class UIDemo {
+    public static void main(String[] args) {
+        // 创建基本组件
+        Widget textBox = new TextBox("Hello, World!");
+        Widget button = new Button("提交");
+        
+        // 为文本框添加边框
+        textBox = new BorderDecorator(textBox, "红色");
+        
+        // 为按钮添加背景和边框
+        button = new BackgroundDecorator(button, "蓝色");
+        button = new BorderDecorator(button, "黑色");
+        
+        // 为文本框添加滚动条和背景
+        Widget decoratedTextBox = new TextBox("这是一段很长的文本内容...");
+        decoratedTextBox = new ScrollDecorator(decoratedTextBox);
+        decoratedTextBox = new BackgroundDecorator(decoratedTextBox, "灰色");
+        decoratedTextBox = new BorderDecorator(decoratedTextBox, "绿色");
+        
+        // 绘制组件
+        System.out.println("=== 绘制文本框 ===");
+        textBox.draw();
+        
+        System.out.println("\n=== 绘制按钮 ===");
+        button.draw();
+        
+        System.out.println("\n=== 绘制装饰后的文本框 ===");
+        decoratedTextBox.draw();
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>装饰器模式是继承的替代方案</strong>：装饰类和被装饰类可以独立发展，不会相互耦合</li>
+                    <li><strong>符合开闭原则</strong>：装饰器模式可以动态扩展一个实现类的功能</li>
+                    <li><strong>符合单一职责原则</strong>：可以把复杂的逻辑分散到不同的装饰器中，便于维护</li>
+                    <li><strong>装饰器模式是灵活的</strong>：可以动态地添加或删除功能</li>
+                    <li><strong>装饰器模式可以代替继承</strong>：通过使用不同的装饰器类的排列组合，可以创造出很多不同行为的组合</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>装饰器模式会产生很多小对象</strong>：这些对象的区别在于它们相互连接的方式有所不同，而不是它们的类或是它们的属性值有所不同</li>
+                    <li><strong>调试困难</strong>：由于层层装饰，会产生很多具体的装饰类，增加了系统的复杂度</li>
+                    <li><strong>容易出错</strong>：对于多次装饰的对象，调试时寻找错误可能需要逐级排查，较为烦琐</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>装饰器模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与适配器模式</strong>：适配器模式主要改变所考虑对象的接口，而装饰器模式不能改变对象的接口，但可以改变对象的职责</li>
+            <li><strong>与代理模式</strong>：代理模式注重对对象的控制访问，而装饰器模式注重为对象增加功能</li>
+            <li><strong>与桥接模式</strong>：桥接模式的目的是将接口部分和实现部分分离，从而对它们可以独立地进行修改，而装饰器模式是通过组合的方式来动态地给对象增加职责</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>需要扩展一个类的功能，或给一个类添加附加职责</li>
+            <li>需要动态地给一个对象添加功能，这些功能可以再动态地撤销</li>
+            <li>需要增加由一些基本功能的排列组合而产生的非常大量的功能</li>
+            <li>当不能采用继承的方式对系统进行扩充或者采用继承不利于系统扩展和维护时</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>装饰器模式是一种非常实用的结构型设计模式，它可以在不修改现有代码的情况下动态地给对象添加新功能。装饰器模式在实际项目中应用广泛，特别是在需要动态扩展对象功能的场景中。Java I/O流就是装饰器模式的经典应用。使用装饰器模式可以避免类爆炸问题，提高系统的灵活性和可维护性。在实际应用中，需要注意控制装饰器的层次，避免过度复杂化系统结构。</p>
+    </div>
+</body>
+</html>

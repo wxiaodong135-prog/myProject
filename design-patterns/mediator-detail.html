@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>中介者模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #e8f5e9;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #388e3c;
+        }
+        h1 {
+            text-align: center;
+            background: #388e3c;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #388e3c;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #1b5e20;
+        }
+        pre {
+            background: #c8e6c9;
+            border-left: 4px solid #388e3c;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>中介者模式 (Mediator)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>中介者模式（Mediator Pattern）是用来降低多个对象和类之间的通信复杂性。这种模式提供了一个中介类，该类通常处理不同类之间的通信，并支持松耦合，使代码易于维护。中介者模式属于行为型模式，它包装了一系列对象相互作用的方式，使得这些对象不必相互明显作用，从而使它们可以松散耦合。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>降低了多个对象之间的耦合度</li>
+            <li>可以减少子类的生成</li>
+            <li>可以简化各同事类的设计和实现</li>
+            <li>更好地符合迪米特法则（最少知道原则）</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>中介者模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>中介者接口（Mediator）</strong>：定义了同事对象到中介者对象的接口</li>
+                <li><strong>具体中介者（ConcreteMediator）</strong>：实现中介者接口，定义一个List来管理同事对象，协调各个同事角色之间的交互关系</li>
+                <li><strong>同事类（Colleague）</strong>：每个同事类都知道中介者对象，当需要与其他同事对象通信时，通过中介者来协调</li>
+                <li><strong>具体同事类（ConcreteColleague）</strong>：实现抽象同事类的方法，当需要与其他同事通信时，通过中介者来协调</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 中介者接口
+interface ChatMediator {
+    void sendMessage(String msg, User user);
+    void addUser(User user);
+}
+
+// 同事类抽象类
+abstract class User {
+    protected ChatMediator mediator;
+    protected String name;
+    
+    public User(ChatMediator med, String name) {
+        this.mediator = med;
+        this.name = name;
+    }
+    
+    public abstract void send(String msg);
+    public abstract void receive(String msg);
+}
+
+// 具体中介者
+import java.util.ArrayList;
+import java.util.List;
+
+class ChatMediatorImpl implements ChatMediator {
+    private List<User> users;
+    
+    public ChatMediatorImpl() {
+        this.users = new ArrayList<>();
+    }
+    
+    @Override
+    public void addUser(User user) {
+        this.users.add(user);
+    }
+    
+    @Override
+    public void sendMessage(String msg, User user) {
+        for (User u : this.users) {
+            // 不向发送者发送消息
+            if (u != user) {
+                u.receive(msg);
+            }
+        }
+    }
+}
+
+// 具体同事类
+class UserImpl extends User {
+    public UserImpl(ChatMediator med, String name) {
+        super(med, name);
+    }
+    
+    @Override
+    public void send(String msg) {
+        System.out.println(this.name + ": 发送消息=" + msg);
+        mediator.sendMessage(msg, this);
+    }
+    
+    @Override
+    public void receive(String msg) {
+        System.out.println(this.name + ": 收到消息=" + msg);
+    }
+}
+
+// 客户端代码
+public class MediatorPatternDemo {
+    public static void main(String[] args) {
+        ChatMediator mediator = new ChatMediatorImpl();
+        
+        User user1 = new UserImpl(mediator, "张三");
+        User user2 = new UserImpl(mediator, "李四");
+        User user3 = new UserImpl(mediator, "王五");
+        User user4 = new UserImpl(mediator, "赵六");
+        
+        mediator.addUser(user1);
+        mediator.addUser(user2);
+        mediator.addUser(user3);
+        mediator.addUser(user4);
+        
+        user1.send("大家好！");
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 聊天室系统</h3>
+            <p>使用中介者模式实现一个聊天室系统：</p>
+            <pre>// 中介者接口
+interface ChatRoomMediator {
+    void sendMessage(String message, User user);
+    void addUser(User user);
+    void removeUser(User user);
+    void sendPrivateMessage(String message, User fromUser, User toUser);
+    List<User> getOnlineUsers();
+}
+
+// 同事类抽象类
+abstract class User {
+    protected ChatRoomMediator mediator;
+    protected String name;
+    protected String id;
+    
+    public User(ChatRoomMediator mediator, String name, String id) {
+        this.mediator = mediator;
+        this.name = name;
+        this.id = id;
+    }
+    
+    public abstract void send(String message);
+    public abstract void sendPrivate(String message, User toUser);
+    public abstract void receive(String message, User fromUser);
+    public abstract void receivePrivate(String message, User fromUser);
+    
+    // getter方法
+    public String getName() { return name; }
+    public String getId() { return id; }
+}
+
+// 具体中介者
+import java.util.ArrayList;
+import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
+
+class ChatRoom implements ChatRoomMediator {
+    private List<User> users;
+    private Map<String, User> userMap;
+    
+    public ChatRoom() {
+        this.users = new ArrayList<>();
+        this.userMap = new HashMap<>();
+    }
+    
+    @Override
+    public void addUser(User user) {
+        if (!users.contains(user)) {
+            users.add(user);
+            userMap.put(user.getId(), user);
+            System.out.println(user.getName() + " 加入聊天室");
+            // 通知其他用户
+            notifyUsers(user.getName() + " 加入了聊天室", user);
+        }
+    }
+    
+    @Override
+    public void removeUser(User user) {
+        if (users.remove(user)) {
+            userMap.remove(user.getId());
+            System.out.println(user.getName() + " 离开聊天室");
+            // 通知其他用户
+            notifyUsers(user.getName() + " 离开了聊天室", user);
+        }
+    }
+    
+    @Override
+    public void sendMessage(String message, User user) {
+        System.out.println("[公共消息] " + user.getName() + ": " + message);
+        for (User u : users) {
+            // 不向发送者发送消息
+            if (u != user) {
+                u.receive(message, user);
+            }
+        }
+    }
+    
+    @Override
+    public void sendPrivateMessage(String message, User fromUser, User toUser) {
+        System.out.println("[私密消息] " + fromUser.getName() + " -> " + toUser.getName() + ": " + message);
+        toUser.receivePrivate(message, fromUser);
+    }
+    
+    @Override
+    public List<User> getOnlineUsers() {
+        return new ArrayList<>(users);
+    }
+    
+    private void notifyUsers(String message, User excludeUser) {
+        for (User user : users) {
+            if (user != excludeUser) {
+                user.receive(message, null);
+            }
+        }
+    }
+    
+    public User getUserById(String id) {
+        return userMap.get(id);
+    }
+}
+
+// 具体同事类
+class ChatUser extends User {
+    public ChatUser(ChatRoomMediator mediator, String name, String id) {
+        super(mediator, name, id);
+    }
+    
+    @Override
+    public void send(String message) {
+        System.out.println(this.name + " 准备发送公共消息");
+        mediator.sendMessage(message, this);
+    }
+    
+    @Override
+    public void sendPrivate(String message, User toUser) {
+        System.out.println(this.name + " 准备发送私密消息给 " + toUser.getName());
+        mediator.sendPrivateMessage(message, this, toUser);
+    }
+    
+    @Override
+    public void receive(String message, User fromUser) {
+        if (fromUser != null) {
+            System.out.println(this.name + " 收到公共消息 [" + fromUser.getName() + "]: " + message);
+        } else {
+            System.out.println(this.name + " 收到系统消息: " + message);
+        }
+    }
+    
+    @Override
+    public void receivePrivate(String message, User fromUser) {
+        System.out.println(this.name + " 收到私密消息 [" + fromUser.getName() + "]: " + message);
+    }
+}
+
+// 客户端代码
+public class ChatRoomDemo {
+    public static void main(String[] args) {
+        ChatRoom chatRoom = new ChatRoom();
+        
+        // 创建用户
+        ChatUser user1 = new ChatUser(chatRoom, "张三", "user1");
+        ChatUser user2 = new ChatUser(chatRoom, "李四", "user2");
+        ChatUser user3 = new ChatUser(chatRoom, "王五", "user3");
+        ChatUser user4 = new ChatUser(chatRoom, "赵六", "user4");
+        
+        // 用户加入聊天室
+        chatRoom.addUser(user1);
+        chatRoom.addUser(user2);
+        chatRoom.addUser(user3);
+        
+        System.out.println();
+        
+        // 发送公共消息
+        user1.send("大家好，我是张三！");
+        user2.send("你好，张三！我是李四。");
+        
+        System.out.println();
+        
+        // 发送私密消息
+        user1.sendPrivate("李四，这是一条私密消息", user2);
+        user2.sendPrivate("收到，张三！", user1);
+        
+        System.out.println();
+        
+        // 用户4加入聊天室
+        chatRoom.addUser(user4);
+        user4.send("大家好，我是新来的赵六！");
+        
+        System.out.println();
+        
+        // 显示在线用户
+        System.out.println("当前在线用户:");
+        for (User user : chatRoom.getOnlineUsers()) {
+            System.out.println("- " + user.getName() + " (ID: " + user.getId() + ")");
+        }
+        
+        System.out.println();
+        
+        // 用户3离开聊天室
+        chatRoom.removeUser(user3);
+    }
+}</pre>
+            
+            <h3>2. 飞机塔台调度系统</h3>
+            <p>使用中介者模式实现飞机与塔台之间的通信：</p>
+            <pre>// 中介者接口
+interface AirTrafficControl {
+    void registerAircraft(Aircraft aircraft);
+    void sendMessage(String message, Aircraft sender);
+    void requestTakeoff(Aircraft aircraft);
+    void requestLanding(Aircraft aircraft);
+    boolean isRunwayClear();
+}
+
+// 同事类抽象类
+abstract class Aircraft {
+    protected AirTrafficControl atc;
+    protected String flightNumber;
+    protected String airline;
+    
+    public Aircraft(AirTrafficControl atc, String flightNumber, String airline) {
+        this.atc = atc;
+        this.flightNumber = flightNumber;
+        this.airline = airline;
+    }
+    
+    public abstract void receiveMessage(String message);
+    public abstract void notifyTakeoffApproved();
+    public abstract void notifyLandingApproved();
+    public abstract void notifyHoldPosition();
+    
+    // getter方法
+    public String getFlightNumber() { return flightNumber; }
+    public String getAirline() { return airline; }
+}
+
+// 具体中介者
+import java.util.ArrayList;
+import java.util.List;
+
+class AirportControlTower implements AirTrafficControl {
+    private List<Aircraft> aircrafts;
+    private boolean runwayClear;
+    private Aircraft aircraftOnRunway;
+    
+    public AirportControlTower() {
+        this.aircrafts = new ArrayList<>();
+        this.runwayClear = true;
+        this.aircraftOnRunway = null;
+    }
+    
+    @Override
+    public void registerAircraft(Aircraft aircraft) {
+        aircrafts.add(aircraft);
+        System.out.println("塔台: " + aircraft.getAirline() + " " + aircraft.getFlightNumber() + " 已注册");
+        broadcastMessage(aircraft.getAirline() + " " + aircraft.getFlightNumber() + " 进入管制区域");
+    }
+    
+    @Override
+    public void sendMessage(String message, Aircraft sender) {
+        System.out.println("塔台广播: " + message);
+        for (Aircraft aircraft : aircrafts) {
+            if (aircraft != sender) {
+                aircraft.receiveMessage(message);
+            }
+        }
+    }
+    
+    @Override
+    public void requestTakeoff(Aircraft aircraft) {
+        System.out.println(aircraft.getAirline() + " " + aircraft.getFlightNumber() + " 请求起飞");
+        
+        if (runwayClear) {
+            runwayClear = false;
+            aircraftOnRunway = aircraft;
+            System.out.println("塔台: 跑道已分配给 " + aircraft.getAirline() + " " + aircraft.getFlightNumber());
+            aircraft.notifyTakeoffApproved();
+        } else {
+            System.out.println("塔台: 跑道繁忙，请 " + aircraft.getAirline() + " " + aircraft.getFlightNumber() + " 等待");
+            aircraft.notifyHoldPosition();
+        }
+    }
+    
+    @Override
+    public void requestLanding(Aircraft aircraft) {
+        System.out.println(aircraft.getAirline() + " " + aircraft.getFlightNumber() + " 请求降落");
+        
+        if (runwayClear) {
+            runwayClear = false;
+            aircraftOnRunway = aircraft;
+            System.out.println("塔台: 跑道已分配给 " + aircraft.getAirline() + " " + aircraft.getFlightNumber());
+            aircraft.notifyLandingApproved();
+        } else {
+            System.out.println("塔台: 跑道繁忙，请 " + aircraft.getAirline() + " " + aircraft.getFlightNumber() + " 等待");
+            aircraft.notifyHoldPosition();
+        }
+    }
+    
+    public void runwayCleared() {
+        System.out.println("塔台: 跑道已清理");
+        runwayClear = true;
+        aircraftOnRunway = null;
+        // 通知等待的飞机
+        broadcastMessage("跑道已清理，等待的飞机可以请求起飞或降落");
+    }
+    
+    private void broadcastMessage(String message) {
+        for (Aircraft aircraft : aircrafts) {
+            aircraft.receiveMessage(message);
+        }
+    }
+    
+    @Override
+    public boolean isRunwayClear() {
+        return runwayClear;
+    }
+}
+
+// 具体同事类 - 客机
+class PassengerAircraft extends Aircraft {
+    private int passengers;
+    
+    public PassengerAircraft(AirTrafficControl atc, String flightNumber, String airline, int passengers) {
+        super(atc, flightNumber, airline);
+        this.passengers = passengers;
+    }
+    
+    @Override
+    public void receiveMessage(String message) {
+        System.out.println("客机 " + airline + " " + flightNumber + " 收到塔台消息: " + message);
+    }
+    
+    @Override
+    public void notifyTakeoffApproved() {
+        System.out.println("客机 " + airline + " " + flightNumber + " 收到起飞许可，开始起飞");
+    }
+    
+    @Override
+    public void notifyLandingApproved() {
+        System.out.println("客机 " + airline + " " + flightNumber + " 收到降落许可，开始降落");
+    }
+    
+    @Override
+    public void notifyHoldPosition() {
+        System.out.println("客机 " + airline + " " + flightNumber + " 收到指令，在当前位置等待");
+    }
+    
+    public void requestTakeoff() {
+        atc.requestTakeoff(this);
+    }
+    
+    public void requestLanding() {
+        atc.requestLanding(this);
+    }
+    
+    public void completeRunwayOperation() {
+        System.out.println("客机 " + airline + " " + flightNumber + " 已完成跑道操作");
+        ((AirportControlTower) atc).runwayCleared();
+    }
+}
+
+// 具体同事类 - 货机
+class CargoAircraft extends Aircraft {
+    private double cargoWeight;
+    
+    public CargoAircraft(AirTrafficControl atc, String flightNumber, String airline, double cargoWeight) {
+        super(atc, flightNumber, airline);
+        this.cargoWeight = cargoWeight;
+    }
+    
+    @Override
+    public void receiveMessage(String message) {
+        System.out.println("货机 " + airline + " " + flightNumber + " 收到塔台消息: " + message);
+    }
+    
+    @Override
+    public void notifyTakeoffApproved() {
+        System.out.println("货机 " + airline + " " + flightNumber + " 收到起飞许可，开始起飞");
+    }
+    
+    @Override
+    public void notifyLandingApproved() {
+        System.out.println("货机 " + airline + " " + flightNumber + " 收到降落许可，开始降落");
+    }
+    
+    @Override
+    public void notifyHoldPosition() {
+        System.out.println("货机 " + airline + " " + flightNumber + " 收到指令，在当前位置等待");
+    }
+    
+    public void requestTakeoff() {
+        atc.requestTakeoff(this);
+    }
+    
+    public void requestLanding() {
+        atc.requestLanding(this);
+    }
+    
+    public void completeRunwayOperation() {
+        System.out.println("货机 " + airline + " " + flightNumber + " 已完成跑道操作");
+        ((AirportControlTower) atc).runwayCleared();
+    }
+}
+
+// 客户端代码
+public class AirportDemo {
+    public static void main(String[] args) {
+        // 创建塔台
+        AirportControlTower tower = new AirportControlTower();
+        
+        // 创建飞机
+        PassengerAircraft flight1 = new PassengerAircraft(tower, "CA123", "国航", 180);
+        PassengerAircraft flight2 = new PassengerAircraft(tower, "MU456", "东航", 200);
+        CargoAircraft cargo1 = new CargoAircraft(tower, "FedEx789", "联邦快递", 50.5);
+        
+        System.out.println("=== 飞机注册 ===");
+        // 飞机注册到塔台
+        tower.registerAircraft(flight1);
+        tower.registerAircraft(flight2);
+        tower.registerAircraft(cargo1);
+        
+        System.out.println("\n=== 飞机请求起飞 ===");
+        // 飞机请求起飞
+        flight1.requestTakeoff();
+        flight2.requestTakeoff(); // 这个请求会被拒绝，因为跑道已被占用
+        
+        System.out.println("\n=== 第一架飞机完成起飞 ===");
+        // 第一架飞机完成起飞，跑道清理
+        flight1.completeRunwayOperation();
+        
+        System.out.println("\n=== 第二架飞机再次请求起飞 ===");
+        // 第二架飞机再次请求起飞
+        flight2.requestTakeoff();
+        
+        System.out.println("\n=== 第二架飞机完成起飞 ===");
+        // 第二架飞机完成起飞，跑道清理
+        flight2.completeRunwayOperation();
+        
+        System.out.println("\n=== 货机请求降落 ===");
+        // 货机请求降落
+        cargo1.requestLanding();
+        
+        System.out.println("\n=== 货机完成降落 ===");
+        // 货机完成降落，跑道清理
+        cargo1.completeRunwayOperation();
+    }
+}</pre>
+            
+            <h3>3. GUI组件交互系统</h3>
+            <p>使用中介者模式处理复杂的GUI组件交互：</p>
+            <pre>// 中介者接口
+interface UIDialogMediator {
+    void componentChanged(UIComponent component);
+    void registerComponent(UIComponent component);
+}
+
+// 同事类抽象类
+abstract class UIComponent {
+    protected UIDialogMediator mediator;
+    protected String name;
+    
+    public UIComponent(UIDialogMediator mediator, String name) {
+        this.mediator = mediator;
+        this.name = name;
+    }
+    
+    public abstract void update();
+    public abstract void triggerEvent();
+    
+    // getter方法
+    public String getName() { return name; }
+}
+
+// 具体中介者
+import java.util.HashMap;
+import java.util.Map;
+
+class DialogMediator implements UIDialogMediator {
+    private Map<String, UIComponent> components;
+    private boolean loginEnabled;
+    
+    public DialogMediator() {
+        this.components = new HashMap<>();
+        this.loginEnabled = false;
+    }
+    
+    @Override
+    public void registerComponent(UIComponent component) {
+        components.put(component.getName(), component);
+        System.out.println("组件 " + component.getName() + " 已注册到中介者");
+    }
+    
+    @Override
+    public void componentChanged(UIComponent component) {
+        System.out.println("中介者收到 " + component.getName() + " 的变化通知");
+        
+        // 根据变化的组件更新其他组件
+        if (component.getName().equals("username") || component.getName().equals("password")) {
+            // 用户名或密码字段变化，检查是否可以启用登录按钮
+            updateLoginButton();
+        } else if (component.getName().equals("rememberMe")) {
+            // 记住我复选框变化，可能影响其他组件
+            updateRememberMeDependentComponents();
+        }
+    }
+    
+    private void updateLoginButton() {
+        UIComponent usernameField = components.get("username");
+        UIComponent passwordField = components.get("password");
+        UIComponent loginButton = components.get("loginButton");
+        
+        // 检查用户名和密码是否都不为空
+        boolean canLogin = usernameField != null && passwordField != null &&
+                          !getComponentValue(usernameField).isEmpty() &&
+                          !getComponentValue(passwordField).isEmpty();
+        
+        if (canLogin != loginEnabled) {
+            loginEnabled = canLogin;
+            if (loginButton != null) {
+                loginButton.update();
+            }
+        }
+    }
+    
+    private void updateRememberMeDependentComponents() {
+        UIComponent rememberMe = components.get("rememberMe");
+        UIComponent autoLogin = components.get("autoLogin");
+        
+        if (rememberMe != null && autoLogin != null) {
+            // 如果记住我未选中，自动登录也应该禁用
+            if (!isComponentChecked(rememberMe)) {
+                autoLogin.update();
+            }
+        }
+    }
+    
+    private String getComponentValue(UIComponent component) {
+        // 简化实现，实际项目中可能需要更复杂的逻辑
+        if (component instanceof TextField) {
+            return ((TextField) component).getText();
+        }
+        return "";
+    }
+    
+    private boolean isComponentChecked(UIComponent component) {
+        // 简化实现，实际项目中可能需要更复杂的逻辑
+        if (component instanceof CheckBox) {
+            return ((CheckBox) component).isChecked();
+        }
+        return false;
+    }
+    
+    public boolean isLoginEnabled() {
+        return loginEnabled;
+    }
+}
+
+// 具体同事类 - 文本框
+class TextField extends UIComponent {
+    private String text;
+    
+    public TextField(UIDialogMediator mediator, String name) {
+        super(mediator, name);
+        this.text = "";
+    }
+    
+    public void setText(String text) {
+        this.text = text;
+        System.out.println("文本框 " + name + " 内容更新为: " + text);
+        mediator.componentChanged(this);
+    }
+    
+    public String getText() {
+        return text;
+    }
+    
+    @Override
+    public void update() {
+        // 文本框通常不需要被其他组件更新
+        System.out.println("文本框 " + name + " 被更新");
+    }
+    
+    @Override
+    public void triggerEvent() {
+        System.out.println("文本框 " + name + " 触发事件");
+        mediator.componentChanged(this);
+    }
+}
+
+// 具体同事类 - 复选框
+class CheckBox extends UIComponent {
+    private boolean checked;
+    
+    public CheckBox(UIDialogMediator mediator, String name) {
+        super(mediator, name);
+        this.checked = false;
+    }
+    
+    public void setChecked(boolean checked) {
+        this.checked = checked;
+        System.out.println("复选框 " + name + " 状态更新为: " + (checked ? "选中" : "未选中"));
+        mediator.componentChanged(this);
+    }
+    
+    public boolean isChecked() {
+        return checked;
+    }
+    
+    @Override
+    public void update() {
+        // 复选框可能被其他组件更新状态
+        if (name.equals("autoLogin")) {
+            // 自动登录依赖于记住我
+            UIComponent rememberMe = ((DialogMediator) mediator).getClass().cast(mediator)
+                .getClass().cast(mediator).components.get("rememberMe");
+            if (rememberMe != null && !((CheckBox) rememberMe).isChecked()) {
+                this.checked = false;
+                System.out.println("复选框 " + name + " 被中介者更新为未选中（因为记住我未选中）");
+            }
+        }
+    }
+    
+    @Override
+    public void triggerEvent() {
+        checked = !checked;
+        System.out.println("复选框 " + name + " 被点击，当前状态: " + (checked ? "选中" : "未选中"));
+        mediator.componentChanged(this);
+    }
+}
+
+// 具体同事类 - 按钮
+class Button extends UIComponent {
+    private boolean enabled;
+    
+    public Button(UIDialogMediator mediator, String name) {
+        super(mediator, name);
+        this.enabled = false;
+    }
+    
+    public void click() {
+        if (enabled) {
+            System.out.println("按钮 " + name + " 被点击");
+            // 执行按钮操作
+            if (name.equals("loginButton")) {
+                System.out.println("执行登录操作...");
+            }
+        } else {
+            System.out.println("按钮 " + name + " 被禁用，无法点击");
+        }
+    }
+    
+    @Override
+    public void update() {
+        if (name.equals("loginButton")) {
+            enabled = ((DialogMediator) mediator).isLoginEnabled();
+            System.out.println("登录按钮状态更新为: " + (enabled ? "启用" : "禁用"));
+        }
+    }
+    
+    @Override
+    public void triggerEvent() {
+        // 按钮通常不触发事件通知中介者
+        System.out.println("按钮 " + name + " 触发事件");
+    }
+}
+
+// 客户端代码
+public class GUIDemo {
+    public static void main(String[] args) {
+        // 创建中介者
+        DialogMediator mediator = new DialogMediator();
+        
+        // 创建UI组件
+        TextField usernameField = new TextField(mediator, "username");
+        TextField passwordField = new TextField(mediator, "password");
+        CheckBox rememberMe = new CheckBox(mediator, "rememberMe");
+        CheckBox autoLogin = new CheckBox(mediator, "autoLogin");
+        Button loginButton = new Button(mediator, "loginButton");
+        
+        // 注册组件到中介者
+        mediator.registerComponent(usernameField);
+        mediator.registerComponent(passwordField);
+        mediator.registerComponent(rememberMe);
+        mediator.registerComponent(autoLogin);
+        mediator.registerComponent(loginButton);
+        
+        System.out.println("\n=== 初始状态 ===");
+        loginButton.click(); // 应该无法点击，因为未启用
+        
+        System.out.println("\n=== 输入用户名 ===");
+        usernameField.setText("张三");
+        loginButton.click(); // 仍然无法点击，因为密码为空
+        
+        System.out.println("\n=== 输入密码 ===");
+        passwordField.setText("123456");
+        loginButton.click(); // 现在可以点击了
+        
+        System.out.println("\n=== 点击记住我 ===");
+        rememberMe.triggerEvent(); // 选中记住我
+        
+        System.out.println("\n=== 点击自动登录 ===");
+        autoLogin.triggerEvent(); // 选中自动登录
+        
+        System.out.println("\n=== 取消记住我 ===");
+        rememberMe.triggerEvent(); // 取消选中记住我
+        // 自动登录应该被自动取消
+        
+        System.out.println("\n=== 再次尝试登录 ===");
+        loginButton.click(); // 应该可以点击
+        
+        System.out.println("\n=== 清空密码 ===");
+        passwordField.setText("");
+        loginButton.click(); // 应该无法点击
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>降低了系统复杂度</strong>：将一对多转化成了一对一，降低了系统复杂度</li>
+                    <li><strong>降低了类间的耦合</strong>：使得类之间的耦合度降低，符合迪米特法则</li>
+                    <li><strong>增强了系统的可扩展性</strong>：更换中介者对象，可以改变同事对象间的交互关系</li>
+                    <li><strong>增强了系统的可维护性</strong>：集中控制交互，使得系统更容易维护</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>中介者会庞大，变得复杂难以维护</strong>：如果同事类太多，会导致中介者变得臃肿，难以维护</li>
+                    <li><strong>中介者承担了较多的责任</strong>：中介者承担了较多的责任，一旦中介者出现了问题，整个系统就会受到影响</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>中介者模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与观察者模式</strong>：观察者模式是通过观察者被动地接收更新信息，而中介者模式是通过中介者主动地协调同事类之间的交互</li>
+            <li><strong>与外观模式</strong>：外观模式是为子系统提供一个简化的接口，而中介者模式是协调多个同事类之间的交互</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>系统中对象之间存在比较复杂的引用关系，导致它们之间的依赖关系结构混乱而且难以复用该对象</li>
+            <li>想通过一个中间类来封装多个类中的行为，而又不想生成太多的子类</li>
+            <li>多个类相互耦合，形成了网状结构</li>
+            <li>需要集中控制多个对象之间的交互</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>中介者模式是一种非常有用的行为型设计模式，它通过引入一个中介者对象来封装一系列对象之间的交互，从而降低对象之间的耦合度。中介者模式在实际项目中应用广泛，特别是在需要协调多个对象交互的场景中，如聊天室系统、飞机塔台调度系统、GUI组件交互系统等。使用中介者模式可以简化对象之间的交互，提高系统的可维护性和可扩展性。然而，中介者模式也可能导致中介者对象变得过于复杂，因此在使用时需要权衡利弊。在实际应用中，中介者模式常与观察者模式结合使用来实现更灵活的对象交互。</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>模板方法模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #e8f5e9;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #388e3c;
+        }
+        h1 {
+            text-align: center;
+            background: #388e3c;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #388e3c;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #1b5e20;
+        }
+        pre {
+            background: #c8e6c9;
+            border-left: 4px solid #388e3c;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>模板方法模式 (Template Method)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>模板方法模式（Template Method Pattern）定义一个操作中的算法骨架，而将一些步骤延迟到子类中。模板方法使得子类可以不改变一个算法的结构即可重定义该算法的某些特定步骤。模板方法模式属于行为型模式，它在一个方法中定义一个算法的骨架，而将一些步骤延迟到子类中实现。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>封装不变部分，扩展可变部分</li>
+            <li>提取公共代码，便于维护</li>
+            <li>行为由父类控制，子类实现</li>
+            <li>符合开闭原则</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>模板方法模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象类（AbstractClass）</strong>：实现模板方法，定义算法的骨架，包含一些抽象方法供子类实现</li>
+                <li><strong>具体子类（ConcreteClass）</strong>：实现抽象类中定义的抽象方法，从而实现完整的算法步骤</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 抽象类
+abstract class Game {
+    abstract void initialize();
+    abstract void startPlay();
+    abstract void endPlay();
+    
+    // 模板方法
+    public final void play() {
+        // 初始化游戏
+        initialize();
+        
+        // 开始游戏
+        startPlay();
+        
+        // 结束游戏
+        endPlay();
+    }
+}
+
+// 具体子类 - 猫和老鼠游戏
+class Cricket extends Game {
+    @Override
+    void endPlay() {
+        System.out.println("Cricket Game Finished!");
+    }
+    
+    @Override
+    void initialize() {
+        System.out.println("Cricket Game Initialized! Start playing.");
+    }
+    
+    @Override
+    void startPlay() {
+        System.out.println("Cricket Game Started. Enjoy the game!");
+    }
+}
+
+// 具体子类 - 足球游戏
+class Football extends Game {
+    @Override
+    void endPlay() {
+        System.out.println("Football Game Finished!");
+    }
+    
+    @Override
+    void initialize() {
+        System.out.println("Football Game Initialized! Start playing.");
+    }
+    
+    @Override
+    void startPlay() {
+        System.out.println("Football Game Started. Enjoy the game!");
+    }
+}
+
+// 客户端代码
+public class TemplatePatternDemo {
+    public static void main(String[] args) {
+        Game game = new Cricket();
+        game.play();
+        System.out.println();
+        game = new Football();
+        game.play();
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 饮品制作流程</h3>
+            <p>使用模板方法模式实现不同饮品的制作流程：</p>
+            <pre>// 抽象类 - 饮品制作模板
+abstract class BeverageMaker {
+    // 模板方法，定义制作饮品的算法骨架
+    public final void prepareBeverage() {
+        boilWater();
+        brew();
+        pourInCup();
+        addCondiments();
+        serve();
+    }
+    
+    // 共同步骤 - 烧水
+    private void boilWater() {
+        System.out.println("烧开水");
+    }
+    
+    // 共同步骤 - 倒入杯中
+    private void pourInCup() {
+        System.out.println("将饮品倒入杯中");
+    }
+    
+    // 共同步骤 - 服务
+    private void serve() {
+        System.out.println("饮品制作完成，请享用！");
+        System.out.println("--------------------");
+    }
+    
+    // 抽象方法 - 冲泡（由子类实现）
+    protected abstract void brew();
+    
+    // 抽象方法 - 添加调料（由子类实现）
+    protected abstract void addCondiments();
+    
+    // 钩子方法 - 是否添加调料（子类可选择性覆盖）
+    protected boolean wantCondiments() {
+        return true;
+    }
+    
+    // 使用钩子方法的模板方法
+    public final void prepareBeverageWithHook() {
+        boilWater();
+        brew();
+        pourInCup();
+        if (wantCondiments()) {
+            addCondiments();
+        }
+        serve();
+    }
+}
+
+// 具体子类 - 咖啡制作
+class CoffeeMaker extends BeverageMaker {
+    @Override
+    protected void brew() {
+        System.out.println("冲泡咖啡粉");
+    }
+    
+    @Override
+    protected void addCondiments() {
+        System.out.println("添加糖和牛奶");
+    }
+    
+    // 覆盖钩子方法
+    @Override
+    protected boolean wantCondiments() {
+        System.out.print("您想要在咖啡中添加糖和牛奶吗？(y/n): ");
+        Scanner scanner = new Scanner(System.in);
+        String answer = scanner.nextLine();
+        return answer.toLowerCase().startsWith("y");
+    }
+}
+
+// 具体子类 - 茶制作
+class TeaMaker extends BeverageMaker {
+    @Override
+    protected void brew() {
+        System.out.println("浸泡茶叶");
+    }
+    
+    @Override
+    protected void addCondiments() {
+        System.out.println("添加柠檬");
+    }
+    
+    // 覆盖钩子方法
+    @Override
+    protected boolean wantCondiments() {
+        System.out.print("您想要在茶中添加柠檬吗？(y/n): ");
+        Scanner scanner = new Scanner(System.in);
+        String answer = scanner.nextLine();
+        return answer.toLowerCase().startsWith("y");
+    }
+}
+
+// 具体子类 - 奶茶制作
+class MilkTeaMaker extends BeverageMaker {
+    @Override
+    protected void brew() {
+        System.out.println("冲泡红茶");
+    }
+    
+    @Override
+    protected void addCondiments() {
+        System.out.println("添加牛奶和珍珠");
+    }
+}
+
+// 具体子类 - 果汁制作
+class JuiceMaker extends BeverageMaker {
+    @Override
+    protected void brew() {
+        System.out.println("榨取新鲜果汁");
+    }
+    
+    @Override
+    protected void addCondiments() {
+        System.out.println("添加冰块");
+    }
+    
+    // 果汁通常不添加额外调料
+    @Override
+    protected boolean wantCondiments() {
+        return false;
+    }
+}
+
+// 客户端代码
+public class BeverageDemo {
+    public static void main(String[] args) {
+        System.out.println("=== 饮品制作演示 ===");
+        
+        // 制作咖啡
+        System.out.println("1. 制作咖啡:");
+        BeverageMaker coffee = new CoffeeMaker();
+        coffee.prepareBeverageWithHook();
+        
+        // 制作茶
+        System.out.println("\n2. 制作茶:");
+        BeverageMaker tea = new TeaMaker();
+        tea.prepareBeverageWithHook();
+        
+        // 制作奶茶
+        System.out.println("\n3. 制作奶茶:");
+        BeverageMaker milkTea = new MilkTeaMaker();
+        milkTea.prepareBeverage();
+        
+        // 制作果汁
+        System.out.println("\n4. 制作果汁:");
+        BeverageMaker juice = new JuiceMaker();
+        juice.prepareBeverageWithHook();
+        
+        // 演示不使用钩子方法的传统方式
+        System.out.println("\n5. 传统方式制作咖啡:");
+        BeverageMaker simpleCoffee = new CoffeeMaker();
+        simpleCoffee.prepareBeverage();
+    }
+}</pre>
+            
+            <h3>2. 数据处理流程</h3>
+            <p>使用模板方法模式实现不同数据源的处理流程：</p>
+            <pre>// 抽象类 - 数据处理模板
+abstract class DataProcessor {
+    // 模板方法 - 定义数据处理的算法骨架
+    public final void process() {
+        System.out.println("开始数据处理流程");
+        
+        connect();
+        fetchData();
+        processData();
+        saveData();
+        closeConnection();
+        
+        System.out.println("数据处理完成\n");
+    }
+    
+    // 共同步骤 - 连接数据源
+    private void connect() {
+        System.out.println("连接到数据源");
+    }
+    
+    // 共同步骤 - 关闭连接
+    private void closeConnection() {
+        System.out.println("关闭数据源连接");
+    }
+    
+    // 共同步骤 - 保存数据
+    private void saveData() {
+        System.out.println("保存处理后的数据");
+    }
+    
+    // 抽象方法 - 获取数据（由子类实现）
+    protected abstract void fetchData();
+    
+    // 抽象方法 - 处理数据（由子类实现）
+    protected abstract void processData();
+    
+    // 钩子方法 - 验证数据（子类可选择性覆盖）
+    protected boolean validateData() {
+        return true;
+    }
+    
+    // 带验证的模板方法
+    public final void processWithValidation() {
+        System.out.println("开始带验证的数据处理流程");
+        
+        connect();
+        fetchData();
+        
+        if (validateData()) {
+            processData();
+            saveData();
+        } else {
+            System.out.println("数据验证失败，终止处理流程");
+        }
+        
+        closeConnection();
+        System.out.println("带验证的数据处理完成\n");
+    }
+}
+
+// 具体子类 - 文件数据处理
+class FileDataProcessor extends DataProcessor {
+    @Override
+    protected void fetchData() {
+        System.out.println("从文件中读取数据");
+    }
+    
+    @Override
+    protected void processData() {
+        System.out.println("处理文件数据：格式转换、数据清洗");
+    }
+    
+    @Override
+    protected boolean validateData() {
+        System.out.println("验证文件数据完整性");
+        // 模拟验证逻辑
+        return Math.random() > 0.2; // 80%概率验证通过
+    }
+}
+
+// 具体子类 - 数据库数据处理
+class DatabaseDataProcessor extends DataProcessor {
+    @Override
+    protected void fetchData() {
+        System.out.println("从数据库查询数据");
+    }
+    
+    @Override
+    protected void processData() {
+        System.out.println("处理数据库数据：聚合计算、统计分析");
+    }
+    
+    @Override
+    protected boolean validateData() {
+        System.out.println("验证数据库数据一致性");
+        // 模拟验证逻辑
+        return Math.random() > 0.1; // 90%概率验证通过
+    }
+}
+
+// 具体子类 - API数据处理
+class APIDataProcessor extends DataProcessor {
+    @Override
+    protected void fetchData() {
+        System.out.println("调用API获取数据");
+    }
+    
+    @Override
+    protected void processData() {
+        System.out.println("处理API数据：JSON解析、字段映射");
+    }
+    
+    @Override
+    protected boolean validateData() {
+        System.out.println("验证API数据格式");
+        // 模拟验证逻辑
+        return Math.random() > 0.3; // 70%概率验证通过
+    }
+}
+
+// 具体子类 - 实时流数据处理
+class StreamDataProcessor extends DataProcessor {
+    @Override
+    protected void fetchData() {
+        System.out.println("接收实时数据流");
+    }
+    
+    @Override
+    protected void processData() {
+        System.out.println("处理实时流数据：实时计算、异常检测");
+    }
+    
+    // 实时数据处理不需要验证
+    @Override
+    protected boolean validateData() {
+        return true;
+    }
+}
+
+// 客户端代码
+public class DataProcessingDemo {
+    public static void main(String[] args) {
+        System.out.println("=== 数据处理流程演示 ===");
+        
+        // 文件数据处理
+        System.out.println("1. 文件数据处理:");
+        DataProcessor fileProcessor = new FileDataProcessor();
+        fileProcessor.processWithValidation();
+        
+        // 数据库数据处理
+        System.out.println("2. 数据库数据处理:");
+        DataProcessor dbProcessor = new DatabaseDataProcessor();
+        dbProcessor.processWithValidation();
+        
+        // API数据处理
+        System.out.println("3. API数据处理:");
+        DataProcessor apiProcessor = new APIDataProcessor();
+        apiProcessor.processWithValidation();
+        
+        // 实时流数据处理
+        System.out.println("4. 实时流数据处理:");
+        DataProcessor streamProcessor = new StreamDataProcessor();
+        streamProcessor.process();
+        
+        // 演示不带验证的传统处理方式
+        System.out.println("5. 传统方式处理数据库数据:");
+        DataProcessor simpleDbProcessor = new DatabaseDataProcessor();
+        simpleDbProcessor.process();
+    }
+}</pre>
+            
+            <h3>3. 游戏AI行为模板</h3>
+            <p>使用模板方法模式实现不同类型游戏AI的行为：</p>
+            <pre>// 抽象类 - 游戏AI模板
+abstract class GameAI {
+    // 模板方法 - 定义AI行为的算法骨架
+    public final void takeTurn() {
+        System.out.println("=== AI 开始行动 ===");
+        
+        // 1. 收集信息
+        collectInformation();
+        
+        // 2. 分析局势
+        analyzeSituation();
+        
+        // 3. 制定策略
+        formulateStrategy();
+        
+        // 4. 执行行动
+        executeActions();
+        
+        // 5. 学习改进
+        learnAndImprove();
+        
+        System.out.println("=== AI 行动结束 ===\n");
+    }
+    
+    // 共同步骤 - 收集信息
+    private void collectInformation() {
+        System.out.println("收集当前游戏状态信息");
+    }
+    
+    // 共同步骤 - 分析局势
+    private void analyzeSituation() {
+        System.out.println("分析当前局势");
+    }
+    
+    // 共同步骤 - 学习改进
+    private void learnAndImprove() {
+        System.out.println("从本次行动中学习并改进策略");
+    }
+    
+    // 抽象方法 - 制定策略（由子类实现）
+    protected abstract void formulateStrategy();
+    
+    // 抽象方法 - 执行行动（由子类实现）
+    protected abstract void executeActions();
+    
+    // 钩子方法 - 是否学习（子类可选择性覆盖）
+    protected boolean shouldLearn() {
+        return true;
+    }
+    
+    // 带学习控制的模板方法
+    public final void takeTurnWithLearningControl() {
+        System.out.println("=== AI 开始行动（可控学习） ===");
+        
+        collectInformation();
+        analyzeSituation();
+        formulateStrategy();
+        executeActions();
+        
+        if (shouldLearn()) {
+            learnAndImprove();
+        } else {
+            System.out.println("本次行动不进行学习");
+        }
+        
+        System.out.println("=== AI 行动结束 ===\n");
+    }
+}
+
+// 具体子类 - 围棋AI
+class GoAI extends GameAI {
+    @Override
+    protected void formulateStrategy() {
+        System.out.println("使用蒙特卡洛树搜索制定落子策略");
+        System.out.println("评估各个落子位置的胜率");
+    }
+    
+    @Override
+    protected void executeActions() {
+        System.out.println("在最佳位置落子");
+        System.out.println("调整策略网络参数");
+    }
+    
+    @Override
+    protected boolean shouldLearn() {
+        // 高水平对局才学习
+        return Math.random() > 0.3;
+    }
+}
+
+// 具体子类 - 国际象棋AI
+class ChessAI extends GameAI {
+    @Override
+    protected void formulateStrategy() {
+        System.out.println("使用Alpha-Beta剪枝算法计算最佳走法");
+        System.out.println("评估棋局价值");
+    }
+    
+    @Override
+    protected void executeActions() {
+        System.out.println("执行最佳走法");
+        System.out.println("更新棋局评估表");
+    }
+}
+
+// 具体子类 - 星际争霸AI
+class StarCraftAI extends GameAI {
+    @Override
+    protected void formulateStrategy() {
+        System.out.println("分析资源分布和敌人位置");
+        System.out.println("制定经济发展和军事策略");
+    }
+    
+    @Override
+    protected void executeActions() {
+        System.out.println("派遣工人采集资源");
+        System.out.println("建造建筑和生产单位");
+        System.out.println("控制军队进行战斗");
+    }
+    
+    @Override
+    protected boolean shouldLearn() {
+        // 只在失败后学习
+        return Math.random() > 0.7;
+    }
+}
+
+// 具体子类 - 扑克AI
+class PokerAI extends GameAI {
+    @Override
+    protected void formulateStrategy() {
+        System.out.println("分析手牌和公共牌");
+        System.out.println("计算各种决策的概率");
+        System.out.println("评估对手可能的手牌");
+    }
+    
+    @Override
+    protected void executeActions() {
+        double decision = Math.random();
+        if (decision < 0.3) {
+            System.out.println("选择弃牌");
+        } else if (decision < 0.6) {
+            System.out.println("选择跟注");
+        } else if (decision < 0.9) {
+            System.out.println("选择加注");
+        } else {
+            System.out.println("选择全押");
+        }
+    }
+    
+    @Override
+    protected boolean shouldLearn() {
+        // 根据底池大小决定是否学习
+        return Math.random() > 0.5;
+    }
+}
+
+// 客户端代码
+public class GameAIDemo {
+    public static void main(String[] args) {
+        System.out.println("=== 游戏AI行为演示 ===");
+        
+        // 围棋AI
+        System.out.println("1. 围棋AI行动:");
+        GameAI goAI = new GoAI();
+        goAI.takeTurnWithLearningControl();
+        
+        // 国际象棋AI
+        System.out.println("2. 国际象棋AI行动:");
+        GameAI chessAI = new ChessAI();
+        chessAI.takeTurn();
+        
+        // 星际争霸AI
+        System.out.println("3. 星际争霸AI行动:");
+        GameAI starCraftAI = new StarCraftAI();
+        starCraftAI.takeTurnWithLearningControl();
+        
+        // 扑克AI
+        System.out.println("4. 扑克AI行动:");
+        GameAI pokerAI = new PokerAI();
+        pokerAI.takeTurnWithLearningControl();
+        
+        // 演示不带学习控制的传统方式
+        System.out.println("5. 传统方式围棋AI行动:");
+        GameAI simpleGoAI = new GoAI();
+        simpleGoAI.takeTurn();
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>封装不变部分，扩展可变部分</strong>：把认为是不变的行为搬移到父类，而将可变的行为留给子类实现</li>
+                    <li><strong>提取公共代码，便于维护</strong>：将公共的行为抽取到父类，提高代码复用率</li>
+                    <li><strong>行为由父类控制，子类实现</strong>：通过父类调用子类实现的操作，通过对子类的扩展增加新的行为</li>
+                    <li><strong>符合开闭原则</strong>：增加新的具体子类，不需要修改其他类</li>
+                    <li><strong>便于控制子类扩展</strong>：通过在父类中定义模板，可以限制子类的扩展</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>每个不同的实现都需要定义一个子类</strong>：这会导致类的个数增加，系统更加庞大</li>
+                    <li><strong>类数量增加，系统更加复杂</strong>：类数量的增加会间接地增加系统的复杂度</li>
+                    <li><strong>继承关系自身的缺点</strong>：如果父类添加新的抽象方法，所有子类都要修改</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>模板方法模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与策略模式</strong>：策略模式是通过组合的方式，让客户端选择使用哪个算法，而模板方法模式是通过继承的方式，让父类控制算法的执行</li>
+            <li><strong>与工厂方法模式</strong>：工厂方法模式是模板方法模式的一个特殊组成</li>
+            <li><strong>与回调函数</strong>：在某些语言中，模板方法模式可以通过回调函数来实现</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>有多个子类共有的方法，且逻辑基本相同时</li>
+            <li>重要、复杂的算法，可以把核心算法设计为模板方法，周边的相关细节功能则由各个子类实现</li>
+            <li>重构时，模板方法模式是经常使用的模式，把相同的代码抽取到父类中，然后通过钩子函数约束其行为</li>
+            <li>需要通过子类来决定父类算法中某个步骤是否执行，实现子类对父类的反向控制</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>模板方法模式是一种非常实用的行为型设计模式，它定义一个操作中的算法骨架，而将一些步骤延迟到子类中。模板方法使得子类可以不改变一个算法的结构即可重定义该算法的某些特定步骤。模板方法模式在实际项目中应用广泛，特别是在需要定义算法骨架但允许子类定制特定步骤的场景中。使用模板方法模式可以封装不变部分，扩展可变部分，提高代码复用率，便于维护。在实际应用中，模板方法模式常与钩子方法结合使用来提供更灵活的控制，与策略模式在某些场景下可以互相替代。</p>
+    </div>
+</body>
+</html>

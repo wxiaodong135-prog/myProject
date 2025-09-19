@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>享元模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #fff3e0;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #f57c00;
+        }
+        h1 {
+            text-align: center;
+            background: #f57c00;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #f57c00;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #e65100;
+        }
+        pre {
+            background: #ffecb3;
+            border-left: 4px solid #f57c00;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>享元模式 (Flyweight)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>享元模式（Flyweight Pattern）主要用于减少创建对象的数量，以减少内存占用和提高性能。这种类型的设计模式属于结构型模式，它提供了减少对象数量从而改善应用所需的对象结构的方式。享元模式尝试重用现有的同类对象，如果未找到匹配的对象，则创建新对象。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>运用共享技术有效地支持大量细粒度的对象</li>
+            <li>享元模式尝试重用现有的同类对象，如果未找到匹配的对象，则创建新对象</li>
+            <li>通过享元模式可以避免大量非常相似类的开销</li>
+            <li>在程序中多个客户端可以共享相同或相似的对象</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>享元模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象享元角色（Flyweight）</strong>：给出一个抽象接口，以规定出所有具体享元角色需要实现的方法</li>
+                <li><strong>具体享元角色（ConcreteFlyweight）</strong>：实现抽象享元角色所规定的接口。如果有内蕴状态的话，必须负责为内蕴状态提供存储空间</li>
+                <li><strong>享元工厂角色（FlyweightFactory）</strong>：负责创建和管理享元角色。必须保证享元对象可以被系统适当地共享</li>
+                <li><strong>客户端角色（Client）</strong>：维护对所有享元对象的引用，而且还需要存储对应的外蕴状态</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 抽象享元角色
+public interface Shape {
+    void draw(int x, int y, String color); // x,y为外蕴状态，color为内蕴状态
+}
+
+// 具体享元角色
+public class Circle implements Shape {
+    private String color; // 内蕴状态，可以共享
+    
+    public Circle(String color) {
+        this.color = color;
+        System.out.println("创建 " + color + " 颜色的圆形");
+    }
+    
+    @Override
+    public void draw(int x, int y, String color) {
+        // x,y为外蕴状态，每次调用可能不同
+        System.out.println("绘制 " + this.color + " 颜色的圆形，位置: (" + x + "," + y + ")");
+    }
+}
+
+// 享元工厂角色
+import java.util.HashMap;
+import java.util.Map;
+
+public class ShapeFactory {
+    private static final Map<String, Shape> circleMap = new HashMap<>();
+    
+    public static Shape getCircle(String color) {
+        Circle circle = (Circle) circleMap.get(color);
+        
+        if (circle == null) {
+            circle = new Circle(color);
+            circleMap.put(color, circle);
+            System.out.println("创建新的 " + color + " 颜色圆形并放入缓存");
+        } else {
+            System.out.println("从缓存中获取 " + color + " 颜色圆形");
+        }
+        
+        return circle;
+    }
+    
+    public static int getCircleCount() {
+        return circleMap.size();
+    }
+}
+
+// 客户端代码
+import java.util.Random;
+
+public class FlyweightPatternDemo {
+    private static final String[] colors = {"红色", "绿色", "蓝色", "黄色", "黑色"};
+    private static final Random random = new Random();
+    
+    public static void main(String[] args) {
+        for (int i = 0; i < 20; i++) {
+            Circle circle = (Circle) ShapeFactory.getCircle(getRandomColor());
+            circle.draw(getRandomX(), getRandomY(), getRandomColor());
+        }
+        
+        System.out.println("总共创建了 " + ShapeFactory.getCircleCount() + " 种颜色的圆形");
+    }
+    
+    private static String getRandomColor() {
+        return colors[random.nextInt(colors.length)];
+    }
+    
+    private static int getRandomX() {
+        return random.nextInt(100);
+    }
+    
+    private static int getRandomY() {
+        return random.nextInt(100);
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 文本编辑器字符处理</h3>
+            <p>在文本编辑器中，每个字符可以使用享元模式来减少内存占用：</p>
+            <pre>// 抽象享元角色
+public interface Character {
+    void display(int fontSize, String fontFamily, int x, int y); // fontSize, fontFamily为外蕴状态，x,y为位置
+}
+
+// 具体享元角色
+public class ConcreteCharacter implements Character {
+    private char symbol; // 内蕴状态 - 字符本身
+    private String color; // 内蕴状态 - 字符颜色
+    
+    public ConcreteCharacter(char symbol, String color) {
+        this.symbol = symbol;
+        this.color = color;
+    }
+    
+    @Override
+    public void display(int fontSize, String fontFamily, int x, int y) {
+        // fontSize, fontFamily为外蕴状态，每次可能不同
+        // x, y为字符位置，也是外蕴状态
+        System.out.println("显示字符 '" + symbol + "' 颜色:" + color + 
+                          " 字体大小:" + fontSize + " 字体:" + fontFamily + 
+                          " 位置:(" + x + "," + y + ")");
+    }
+}
+
+// 享元工厂
+import java.util.HashMap;
+import java.util.Map;
+
+public class CharacterFactory {
+    private static final Map<String, Character> characters = new HashMap<>();
+    
+    public static Character getCharacter(char symbol, String color) {
+        String key = symbol + ":" + color;
+        Character character = characters.get(key);
+        
+        if (character == null) {
+            character = new ConcreteCharacter(symbol, color);
+            characters.put(key, character);
+            System.out.println("创建新字符: " + key);
+        } else {
+            System.out.println("复用字符: " + key);
+        }
+        
+        return character;
+    }
+    
+    public static int getCharacterCount() {
+        return characters.size();
+    }
+}
+
+// 文档类
+import java.util.ArrayList;
+import java.util.List;
+
+public class Document {
+    private List<DocumentCharacter> characters = new ArrayList<>();
+    
+    // 文档中的字符包装类，包含外蕴状态
+    private static class DocumentCharacter {
+        private Character character; // 享元对象
+        private int fontSize;
+        private String fontFamily;
+        private int x;
+        private int y;
+        
+        public DocumentCharacter(Character character, int fontSize, String fontFamily, int x, int y) {
+            this.character = character;
+            this.fontSize = fontSize;
+            this.fontFamily = fontFamily;
+            this.x = x;
+            this.y = y;
+        }
+        
+        public void display() {
+            character.display(fontSize, fontFamily, x, y);
+        }
+    }
+    
+    public void addCharacter(char symbol, String color, int fontSize, String fontFamily, int x, int y) {
+        Character character = CharacterFactory.getCharacter(symbol, color);
+        characters.add(new DocumentCharacter(character, fontSize, fontFamily, x, y));
+    }
+    
+    public void display() {
+        for (DocumentCharacter docChar : characters) {
+            docChar.display();
+        }
+    }
+}
+
+// 客户端代码
+public class TextEditorDemo {
+    public static void main(String[] args) {
+        Document document = new Document();
+        
+        // 添加文档内容
+        document.addCharacter('H', "黑色", 12, "宋体", 0, 0);
+        document.addCharacter('e', "黑色", 12, "宋体", 10, 0);
+        document.addCharacter('l', "黑色", 12, "宋体", 20, 0);
+        document.addCharacter('l', "黑色", 12, "宋体", 30, 0);
+        document.addCharacter('o', "黑色", 12, "宋体", 40, 0);
+        document.addCharacter(' ', "黑色", 12, "宋体", 50, 0);
+        document.addCharacter('W', "黑色", 12, "宋体", 60, 0);
+        document.addCharacter('o', "黑色", 12, "宋体", 70, 0);
+        document.addCharacter('r', "黑色", 12, "宋体", 80, 0);
+        document.addCharacter('l', "黑色", 12, "宋体", 90, 0);
+        document.addCharacter('d', "黑色", 12, "宋体", 100, 0);
+        document.addCharacter('!', "红色", 14, "楷体", 110, 0);
+        
+        // 显示文档
+        System.out.println("=== 显示文档内容 ===");
+        document.display();
+        
+        System.out.println("\n总共创建了 " + CharacterFactory.getCharacterCount() + " 个字符对象");
+    }
+}</pre>
+            
+            <h3>2. 游戏中的粒子系统</h3>
+            <p>在游戏开发中，大量相似的粒子可以使用享元模式来优化内存使用：</p>
+            <pre>// 抽象享元角色 - 粒子模板
+public interface Particle {
+    void render(int x, int y, int lifetime, double speed); // 位置、生命周期、速度为外蕴状态
+}
+
+// 具体享元角色 - 火焰粒子
+public class FireParticle implements Particle {
+    private String color; // 内蕴状态
+    private String texture; // 内蕴状态
+    private int size; // 内蕴状态
+    
+    public FireParticle() {
+        this.color = "橙红色";
+        this.texture = "火焰纹理";
+        this.size = 5;
+        System.out.println("创建火焰粒子模板");
+    }
+    
+    @Override
+    public void render(int x, int y, int lifetime, double speed) {
+        System.out.println("渲染火焰粒子 - 位置:(" + x + "," + y + 
+                          ") 生命周期:" + lifetime + " 速度:" + speed + 
+                          " 颜色:" + color + " 大小:" + size);
+    }
+}
+
+// 具体享元角色 - 水花粒子
+public class WaterParticle implements Particle {
+    private String color; // 内蕴状态
+    private String texture; // 内蕴状态
+    private int size; // 内蕴状态
+    
+    public WaterParticle() {
+        this.color = "蓝色";
+        this.texture = "水花纹理";
+        this.size = 3;
+        System.out.println("创建水花粒子模板");
+    }
+    
+    @Override
+    public void render(int x, int y, int lifetime, double speed) {
+        System.out.println("渲染水花粒子 - 位置:(" + x + "," + y + 
+                          ") 生命周期:" + lifetime + " 速度:" + speed + 
+                          " 颜色:" + color + " 大小:" + size);
+    }
+}
+
+// 具体享元角色 - 烟雾粒子
+public class SmokeParticle implements Particle {
+    private String color; // 内蕴状态
+    private String texture; // 内蕴状态
+    private int size; // 内蕴状态
+    
+    public SmokeParticle() {
+        this.color = "灰色";
+        this.texture = "烟雾纹理";
+        this.size = 8;
+        System.out.println("创建烟雾粒子模板");
+    }
+    
+    @Override
+    public void render(int x, int y, int lifetime, double speed) {
+        System.out.println("渲染烟雾粒子 - 位置:(" + x + "," + y + 
+                          ") 生命周期:" + lifetime + " 速度:" + speed + 
+                          " 颜色:" + color + " 大小:" + size);
+    }
+}
+
+// 享元工厂
+import java.util.HashMap;
+import java.util.Map;
+
+public class ParticleFactory {
+    private static final Map<String, Particle> particles = new HashMap<>();
+    
+    public static Particle getParticle(String type) {
+        Particle particle = particles.get(type);
+        
+        if (particle == null) {
+            switch (type) {
+                case "fire":
+                    particle = new FireParticle();
+                    break;
+                case "water":
+                    particle = new WaterParticle();
+                    break;
+                case "smoke":
+                    particle = new SmokeParticle();
+                    break;
+                default:
+                    throw new IllegalArgumentException("未知的粒子类型: " + type);
+            }
+            particles.put(type, particle);
+            System.out.println("创建新的 " + type + " 粒子模板并放入缓存");
+        } else {
+            System.out.println("从缓存中获取 " + type + " 粒子模板");
+        }
+        
+        return particle;
+    }
+    
+    public static int getParticleTypeCount() {
+        return particles.size();
+    }
+}
+
+// 粒子系统
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+public class ParticleSystem {
+    private List<ParticleInstance> particleInstances = new ArrayList<>();
+    private Random random = new Random();
+    
+    // 粒子实例类，包含外蕴状态
+    private static class ParticleInstance {
+        private Particle particle; // 享元对象
+        private int x;
+        private int y;
+        private int lifetime;
+        private double speed;
+        
+        public ParticleInstance(Particle particle, int x, int y, int lifetime, double speed) {
+            this.particle = particle;
+            this.x = x;
+            this.y = y;
+            this.lifetime = lifetime;
+            this.speed = speed;
+        }
+        
+        public void render() {
+            particle.render(x, y, lifetime, speed);
+        }
+    }
+    
+    public void addParticle(String type, int x, int y, int lifetime, double speed) {
+        Particle particle = ParticleFactory.getParticle(type);
+        particleInstances.add(new ParticleInstance(particle, x, y, lifetime, speed));
+    }
+    
+    // 快速创建大量粒子的便捷方法
+    public void createExplosion(int centerX, int centerY, int count) {
+        System.out.println("=== 创建爆炸效果 ===");
+        String[] types = {"fire", "smoke"};
+        
+        for (int i = 0; i < count; i++) {
+            String type = types[random.nextInt(types.length)];
+            int x = centerX + random.nextInt(100) - 50;
+            int y = centerY + random.nextInt(100) - 50;
+            int lifetime = 50 + random.nextInt(100);
+            double speed = 0.5 + random.nextDouble() * 2;
+            
+            addParticle(type, x, y, lifetime, speed);
+        }
+    }
+    
+    public void renderAll() {
+        System.out.println("=== 渲染所有粒子 ===");
+        for (ParticleInstance instance : particleInstances) {
+            instance.render();
+        }
+    }
+    
+    public int getInstanceCount() {
+        return particleInstances.size();
+    }
+}
+
+// 客户端代码
+public class GameDemo {
+    public static void main(String[] args) {
+        ParticleSystem particleSystem = new ParticleSystem();
+        
+        // 创建一些单独的粒子
+        particleSystem.addParticle("fire", 100, 100, 100, 1.0);
+        particleSystem.addParticle("fire", 105, 105, 90, 1.2);
+        particleSystem.addParticle("water", 200, 200, 80, 0.8);
+        particleSystem.addParticle("water", 205, 205, 75, 0.9);
+        particleSystem.addParticle("smoke", 300, 300, 120, 0.5);
+        
+        // 创建爆炸效果
+        particleSystem.createExplosion(400, 400, 20);
+        
+        // 渲染所有粒子
+        particleSystem.renderAll();
+        
+        System.out.println("\n粒子实例总数: " + particleSystem.getInstanceCount());
+        System.out.println("粒子模板总数: " + ParticleFactory.getParticleTypeCount());
+    }
+}</pre>
+            
+            <h3>3. 数据库连接池</h3>
+            <p>数据库连接池是享元模式的经典应用，连接对象是共享的资源：</p>
+            <pre>// 抽象享元角色 - 数据库连接
+public interface DatabaseConnection {
+    void connect(String url, String username, String password); // 连接信息为外蕴状态
+    void executeQuery(String sql);
+    void close();
+    boolean isAvailable();
+    void setAvailable(boolean available);
+}
+
+// 具体享元角色 - MySQL连接
+public class MySQLConnection implements DatabaseConnection {
+    private String driver; // 内蕴状态
+    private String type; // 内蕴状态
+    private boolean available; // 内蕴状态
+    
+    public MySQLConnection() {
+        this.driver = "com.mysql.cj.jdbc.Driver";
+        this.type = "MySQL";
+        this.available = true;
+        System.out.println("创建MySQL连接对象");
+    }
+    
+    @Override
+    public void connect(String url, String username, String password) {
+        // 连接信息为外蕴状态，每次连接可能不同
+        System.out.println("使用 " + driver + " 连接到 " + type + " 数据库");
+        System.out.println("URL: " + url);
+        System.out.println("用户名: " + username);
+        // 密码通常不会打印
+        this.available = false;
+    }
+    
+    @Override
+    public void executeQuery(String sql) {
+        if (available) {
+            System.out.println("连接不可用，无法执行查询");
+            return;
+        }
+        System.out.println("执行SQL查询: " + sql);
+    }
+    
+    @Override
+    public void close() {
+        System.out.println("关闭数据库连接");
+        this.available = true;
+    }
+    
+    @Override
+    public boolean isAvailable() {
+        return available;
+    }
+    
+    @Override
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+}
+
+// 具体享元角色 - PostgreSQL连接
+public class PostgreSQLConnection implements DatabaseConnection {
+    private String driver; // 内蕴状态
+    private String type; // 内蕴状态
+    private boolean available; // 内蕴状态
+    
+    public PostgreSQLConnection() {
+        this.driver = "org.postgresql.Driver";
+        this.type = "PostgreSQL";
+        this.available = true;
+        System.out.println("创建PostgreSQL连接对象");
+    }
+    
+    @Override
+    public void connect(String url, String username, String password) {
+        System.out.println("使用 " + driver + " 连接到 " + type + " 数据库");
+        System.out.println("URL: " + url);
+        System.out.println("用户名: " + username);
+        this.available = false;
+    }
+    
+    @Override
+    public void executeQuery(String sql) {
+        if (available) {
+            System.out.println("连接不可用，无法执行查询");
+            return;
+        }
+        System.out.println("执行SQL查询: " + sql);
+    }
+    
+    @Override
+    public void close() {
+        System.out.println("关闭数据库连接");
+        this.available = true;
+    }
+    
+    @Override
+    public boolean isAvailable() {
+        return available;
+    }
+    
+    @Override
+    public void setAvailable(boolean available) {
+        this.available = available;
+    }
+}
+
+// 享元工厂
+import java.util.ArrayList;
+import java.util.List;
+
+public class ConnectionFactory {
+    private static final List<DatabaseConnection> connections = new ArrayList<>();
+    private static final int POOL_SIZE = 5;
+    
+    static {
+        // 初始化连接池
+        System.out.println("=== 初始化连接池 ===");
+        for (int i = 0; i < POOL_SIZE; i++) {
+            if (i % 2 == 0) {
+                connections.add(new MySQLConnection());
+            } else {
+                connections.add(new PostgreSQLConnection());
+            }
+        }
+    }
+    
+    public static DatabaseConnection getConnection(String type) {
+        // 查找可用的连接
+        for (DatabaseConnection connection : connections) {
+            if (connection.isAvailable()) {
+                System.out.println("从连接池获取可用连接");
+                connection.setAvailable(false);
+                return connection;
+            }
+        }
+        
+        System.out.println("连接池中没有可用连接");
+        return null;
+    }
+    
+    public static void releaseConnection(DatabaseConnection connection) {
+        connection.close();
+        connection.setAvailable(true);
+        System.out.println("连接已释放回连接池");
+    }
+    
+    public static int getAvailableConnectionCount() {
+        int count = 0;
+        for (DatabaseConnection connection : connections) {
+            if (connection.isAvailable()) {
+                count++;
+            }
+        }
+        return count;
+    }
+    
+    public static int getTotalConnectionCount() {
+        return connections.size();
+    }
+}
+
+// 数据库访问类
+public class DatabaseAccess {
+    public void performDatabaseOperations() {
+        System.out.println("=== 执行数据库操作 ===");
+        
+        // 获取MySQL连接
+        DatabaseConnection mysqlConn = ConnectionFactory.getConnection("mysql");
+        if (mysqlConn != null) {
+            mysqlConn.connect("jdbc:mysql://localhost:3306/mydb", "user", "password");
+            mysqlConn.executeQuery("SELECT * FROM users");
+            // 使用完后释放连接
+            ConnectionFactory.releaseConnection(mysqlConn);
+        }
+        
+        // 获取PostgreSQL连接
+        DatabaseConnection pgConn = ConnectionFactory.getConnection("postgresql");
+        if (pgConn != null) {
+            pgConn.connect("jdbc:postgresql://localhost:5432/mydb", "user", "password");
+            pgConn.executeQuery("SELECT * FROM products");
+            // 使用完后释放连接
+            ConnectionFactory.releaseConnection(pgConn);
+        }
+        
+        System.out.println("可用连接数: " + ConnectionFactory.getAvailableConnectionCount());
+        System.out.println("总连接数: " + ConnectionFactory.getTotalConnectionCount());
+    }
+}
+
+// 客户端代码
+public class ConnectionPoolDemo {
+    public static void main(String[] args) {
+        DatabaseAccess dbAccess = new DatabaseAccess();
+        
+        // 执行多次数据库操作
+        for (int i = 0; i < 3; i++) {
+            System.out.println("\n--- 第 " + (i+1) + " 次数据库操作 ---");
+            dbAccess.performDatabaseOperations();
+        }
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>大大减少对象的创建</strong>：通过共享技术，可以大幅度减少需要创建的对象数量</li>
+                    <li><strong>降低内存占用</strong>：减少内存中对象的数量，从而降低内存占用</li>
+                    <li><strong>提高性能</strong>：减少创建对象的开销，提高系统性能</li>
+                    <li><strong>外部状态分离</strong>：将外部状态分离出来，使得享元对象能够在不同环境中被共享</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>提高系统复杂性</strong>：需要分离出内部状态和外部状态，使系统变得复杂</li>
+                    <li><strong>外部状态管理开销</strong>：读取外部状态使得运行时间稍微变长</li>
+                    <li><strong>需要识别内部状态和外部状态</strong>：需要仔细分析状态的分类，否则无法正确使用享元模式</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>享元模式的分类</h2>
+        <ul>
+            <li><strong>单纯享元模式</strong>：所有的具体享元类都是可以共享的，不存在非共享的具体享元类</li>
+            <li><strong>复合享元模式</strong>：将一些单纯享元对象使用组合模式加以组合，形成复合享元对象</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>系统有大量相似对象</li>
+            <li>需要缓冲池的场景</li>
+            <li>对象的大部分状态都可以外部化</li>
+            <li>使用享元模式需要维护外部状态，而这会消耗一定的系统资源</li>
+            <li>一个系统有太多的对象，造成了很大的存储开销</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>享元模式是一种非常重要的结构型设计模式，它通过共享技术有效地支持大量细粒度的对象，从而减少内存占用和提高性能。享元模式在实际项目中应用广泛，特别是在需要处理大量相似对象的场景中，如文本编辑器、游戏开发、连接池等。使用享元模式时需要正确识别对象的内部状态和外部状态，这是应用享元模式的关键。虽然享元模式可以显著减少内存占用，但也会增加系统的复杂性，需要在实际应用中权衡利弊。</p>
+    </div>
+</body>
+</html>

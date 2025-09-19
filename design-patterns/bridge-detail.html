@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>桥接模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #fff3e0;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #f57c00;
+        }
+        h1 {
+            text-align: center;
+            background: #f57c00;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #f57c00;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #e65100;
+        }
+        pre {
+            background: #ffecb3;
+            border-left: 4px solid #f57c00;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>桥接模式 (Bridge)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>桥接模式（Bridge Pattern）是用于把抽象化与实现化解耦，使得二者可以独立变化。这种类型的设计模式属于结构型模式，它通过提供抽象化和实现化之间的桥接结构，来实现二者的解耦。桥接模式将继承关系转换为关联关系，从而降低系统的耦合度。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>将抽象部分与实现部分分离，使它们都可以独立地变化</li>
+            <li>用组合关系代替继承关系，降低系统的耦合度</li>
+            <li>抽象和实现可以独立扩展</li>
+            <li>符合开闭原则和合成复用原则</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>桥接模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象化（Abstraction）</strong>：定义抽象类的接口，维护一个指向实现化对象的引用</li>
+                <li><strong>扩充抽象化（RefinedAbstraction）</strong>：扩充由Abstraction定义的接口</li>
+                <li><strong>实现化（Implementor）</strong>：定义实现类的接口，该接口不一定要与Abstraction的接口完全一致</li>
+                <li><strong>具体实现化（ConcreteImplementor）</strong>：实现Implementor接口并定义它的具体实现</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 实现化角色
+public interface DrawAPI {
+    void drawCircle(int radius, int x, int y);
+}
+
+// 具体实现化角色
+public class RedCircle implements DrawAPI {
+    @Override
+    public void drawCircle(int radius, int x, int y) {
+        System.out.println("Drawing Circle[ color: red, radius: " + radius + ", x: " + x + ", " + y + "]");
+    }
+}
+
+public class GreenCircle implements DrawAPI {
+    @Override
+    public void drawCircle(int radius, int x, int y) {
+        System.out.println("Drawing Circle[ color: green, radius: " + radius + ", x: " + x + ", " + y + "]");
+    }
+}
+
+// 抽象化角色
+public abstract class Shape {
+    protected DrawAPI drawAPI;
+    
+    protected Shape(DrawAPI drawAPI) {
+        this.drawAPI = drawAPI;
+    }
+    
+    public abstract void draw();
+}
+
+// 扩充抽象化角色
+public class Circle extends Shape {
+    private int x, y, radius;
+    
+    public Circle(int x, int y, int radius, DrawAPI drawAPI) {
+        super(drawAPI);
+        this.x = x;
+        this.y = y;
+        this.radius = radius;
+    }
+    
+    public void draw() {
+        drawAPI.drawCircle(radius, x, y);
+    }
+}
+
+// 客户端代码
+public class BridgePatternDemo {
+    public static void main(String[] args) {
+        Shape redCircle = new Circle(100, 100, 10, new RedCircle());
+        Shape greenCircle = new Circle(100, 100, 10, new GreenCircle());
+        
+        redCircle.draw();
+        greenCircle.draw();
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 跨平台UI框架</h3>
+            <p>在开发跨平台UI框架时，需要将界面元素的抽象与不同平台的具体实现分离：</p>
+            <pre>// 实现化角色 - 平台相关实现
+public interface PlatformImplementation {
+    void drawButton(String text);
+    void drawWindow(String title);
+    void handleEvent(String eventType);
+}
+
+// Windows平台实现
+public class WindowsImplementation implements PlatformImplementation {
+    public void drawButton(String text) {
+        System.out.println("Windows平台绘制按钮: " + text);
+    }
+    
+    public void drawWindow(String title) {
+        System.out.println("Windows平台绘制窗口: " + title);
+    }
+    
+    public void handleEvent(String eventType) {
+        System.out.println("Windows平台处理事件: " + eventType);
+    }
+}
+
+// Mac平台实现
+public class MacImplementation implements PlatformImplementation {
+    public void drawButton(String text) {
+        System.out.println("Mac平台绘制按钮: " + text);
+    }
+    
+    public void drawWindow(String title) {
+        System.out.println("Mac平台绘制窗口: " + title);
+    }
+    
+    public void handleEvent(String eventType) {
+        System.out.println("Mac平台处理事件: " + eventType);
+    }
+}
+
+// 抽象化角色 - UI元素
+public abstract class UIElement {
+    protected PlatformImplementation platform;
+    
+    public UIElement(PlatformImplementation platform) {
+        this.platform = platform;
+    }
+    
+    public abstract void render();
+    public abstract void onEvent(String eventType);
+}
+
+// 扩充抽象化角色 - 按钮
+public class Button extends UIElement {
+    private String text;
+    
+    public Button(PlatformImplementation platform, String text) {
+        super(platform);
+        this.text = text;
+    }
+    
+    public void render() {
+        platform.drawButton(text);
+    }
+    
+    public void onEvent(String eventType) {
+        platform.handleEvent(eventType);
+    }
+}
+
+// 扩充抽象化角色 - 窗口
+public class Window extends UIElement {
+    private String title;
+    
+    public Window(PlatformImplementation platform, String title) {
+        super(platform);
+        this.title = title;
+    }
+    
+    public void render() {
+        platform.drawWindow(title);
+    }
+    
+    public void onEvent(String eventType) {
+        platform.handleEvent(eventType);
+    }
+}</pre>
+            
+            <h3>2. 数据库访问层</h3>
+            <p>在数据库访问层中，可以将数据访问的抽象与不同数据库的具体实现分离：</p>
+            <pre>// 实现化角色 - 数据库操作接口
+public interface DatabaseDriver {
+    void connect(String url);
+    void executeQuery(String sql);
+    void executeUpdate(String sql);
+    void close();
+}
+
+// MySQL数据库实现
+public class MySQLDriver implements DatabaseDriver {
+    public void connect(String url) {
+        System.out.println("连接到MySQL数据库: " + url);
+    }
+    
+    public void executeQuery(String sql) {
+        System.out.println("MySQL执行查询: " + sql);
+    }
+    
+    public void executeUpdate(String sql) {
+        System.out.println("MySQL执行更新: " + sql);
+    }
+    
+    public void close() {
+        System.out.println("关闭MySQL连接");
+    }
+}
+
+// Oracle数据库实现
+public class OracleDriver implements DatabaseDriver {
+    public void connect(String url) {
+        System.out.println("连接到Oracle数据库: " + url);
+    }
+    
+    public void executeQuery(String sql) {
+        System.out.println("Oracle执行查询: " + sql);
+    }
+    
+    public void executeUpdate(String sql) {
+        System.out.println("Oracle执行更新: " + sql);
+    }
+    
+    public void close() {
+        System.out.println("关闭Oracle连接");
+    }
+}
+
+// 抽象化角色 - 数据访问对象
+public abstract class DataAccessObject {
+    protected DatabaseDriver driver;
+    
+    public DataAccessObject(DatabaseDriver driver) {
+        this.driver = driver;
+    }
+    
+    public abstract void save(Object entity);
+    public abstract Object findById(int id);
+    public abstract void delete(int id);
+}
+
+// 扩充抽象化角色 - 用户DAO
+public class UserDAO extends DataAccessObject {
+    public UserDAO(DatabaseDriver driver) {
+        super(driver);
+    }
+    
+    public void save(Object entity) {
+        driver.connect("jdbc:mysql://localhost:3306/mydb");
+        driver.executeUpdate("INSERT INTO users ...");
+        driver.close();
+    }
+    
+    public Object findById(int id) {
+        driver.connect("jdbc:mysql://localhost:3306/mydb");
+        driver.executeQuery("SELECT * FROM users WHERE id = " + id);
+        driver.close();
+        return new Object(); // 简化示例
+    }
+    
+    public void delete(int id) {
+        driver.connect("jdbc:mysql://localhost:3306/mydb");
+        driver.executeUpdate("DELETE FROM users WHERE id = " + id);
+        driver.close();
+    }
+}</pre>
+            
+            <h3>3. 远程控制设备</h3>
+            <p>在智能家居系统中，可以将遥控器的抽象与不同设备的控制实现分离：</p>
+            <pre>// 实现化角色 - 设备控制接口
+public interface DeviceControl {
+    void powerOn();
+    void powerOff();
+    void setChannel(int channel);
+    void setVolume(int volume);
+}
+
+// 电视机实现
+public class TVControl implements DeviceControl {
+    public void powerOn() {
+        System.out.println("打开电视机");
+    }
+    
+    public void powerOff() {
+        System.out.println("关闭电视机");
+    }
+    
+    public void setChannel(int channel) {
+        System.out.println("电视机切换到频道: " + channel);
+    }
+    
+    public void setVolume(int volume) {
+        System.out.println("电视机音量设置为: " + volume);
+    }
+}
+
+// 收音机实现
+public class RadioControl implements DeviceControl {
+    public void powerOn() {
+        System.out.println("打开收音机");
+    }
+    
+    public void powerOff() {
+        System.out.println("关闭收音机");
+    }
+    
+    public void setChannel(int channel) {
+        System.out.println("收音机调频到: " + channel);
+    }
+    
+    public void setVolume(int volume) {
+        System.out.println("收音机音量设置为: " + volume);
+    }
+}
+
+// 抽象化角色 - 遥控器
+public abstract class RemoteControl {
+    protected DeviceControl device;
+    
+    public RemoteControl(DeviceControl device) {
+        this.device = device;
+    }
+    
+    public abstract void on();
+    public abstract void off();
+    public abstract void setChannel(int channel);
+    public abstract void setVolume(int volume);
+}
+
+// 扩充抽象化角色 - 基础遥控器
+public class BasicRemote extends RemoteControl {
+    public BasicRemote(DeviceControl device) {
+        super(device);
+    }
+    
+    public void on() {
+        device.powerOn();
+    }
+    
+    public void off() {
+        device.powerOff();
+    }
+    
+    public void setChannel(int channel) {
+        device.setChannel(channel);
+    }
+    
+    public void setVolume(int volume) {
+        device.setVolume(volume);
+    }
+}
+
+// 扩充抽象化角色 - 高级遥控器
+public class AdvancedRemote extends RemoteControl {
+    public AdvancedRemote(DeviceControl device) {
+        super(device);
+    }
+    
+    public void on() {
+        device.powerOn();
+    }
+    
+    public void off() {
+        device.powerOff();
+    }
+    
+    public void setChannel(int channel) {
+        device.setChannel(channel);
+    }
+    
+    public void setVolume(int volume) {
+        device.setVolume(volume);
+    }
+    
+    public void mute() {
+        device.setVolume(0);
+        System.out.println("设备静音");
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>分离抽象接口及其实现部分</strong>：桥接模式使用"对象间的组合关系"解耦了抽象和实现之间固有的绑定关系，使得抽象和实现可以沿着各自的维度来变化</li>
+                    <li><strong>提高系统的可扩展性</strong>：抽象和实现可以独立扩展，互不影响</li>
+                    <li><strong>符合开闭原则</strong>：对扩展开放，对修改封闭</li>
+                    <li><strong>实现细节对客户透明</strong>：可以对用户隐藏实现细节</li>
+                    <li><strong>替代多层继承方案</strong>：极大减少了子类的个数</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>增加系统的理解与设计难度</strong>：由于聚合关联关系建立在抽象层，要求开发者针对抽象进行设计与编程</li>
+                    <li><strong>要求正确识别出系统中两个独立变化的维度</strong>：因此其使用范围具有一定的局限性</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>桥接模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与适配器模式</strong>：适配器模式改变接口以匹配现有系统，桥接模式分离抽象和实现</li>
+            <li><strong>与装饰器模式</strong>：装饰器模式在不改变接口的情况下增强功能，桥接模式分离抽象和实现</li>
+            <li><strong>与策略模式</strong>：策略模式定义一系列算法，桥接模式分离抽象和实现</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>不希望在抽象和实现部分之间有固定的绑定关系</li>
+            <li>类的抽象以及其实现都应该可以通过生成子类的方法加以扩充</li>
+            <li>对一个抽象的实现部分的修改应对客户不产生影响</li>
+            <li>想在多个对象间共享实现，但同时要求客户并不知道这种共享</li>
+            <li>想使用继承以外的任何方式在两个维度上进行组合</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>桥接模式是一种非常重要的结构型设计模式，它通过将抽象部分与实现部分分离，使它们可以独立地变化。桥接模式在实际项目中应用广泛，特别是在需要处理多个变化维度的场景中。它能够有效地避免类爆炸问题，提高系统的可扩展性和可维护性。在实际开发中，桥接模式常用于跨平台应用、数据库访问层、设备控制系统等场景。使用桥接模式时需要正确识别系统中的两个独立变化的维度，这是应用桥接模式的关键。</p>
+    </div>
+</body>
+</html>

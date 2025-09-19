@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>解释器模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #e8f5e9;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #388e3c;
+        }
+        h1 {
+            text-align: center;
+            background: #388e3c;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #388e3c;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #1b5e20;
+        }
+        pre {
+            background: #c8e6c9;
+            border-left: 4px solid #388e3c;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>解释器模式 (Interpreter)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>解释器模式（Interpreter Pattern）提供了评估语言的语法或表达式的方式，它属于行为型模式。这种模式实现了一个表达式接口，该接口解释一个特定的上下文。这种模式被用在SQL解析、符号处理引擎等场景中。解释器模式定义了语言的文法，并建立一个解释器来解释该语言中的句子。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>可扩展性比较好，灵活</li>
+            <li>增加了新的解释表达式的方式</li>
+            <li>易于实现简单文法</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>解释器模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象表达式（AbstractExpression）</strong>：声明一个抽象的解释操作，这个接口为抽象语法树中所有的节点所共享</li>
+                <li><strong>终结符表达式（TerminalExpression）</strong>：实现文法中与终结符相关的解释操作</li>
+                <li><strong>非终结符表达式（NonterminalExpression）</strong>：为文法中的非终结符实现解释操作</li>
+                <li><strong>环境（Context）</strong>：包含解释器之外的一些全局信息</li>
+                <li><strong>客户端（Client）</strong>：构建表示文法定义的语言中一个特定句子的抽象语法树，然后调用解释操作</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 抽象表达式
+interface Expression {
+    boolean interpret(String context);
+}
+
+// 终结符表达式 - 终端表达式
+class TerminalExpression implements Expression {
+    private String data;
+    
+    public TerminalExpression(String data) {
+        this.data = data;
+    }
+    
+    @Override
+    public boolean interpret(String context) {
+        return context.contains(data);
+    }
+}
+
+// 非终结符表达式 - 或表达式
+class OrExpression implements Expression {
+    private Expression expr1 = null;
+    private Expression expr2 = null;
+    
+    public OrExpression(Expression expr1, Expression expr2) {
+        this.expr1 = expr1;
+        this.expr2 = expr2;
+    }
+    
+    @Override
+    public boolean interpret(String context) {
+        return expr1.interpret(context) || expr2.interpret(context);
+    }
+}
+
+// 非终结符表达式 - 与表达式
+class AndExpression implements Expression {
+    private Expression expr1 = null;
+    private Expression expr2 = null;
+    
+    public AndExpression(Expression expr1, Expression expr2) {
+        this.expr1 = expr1;
+        this.expr2 = expr2;
+    }
+    
+    @Override
+    public boolean interpret(String context) {
+        return expr1.interpret(context) && expr2.interpret(context);
+    }
+}
+
+// 客户端代码
+public class InterpreterPatternDemo {
+    // 规则：Robert 和 John 是男性
+    public static Expression getMaleExpression() {
+        Expression robert = new TerminalExpression("Robert");
+        Expression john = new TerminalExpression("John");
+        return new OrExpression(robert, john);
+    }
+    
+    // 规则：Julie 是一个已婚的女性
+    public static Expression getMarriedWomanExpression() {
+        Expression julie = new TerminalExpression("Julie");
+        Expression married = new TerminalExpression("Married");
+        return new AndExpression(julie, married);
+    }
+    
+    public static void main(String[] args) {
+        Expression isMale = getMaleExpression();
+        Expression isMarriedWoman = getMarriedWomanExpression();
+        
+        System.out.println("John is male? " + isMale.interpret("John"));
+        System.out.println("Julie is a married women? " + 
+                          isMarriedWoman.interpret("Married Julie"));
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 数学表达式计算器</h3>
+            <p>使用解释器模式实现一个简单的数学表达式计算器：</p>
+            <pre>// 抽象表达式
+abstract class Expression {
+    public abstract int interpret();
+}
+
+// 环境类 - 上下文
+class Context {
+    private Map<String, Integer> variables = new HashMap<>();
+    
+    public void setVariable(String name, Integer value) {
+        variables.put(name, value);
+    }
+    
+    public Integer getVariable(String name) {
+        return variables.get(name);
+    }
+}
+
+// 终结符表达式 - 数字表达式
+class NumberExpression extends Expression {
+    private int number;
+    
+    public NumberExpression(int number) {
+        this.number = number;
+    }
+    
+    @Override
+    public int interpret() {
+        return number;
+    }
+}
+
+// 终结符表达式 - 变量表达式
+class VariableExpression extends Expression {
+    private String name;
+    
+    public VariableExpression(String name) {
+        this.name = name;
+    }
+    
+    @Override
+    public int interpret() {
+        // 在实际应用中，应该从上下文中获取变量值
+        // 这里为了简化，直接返回一个固定值
+        return 10; // 假设所有变量的值都是10
+    }
+}
+
+// 非终结符表达式 - 加法表达式
+class AddExpression extends Expression {
+    private Expression left;
+    private Expression right;
+    
+    public AddExpression(Expression left, Expression right) {
+        this.left = left;
+        this.right = right;
+    }
+    
+    @Override
+    public int interpret() {
+        return left.interpret() + right.interpret();
+    }
+}
+
+// 非终结符表达式 - 减法表达式
+class SubtractExpression extends Expression {
+    private Expression left;
+    private Expression right;
+    
+    public SubtractExpression(Expression left, Expression right) {
+        this.left = left;
+        this.right = right;
+    }
+    
+    @Override
+    public int interpret() {
+        return left.interpret() - right.interpret();
+    }
+}
+
+// 非终结符表达式 - 乘法表达式
+class MultiplyExpression extends Expression {
+    private Expression left;
+    private Expression right;
+    
+    public MultiplyExpression(Expression left, Expression right) {
+        this.left = left;
+        this.right = right;
+    }
+    
+    @Override
+    public int interpret() {
+        return left.interpret() * right.interpret();
+    }
+}
+
+// 非终结符表达式 - 除法表达式
+class DivideExpression extends Expression {
+    private Expression left;
+    private Expression right;
+    
+    public DivideExpression(Expression left, Expression right) {
+        this.left = left;
+        this.right = right;
+    }
+    
+    @Override
+    public int interpret() {
+        int divisor = right.interpret();
+        if (divisor == 0) {
+            throw new ArithmeticException("除数不能为零");
+        }
+        return left.interpret() / divisor;
+    }
+}
+
+// 表达式解析器
+class ExpressionParser {
+    private Context context;
+    
+    public ExpressionParser(Context context) {
+        this.context = context;
+    }
+    
+    public Expression parse(String expression) {
+        // 简化的解析逻辑，仅支持基本的四则运算
+        // 实际应用中需要更复杂的解析器
+        if (expression.contains("+")) {
+            String[] parts = expression.split("\\+");
+            Expression left = createExpression(parts[0].trim());
+            Expression right = createExpression(parts[1].trim());
+            return new AddExpression(left, right);
+        } else if (expression.contains("-")) {
+            String[] parts = expression.split("-");
+            Expression left = createExpression(parts[0].trim());
+            Expression right = createExpression(parts[1].trim());
+            return new SubtractExpression(left, right);
+        } else if (expression.contains("*")) {
+            String[] parts = expression.split("\\*");
+            Expression left = createExpression(parts[0].trim());
+            Expression right = createExpression(parts[1].trim());
+            return new MultiplyExpression(left, right);
+        } else if (expression.contains("/")) {
+            String[] parts = expression.split("/");
+            Expression left = createExpression(parts[0].trim());
+            Expression right = createExpression(parts[1].trim());
+            return new DivideExpression(left, right);
+        } else {
+            // 处理数字或变量
+            return createExpression(expression.trim());
+        }
+    }
+    
+    private Expression createExpression(String token) {
+        try {
+            // 尝试解析为数字
+            int number = Integer.parseInt(token);
+            return new NumberExpression(number);
+        } catch (NumberFormatException e) {
+            // 否则视为变量
+            return new VariableExpression(token);
+        }
+    }
+}
+
+// 客户端代码
+public class CalculatorDemo {
+    public static void main(String[] args) {
+        Context context = new Context();
+        
+        // 设置变量值
+        context.setVariable("x", 10);
+        context.setVariable("y", 5);
+        context.setVariable("z", 2);
+        
+        ExpressionParser parser = new ExpressionParser(context);
+        
+        // 测试表达式
+        String[] expressions = {
+            "10 + 5",
+            "20 - 8",
+            "6 * 7",
+            "15 / 3",
+            "x + y",
+            "x * z - y"
+        };
+        
+        for (String expr : expressions) {
+            try {
+                Expression expression = parser.parse(expr);
+                int result = expression.interpret();
+                System.out.println(expr + " = " + result);
+            } catch (Exception e) {
+                System.out.println("表达式 '" + expr + "' 解析错误: " + e.getMessage());
+            }
+        }
+    }
+}</pre>
+            
+            <h3>2. 布尔表达式解释器</h3>
+            <p>使用解释器模式实现一个布尔表达式解释器：</p>
+            <pre>// 抽象表达式
+interface BooleanExpression {
+    boolean interpret(Context context);
+}
+
+// 环境类 - 上下文
+class Context {
+    private Map<String, Boolean> variables = new HashMap<>();
+    
+    public void setVariable(String name, Boolean value) {
+        variables.put(name, value);
+    }
+    
+    public Boolean getVariable(String name) {
+        return variables.get(name);
+    }
+}
+
+// 终结符表达式 - 变量表达式
+class VariableExpression implements BooleanExpression {
+    private String name;
+    
+    public VariableExpression(String name) {
+        this.name = name;
+    }
+    
+    @Override
+    public boolean interpret(Context context) {
+        Boolean value = context.getVariable(name);
+        return value != null ? value : false;
+    }
+}
+
+// 非终结符表达式 - 与表达式
+class AndExpression implements BooleanExpression {
+    private BooleanExpression left;
+    private BooleanExpression right;
+    
+    public AndExpression(BooleanExpression left, BooleanExpression right) {
+        this.left = left;
+        this.right = right;
+    }
+    
+    @Override
+    public boolean interpret(Context context) {
+        return left.interpret(context) && right.interpret(context);
+    }
+}
+
+// 非终结符表达式 - 或表达式
+class OrExpression implements BooleanExpression {
+    private BooleanExpression left;
+    private BooleanExpression right;
+    
+    public OrExpression(BooleanExpression left, BooleanExpression right) {
+        this.left = left;
+        this.right = right;
+    }
+    
+    @Override
+    public boolean interpret(Context context) {
+        return left.interpret(context) || right.interpret(context);
+    }
+}
+
+// 非终结符表达式 - 非表达式（NOT）
+class NotExpression implements BooleanExpression {
+    private BooleanExpression expression;
+    
+    public NotExpression(BooleanExpression expression) {
+        this.expression = expression;
+    }
+    
+    @Override
+    public boolean interpret(Context context) {
+        return !expression.interpret(context);
+    }
+}
+
+// 非终结符表达式 - 等于表达式
+class EqualExpression implements BooleanExpression {
+    private BooleanExpression left;
+    private BooleanExpression right;
+    
+    public EqualExpression(BooleanExpression left, BooleanExpression right) {
+        this.left = left;
+        this.right = right;
+    }
+    
+    @Override
+    public boolean interpret(Context context) {
+        return left.interpret(context) == right.interpret(context);
+    }
+}
+
+// 布尔表达式解析器
+class BooleanExpressionParser {
+    private Context context;
+    
+    public BooleanExpressionParser(Context context) {
+        this.context = context;
+    }
+    
+    public BooleanExpression parse(String expression) {
+        // 移除空格
+        expression = expression.replaceAll("\\s+", "");
+        
+        // 处理括号
+        if (expression.startsWith("(") && expression.endsWith(")")) {
+            return parse(expression.substring(1, expression.length() - 1));
+        }
+        
+        // 处理NOT操作
+        if (expression.startsWith("!")) {
+            return new NotExpression(parse(expression.substring(1)));
+        }
+        
+        // 处理AND操作
+        int andIndex = expression.indexOf("&&");
+        if (andIndex != -1) {
+            String left = expression.substring(0, andIndex);
+            String right = expression.substring(andIndex + 2);
+            return new AndExpression(parse(left), parse(right));
+        }
+        
+        // 处理OR操作
+        int orIndex = expression.indexOf("||");
+        if (orIndex != -1) {
+            String left = expression.substring(0, orIndex);
+            String right = expression.substring(orIndex + 2);
+            return new OrExpression(parse(left), parse(right));
+        }
+        
+        // 处理等于操作
+        int equalIndex = expression.indexOf("==");
+        if (equalIndex != -1) {
+            String left = expression.substring(0, equalIndex);
+            String right = expression.substring(equalIndex + 2);
+            return new EqualExpression(parse(left), parse(right));
+        }
+        
+        // 处理变量
+        return new VariableExpression(expression);
+    }
+}
+
+// 客户端代码
+public class BooleanExpressionDemo {
+    public static void main(String[] args) {
+        Context context = new Context();
+        
+        // 设置变量值
+        context.setVariable("x", true);
+        context.setVariable("y", false);
+        context.setVariable("z", true);
+        context.setVariable("a", true);
+        context.setVariable("b", false);
+        
+        BooleanExpressionParser parser = new BooleanExpressionParser(context);
+        
+        // 测试表达式
+        String[] expressions = {
+            "x",
+            "!y",
+            "x && z",
+            "x || y",
+            "!(x && y)",
+            "x && y || z",
+            "(x || y) && z",
+            "x == z",
+            "y == b"
+        };
+        
+        for (String expr : expressions) {
+            try {
+                BooleanExpression expression = parser.parse(expr);
+                boolean result = expression.interpret(context);
+                System.out.println(expr + " = " + result);
+            } catch (Exception e) {
+                System.out.println("表达式 '" + expr + "' 解析错误: " + e.getMessage());
+            }
+        }
+    }
+}</pre>
+            
+            <h3>3. SQL查询条件解释器</h3>
+            <p>使用解释器模式实现一个简单的SQL查询条件解释器：</p>
+            <pre>// 抽象表达式
+interface SQLExpression {
+    String interpret();
+}
+
+// 终结符表达式 - 条件表达式
+class ConditionExpression implements SQLExpression {
+    private String column;
+    private String operator;
+    private String value;
+    
+    public ConditionExpression(String column, String operator, String value) {
+        this.column = column;
+        this.operator = operator;
+        this.value = value;
+    }
+    
+    @Override
+    public String interpret() {
+        return column + " " + operator + " '" + value + "'";
+    }
+}
+
+// 非终结符表达式 - AND表达式
+class AndExpression implements SQLExpression {
+    private SQLExpression left;
+    private SQLExpression right;
+    
+    public AndExpression(SQLExpression left, SQLExpression right) {
+        this.left = left;
+        this.right = right;
+    }
+    
+    @Override
+    public String interpret() {
+        return "(" + left.interpret() + " AND " + right.interpret() + ")";
+    }
+}
+
+// 非终结符表达式 - OR表达式
+class OrExpression implements SQLExpression {
+    private SQLExpression left;
+    private SQLExpression right;
+    
+    public OrExpression(SQLExpression left, SQLExpression right) {
+        this.left = left;
+        this.right = right;
+    }
+    
+    @Override
+    public String interpret() {
+        return "(" + left.interpret() + " OR " + right.interpret() + ")";
+    }
+}
+
+// 非终结符表达式 - NOT表达式
+class NotExpression implements SQLExpression {
+    private SQLExpression expression;
+    
+    public NotExpression(SQLExpression expression) {
+        this.expression = expression;
+    }
+    
+    @Override
+    public String interpret() {
+        return "NOT (" + expression.interpret() + ")";
+    }
+}
+
+// SQL查询构建器
+class SQLQueryBuilder {
+    private String table;
+    
+    public SQLQueryBuilder(String table) {
+        this.table = table;
+    }
+    
+    public String buildQuery(SQLExpression whereClause) {
+        return "SELECT * FROM " + table + " WHERE " + whereClause.interpret();
+    }
+}
+
+// 客户端代码
+public class SQLInterpreterDemo {
+    public static void main(String[] args) {
+        // 创建查询构建器
+        SQLQueryBuilder builder = new SQLQueryBuilder("users");
+        
+        // 创建条件表达式
+        SQLExpression nameCondition = new ConditionExpression("name", "=", "John");
+        SQLExpression ageCondition = new ConditionExpression("age", ">", "18");
+        SQLExpression cityCondition = new ConditionExpression("city", "=", "New York");
+        SQLExpression statusCondition = new ConditionExpression("status", "=", "active");
+        
+        // 构建复杂查询
+        // 查询条件: (name = 'John' AND age > 18) OR (city = 'New York' AND status = 'active')
+        SQLExpression complexCondition = new OrExpression(
+            new AndExpression(nameCondition, ageCondition),
+            new AndExpression(cityCondition, statusCondition)
+        );
+        
+        String query1 = builder.buildQuery(complexCondition);
+        System.out.println("查询1: " + query1);
+        
+        // 查询条件: NOT (name = 'John' OR age > 18)
+        SQLExpression notCondition = new NotExpression(
+            new OrExpression(nameCondition, ageCondition)
+        );
+        
+        String query2 = builder.buildQuery(notCondition);
+        System.out.println("查询2: " + query2);
+        
+        // 查询条件: name = 'John' AND age > 18 AND city = 'New York'
+        SQLExpression andChain = new AndExpression(
+            new AndExpression(nameCondition, ageCondition),
+            cityCondition
+        );
+        
+        String query3 = builder.buildQuery(andChain);
+        System.out.println("查询3: " + query3);
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>可扩展性好</strong>：在语法树中的每个表达式节点类都是相似的，而且比较好管理</li>
+                    <li><strong>容易实现</strong>：对于简单的文法，实现起来相对容易</li>
+                    <li><strong>易于维护</strong>：每条语法规则都可以表示为一个类，因此易于维护</li>
+                    <li><strong>灵活性强</strong>：可以动态地改变文法规则</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>执行效率较低</strong>：大量使用循环和递归调用，导致执行效率较低</li>
+                    <li><strong>对于复杂的文法，类的个数会急剧增加</strong>：每一条规则都需要定义一个类</li>
+                    <li><strong>难以调试</strong>：由于使用了大量的类，调试变得困难</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>解释器模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与组合模式</strong>：解释器模式通常使用组合模式来构建语法树</li>
+            <li><strong>与策略模式</strong>：策略模式用于定义一系列算法，而解释器模式用于解释语言</li>
+            <li><strong>与访问者模式</strong>：访问者模式可以用来遍历解释器模式创建的语法树</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>当有一个语言需要解释执行，并且可以将该语言中的句子表示为一个抽象语法树时</li>
+            <li>当一些重复出现的问题可以用一种简单的语言来表达时</li>
+            <li>当一个语言的文法较为简单时</li>
+            <li>当执行效率不是关键问题时</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>解释器模式是一种相对较少使用但非常重要的行为型设计模式，它为特定类型的问题提供了优雅的解决方案。解释器模式在实际项目中主要用于实现各种语言解释器，如正则表达式、SQL解析器、配置文件解析器等。使用解释器模式可以将复杂的语法规则分解为简单的类，使得语法规则易于理解和维护。然而，解释器模式也存在执行效率较低和类数量急剧增加的问题，因此在使用时需要权衡利弊。在实际应用中，解释器模式常与组合模式结合使用来构建语法树，与访问者模式结合使用来遍历语法树。</p>
+    </div>
+</body>
+</html>

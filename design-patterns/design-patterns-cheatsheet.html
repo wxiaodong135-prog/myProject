@@ -12,12 +12,14 @@
         .container{display:none;width:90%;max-width:1200px;margin:auto}
         .container.active{display:block}
         .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
-        .card{background:#fff;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.1);padding:15px;display:flex;flex-direction:column}
+        .card{background:#fff;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.1);padding:15px;display:flex;flex-direction:column;cursor:pointer;transition:transform 0.3s}
+        .card:hover{transform:translateY(-5px)}
         .card h3{margin-top:0;color:#004e92}
         .uml{flex:1;text-align:center;margin:10px 0}
         .uml svg{max-width:100%;height:auto;border:1px solid #e0e0e0;border-radius:4px}
         .scenario{margin-top:10px;font-size:.9em;color:#555}
         pre{background:#f4f4f4;border-left:4px solid #004e92;padding:10px;font-size:.85em;overflow:auto}
+        .back-button{display:inline-block;margin:20px;cursor:pointer;color:#004e92;text-decoration:underline;font-size:1.1em}
     </style>
 </head>
 <body>
@@ -32,7 +34,7 @@
 <div id="creational" class="container active">
     <div class="grid">
         <!-- 1 简单工厂 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('simple-factory')">
             <h3>1. 简单工厂（Simple Factory）</h3>
             <div class="uml">
                 <svg viewBox="0 0 260 160">
@@ -61,7 +63,7 @@ public class SimpleFactory {
         </div>
 
         <!-- 2 工厂方法 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('factory-method')">
             <h3>2. 工厂方法（Factory Method）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 180">
@@ -93,7 +95,7 @@ class ConcreteCreator implements Creator {
         </div>
 
         <!-- 3 抽象工厂 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('abstract-factory')">
             <h3>3. 抽象工厂（Abstract Factory）</h3>
             <div class="uml">
                 <svg viewBox="0 0 320 180">
@@ -124,7 +126,7 @@ class WinFactory implements GUIFactory {
         </div>
 
         <!-- 4 单例 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('singleton')">
             <h3>4. 单例（Singleton）</h3>
             <div class="uml">
                 <svg viewBox="0 0 200 140">
@@ -144,7 +146,7 @@ class WinFactory implements GUIFactory {
         </div>
 
         <!-- 5 原型 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('prototype')">
             <h3>5. 原型（Prototype）</h3>
             <div class="uml">
                 <svg viewBox="0 0 240 140">
@@ -168,7 +170,7 @@ class WinFactory implements GUIFactory {
 <div id="structural" class="container">
     <div class="grid">
         <!-- 6 适配器 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('adapter')">
             <h3>6. 适配器（Adapter）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -196,7 +198,7 @@ class WinFactory implements GUIFactory {
         </div>
 
         <!-- 7 桥接 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('bridge')">
             <h3>7. 桥接（Bridge）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -227,7 +229,7 @@ class WinFactory implements GUIFactory {
         </div>
 
         <!-- 8 组合 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('composite')">
             <h3>8. 组合（Composite）</h3>
             <div class="uml">
                 <svg viewBox="0 0 260 160">
@@ -246,7 +248,7 @@ class WinFactory implements GUIFactory {
                     </marker></defs>
                 </svg>
             </div>
-            <p>定义：将对象组合成树形结构以表示“部分-整体”层次。</p>
+            <p>定义：将对象组合成树形结构以表示"部分-整体"层次。</p>
             <div class="scenario">场景：目录树、GUI容器、组织架构。</div>
             <pre>interface Component {
     void operation();
@@ -259,7 +261,7 @@ class Composite implements Component {
         </div>
 
         <!-- 9 装饰 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('decorator')">
             <h3>9. 装饰（Decorator）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -289,7 +291,7 @@ class MilkDecorator implements Coffee {
         </div>
 
         <!-- 10 外观 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('facade')">
             <h3>10. 外观（Facade）</h3>
             <div class="uml">
                 <svg viewBox="0 0 260 160">
@@ -320,7 +322,7 @@ class MilkDecorator implements Coffee {
         </div>
 
         <!-- 11 享元 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('flyweight')">
             <h3>11. 享元（Flyweight）</h3>
             <div class="uml">
                 <svg viewBox="0 0 260 160">
@@ -350,7 +352,7 @@ class MilkDecorator implements Coffee {
         </div>
 
         <!-- 12 代理 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('proxy')">
             <h3>12. 代理（Proxy）</h3>
             <div class="uml">
                 <svg viewBox="0 0 260 160">
@@ -387,7 +389,7 @@ class ProxyImage implements Image {
 <div id="behavioral" class="container">
     <div class="grid">
         <!-- 13 责任链 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('chain-of-responsibility')">
             <h3>13. 责任链（Chain of Responsibility）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -413,7 +415,7 @@ class ProxyImage implements Image {
         </div>
 
         <!-- 14 命令 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('command')">
             <h3>14. 命令（Command）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -442,7 +444,7 @@ class LightOnCommand implements Command {
         </div>
 
         <!-- 15 解释器 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('interpreter')">
             <h3>15. 解释器（Interpreter）</h3>
             <div class="uml">
                 <svg viewBox="0 0 260 160">
@@ -471,7 +473,7 @@ class Number implements Expression {
         </div>
 
         <!-- 16 迭代器 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('iterator')">
             <h3>16. 迭代器（Iterator）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -503,7 +505,7 @@ class ArrayIterator&lt;T&gt; implements Iterator&lt;T&gt; {
         </div>
 
         <!-- 17 中介者 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('mediator')">
             <h3>17. 中介者（Mediator）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -533,7 +535,7 @@ class ChatRoom implements Mediator {
         </div>
 
         <!-- 18 备忘录 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('memento')">
             <h3>18. 备忘录（Memento）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -562,7 +564,7 @@ class ChatRoom implements Mediator {
         </div>
 
         <!-- 19 观察者 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('observer')">
             <h3>19. 观察者（Observer）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -594,7 +596,7 @@ class ConcreteSubject implements Subject {
         </div>
 
         <!-- 20 状态 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('state')">
             <h3>20. 状态（State）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -624,7 +626,7 @@ class Context {
         </div>
 
         <!-- 21 策略 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('strategy')">
             <h3>21. 策略（Strategy）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -652,7 +654,7 @@ class AliPay implements PayStrategy {
         </div>
 
         <!-- 22 模板方法 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('template-method')">
             <h3>22. 模板方法（Template Method）</h3>
             <div class="uml">
                 <svg viewBox="0 0 260 160">
@@ -679,7 +681,7 @@ class AliPay implements PayStrategy {
         </div>
 
         <!-- 23 访问者 -->
-        <div class="card">
+        <div class="card" onclick="showDetail('visitor')">
             <h3>23. 访问者（Visitor）</h3>
             <div class="uml">
                 <svg viewBox="0 0 300 160">
@@ -711,11 +713,28 @@ class ConcreteVisitor implements Visitor {
 </div>
 
 <script>
+    // 页面加载时恢复之前选择的tab
+    window.addEventListener('DOMContentLoaded', function() {
+        const savedTab = localStorage.getItem('designPatternTab');
+        if (savedTab) {
+            switchTab(savedTab);
+        }
+    });
+    
     function switchTab(type){
+        // 保存当前选择的tab到localStorage
+        localStorage.setItem('designPatternTab', type);
+        
         document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
         document.querySelectorAll('.container').forEach(c=>c.classList.remove('active'));
-        event.target.classList.add('active');
+        
+        // 根据tab类型激活对应的tab和container
+        document.querySelector(`.tab[onclick="switchTab('${type}')"]`).classList.add('active');
         document.getElementById(type).classList.add('active');
+    }
+    
+    function showDetail(pattern) {
+        window.location.href = pattern + '-detail.html';
     }
 </script>
 </body>

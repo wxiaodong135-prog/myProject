@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>简单工厂模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #004e92;
+        }
+        h1 {
+            text-align: center;
+            background: #004e92;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #004e92;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #003366;
+        }
+        pre {
+            background: #f4f4f4;
+            border-left: 4px solid #004e92;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>简单工厂模式 (Simple Factory)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>简单工厂模式（Simple Factory Pattern）属于创建型设计模式。它由一个工厂类根据传入的参数，动态决定应该创建哪一个产品类（这些产品类都继承自一个公共父类或实现同一接口）的实例。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>工厂类含有必要的判断逻辑，可以决定在什么时候创建哪一个产品类的实例</li>
+            <li>客户端在创建产品实例时，不需要关心其具体的实现类，只需要知道传入工厂类的参数</li>
+            <li>对于调用者来说，实现了对象创建和使用的分离</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>简单工厂模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>工厂角色（Factory）</strong>：这是本模式的核心，含有一定的商业逻辑和判断逻辑，负责创建产品实例</li>
+                <li><strong>抽象产品角色（Product）</strong>：它是具体产品继承的父类或实现的接口</li>
+                <li><strong>具体产品角色（Concrete Product）</strong>：工厂类所创建的对象就是此角色的实例</li>
+            </ul>
+        </div>
+        
+        <h2>代码示例</h2>
+        <pre>// 抽象产品接口
+public interface Shape {
+    void draw();
+}
+
+// 具体产品类
+public class Circle implements Shape {
+    @Override
+    public void draw() {
+        System.out.println("绘制圆形");
+    }
+}
+
+public class Rectangle implements Shape {
+    @Override
+    public void draw() {
+        System.out.println("绘制矩形");
+    }
+}
+
+public class Square implements Shape {
+    @Override
+    public void draw() {
+        System.out.println("绘制正方形");
+    }
+}
+
+// 工厂类
+public class ShapeFactory {
+    public static Shape createShape(String shapeType) {
+        if (shapeType == null) {
+            return null;
+        }
+        
+        switch (shapeType.toLowerCase()) {
+            case "circle":
+                return new Circle();
+            case "rectangle":
+                return new Rectangle();
+            case "square":
+                return new Square();
+            default:
+                throw new IllegalArgumentException("未知的形状类型: " + shapeType);
+        }
+    }
+}
+
+// 客户端代码
+public class Client {
+    public static void main(String[] args) {
+        Shape shape1 = ShapeFactory.createShape("circle");
+        shape1.draw();
+        
+        Shape shape2 = ShapeFactory.createShape("rectangle");
+        shape2.draw();
+        
+        Shape shape3 = ShapeFactory.createShape("square");
+        shape3.draw();
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 数据库连接工厂</h3>
+            <p>在实际项目中，我们经常需要连接不同类型的数据库（MySQL、Oracle、PostgreSQL等）。可以使用简单工厂模式根据配置创建不同的数据库连接：</p>
+            <pre>public class ConnectionFactory {
+    public static Connection createConnection(String dbType) {
+        switch (dbType.toLowerCase()) {
+            case "mysql":
+                return new MySqlConnection();
+            case "oracle":
+                return new OracleConnection();
+            case "postgresql":
+                return new PostgreSqlConnection();
+            default:
+                throw new IllegalArgumentException("不支持的数据库类型: " + dbType);
+        }
+    }
+}</pre>
+            
+            <h3>2. 日志记录器工厂</h3>
+            <p>在企业级应用中，可能需要根据配置使用不同的日志记录方式（文件日志、数据库日志、控制台日志等）：</p>
+            <pre>public class LoggerFactory {
+    public static Logger createLogger(String type) {
+        switch (type.toLowerCase()) {
+            case "file":
+                return new FileLogger();
+            case "database":
+                return new DatabaseLogger();
+            case "console":
+                return new ConsoleLogger();
+            default:
+                throw new IllegalArgumentException("不支持的日志类型: " + type);
+        }
+    }
+}</pre>
+            
+            <h3>3. 支付方式工厂</h3>
+            <p>在电商系统中，用户可以选择不同的支付方式（支付宝、微信、银行卡等）：</p>
+            <pre>public class PaymentFactory {
+    public static Payment createPayment(String paymentType) {
+        switch (paymentType.toLowerCase()) {
+            case "alipay":
+                return new AlipayPayment();
+            case "wechat":
+                return new WechatPayment();
+            case "bank":
+                return new BankCardPayment();
+            default:
+                throw new IllegalArgumentException("不支持的支付方式: " + paymentType);
+        }
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>封装性好</strong>：客户端不需要知道所创建的具体产品类名，只需要知道具体产品类所对应的参数</li>
+                    <li><strong>耦合度低</strong>：客户端不需要知道具体产品类的实现过程，只需知道工厂类即可</li>
+                    <li><strong>便于扩展</strong>：当需要增加新的产品时，只需修改工厂类或添加新的具体产品类</li>
+                    <li><strong>简化调用</strong>：客户端只需创建产品对象，而不需要关心创建细节</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>违反开闭原则</strong>：每次添加新产品时都需要修改工厂类的判断逻辑</li>
+                    <li><strong>工厂类职责过重</strong>：集中了所有产品的创建逻辑，一旦不能工作，整个系统都会受到影响</li>
+                    <li><strong>系统扩展困难</strong>：产品类型的增加会增加系统的复杂度</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>工厂类负责创建的对象比较少</li>
+            <li>客户端只知道传入工厂类的参数，对于如何创建对象不关心</li>
+            <li>在简单工厂模式中，所有产品都有一些公共的接口或父类</li>
+            <li>需要根据传入的参数来决定创建哪一个具体类的实例</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>简单工厂模式虽然不在GoF的23种设计模式之列，但在实际开发中经常使用。它将对象的创建和使用分离，降低了系统的耦合度。但需要注意的是，当产品种类较多时，工厂类的职责会变得很重，违反开闭原则。在实际项目中，如果产品种类变化频繁，建议使用工厂方法模式来替代简单工厂模式。</p>
+    </div>
+</body>
+</html>

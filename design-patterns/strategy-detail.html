@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>策略模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #e8f5e9;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #388e3c;
+        }
+        h1 {
+            text-align: center;
+            background: #388e3c;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #388e3c;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #1b5e20;
+        }
+        pre {
+            background: #c8e6c9;
+            border-left: 4px solid #388e3c;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>策略模式 (Strategy)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>策略模式（Strategy Pattern）定义了一系列算法，并将每个算法封装起来，使它们可以相互替换。策略模式让算法的变化独立于使用算法的客户。策略模式属于行为型模式，它使得算法可以在不影响客户端的情况下发生变化。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>算法可以自由切换</li>
+            <li>避免使用多重条件判断</li>
+            <li>扩展性良好，符合开闭原则</li>
+            <li>提高了算法的保密性和安全性</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>策略模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象策略类（Strategy）</strong>：定义了一个公共接口，各种不同的算法以不同的方式实现这个接口</li>
+                <li><strong>具体策略类（ConcreteStrategy）</strong>：实现了抽象策略定义的接口，提供具体的算法实现</li>
+                <li><strong>环境类（Context）</strong>：持有一个策略类的引用，最终给客户端调用</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 抽象策略接口
+interface Strategy {
+    int doOperation(int num1, int num2);
+}
+
+// 环境类
+class Context {
+    private Strategy strategy;
+    
+    public Context(Strategy strategy) {
+        this.strategy = strategy;
+    }
+    
+    public int executeStrategy(int num1, int num2) {
+        return strategy.doOperation(num1, num2);
+    }
+}
+
+// 具体策略 - 加法
+class OperationAdd implements Strategy {
+    @Override
+    public int doOperation(int num1, int num2) {
+        return num1 + num2;
+    }
+}
+
+// 具体策略 - 减法
+class OperationSubtract implements Strategy {
+    @Override
+    public int doOperation(int num1, int num2) {
+        return num1 - num2;
+    }
+}
+
+// 具体策略 - 乘法
+class OperationMultiply implements Strategy {
+    @Override
+    public int doOperation(int num1, int num2) {
+        return num1 * num2;
+    }
+}
+
+// 客户端代码
+public class StrategyPatternDemo {
+    public static void main(String[] args) {
+        Context context = new Context(new OperationAdd());
+        System.out.println("10 + 5 = " + context.executeStrategy(10, 5));
+        
+        context = new Context(new OperationSubtract());
+        System.out.println("10 - 5 = " + context.executeStrategy(10, 5));
+        
+        context = new Context(new OperationMultiply());
+        System.out.println("10 * 5 = " + context.executeStrategy(10, 5));
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 电商平台促销策略</h3>
+            <p>使用策略模式实现不同促销活动的计算：</p>
+            <pre>// 抽象策略接口
+interface PromotionStrategy {
+    double calculateDiscount(double originalPrice);
+    String getPromotionName();
+}
+
+// 环境类
+class ShoppingCart {
+    private List<Item> items;
+    private PromotionStrategy promotionStrategy;
+    
+    public ShoppingCart() {
+        this.items = new ArrayList<>();
+    }
+    
+    public void setPromotionStrategy(PromotionStrategy strategy) {
+        this.promotionStrategy = strategy;
+    }
+    
+    public void addItem(Item item) {
+        items.add(item);
+    }
+    
+    public void removeItem(Item item) {
+        items.remove(item);
+    }
+    
+    public double calculateTotal() {
+        double total = items.stream().mapToDouble(Item::getPrice).sum();
+        System.out.println("商品总价: " + total);
+        return total;
+    }
+    
+    public double calculateTotalAfterDiscount() {
+        double total = calculateTotal();
+        if (promotionStrategy != null) {
+            double discount = promotionStrategy.calculateDiscount(total);
+            double finalTotal = total - discount;
+            System.out.println("促销活动: " + promotionStrategy.getPromotionName());
+            System.out.println("折扣金额: " + discount);
+            System.out.println("最终价格: " + finalTotal);
+            return finalTotal;
+        }
+        return total;
+    }
+    
+    public List<Item> getItems() {
+        return new ArrayList<>(items);
+    }
+}
+
+// 商品类
+class Item {
+    private String name;
+    private double price;
+    
+    public Item(String name, double price) {
+        this.name = name;
+        this.price = price;
+    }
+    
+    public String getName() {
+        return name;
+    }
+    
+    public double getPrice() {
+        return price;
+    }
+    
+    @Override
+    public String toString() {
+        return name + " - " + price;
+    }
+}
+
+// 具体策略 - 无促销
+class NoPromotionStrategy implements PromotionStrategy {
+    @Override
+    public double calculateDiscount(double originalPrice) {
+        return 0;
+    }
+    
+    @Override
+    public String getPromotionName() {
+        return "无促销";
+    }
+}
+
+// 具体策略 - 满减促销
+class FullReductionStrategy implements PromotionStrategy {
+    private double threshold;
+    private double reduction;
+    
+    public FullReductionStrategy(double threshold, double reduction) {
+        this.threshold = threshold;
+        this.reduction = reduction;
+    }
+    
+    @Override
+    public double calculateDiscount(double originalPrice) {
+        if (originalPrice >= threshold) {
+            System.out.println("满足满" + threshold + "减" + reduction + "条件");
+            return reduction;
+        }
+        return 0;
+    }
+    
+    @Override
+    public String getPromotionName() {
+        return "满减促销: 满" + threshold + "减" + reduction;
+    }
+}
+
+// 具体策略 - 折扣促销
+class DiscountStrategy implements PromotionStrategy {
+    private double discountRate;
+    
+    public DiscountStrategy(double discountRate) {
+        this.discountRate = discountRate;
+    }
+    
+    @Override
+    public double calculateDiscount(double originalPrice) {
+        double discount = originalPrice * discountRate;
+        System.out.println("享受" + (discountRate * 100) + "%折扣");
+        return discount;
+    }
+    
+    @Override
+    public String getPromotionName() {
+        return "折扣促销: " + (discountRate * 100) + "% OFF";
+    }
+}
+
+// 具体策略 - 买赠促销
+class BuyGiftStrategy implements PromotionStrategy {
+    private int buyCount;
+    private int giftCount;
+    private double giftValue;
+    
+    public BuyGiftStrategy(int buyCount, int giftCount, double giftValue) {
+        this.buyCount = buyCount;
+        this.giftCount = giftCount;
+        this.giftValue = giftValue;
+    }
+    
+    @Override
+    public double calculateDiscount(double originalPrice) {
+        System.out.println("购买满" + buyCount + "件赠送" + giftCount + "件价值" + giftValue + "的商品");
+        return giftCount * giftValue;
+    }
+    
+    @Override
+    public String getPromotionName() {
+        return "买赠促销: 买" + buyCount + "赠" + giftCount;
+    }
+}
+
+// 具体策略 - 包邮促销
+class FreeShippingStrategy implements PromotionStrategy {
+    private double threshold;
+    private double shippingFee;
+    
+    public FreeShippingStrategy(double threshold, double shippingFee) {
+        this.threshold = threshold;
+        this.shippingFee = shippingFee;
+    }
+    
+    @Override
+    public double calculateDiscount(double originalPrice) {
+        if (originalPrice >= threshold) {
+            System.out.println("满" + threshold + "元包邮，节省运费" + shippingFee + "元");
+            return shippingFee;
+        }
+        return 0;
+    }
+    
+    @Override
+    public String getPromotionName() {
+        return "包邮促销: 满" + threshold + "元包邮";
+    }
+}
+
+// 客户端代码
+public class ECommercePromotionDemo {
+    public static void main(String[] args) {
+        // 创建购物车
+        ShoppingCart cart = new ShoppingCart();
+        
+        // 添加商品
+        cart.addItem(new Item("iPhone 13", 6999.00));
+        cart.addItem(new Item("AirPods", 1299.00));
+        cart.addItem(new Item("保护壳", 99.00));
+        
+        System.out.println("=== 购物车商品 ===");
+        for (Item item : cart.getItems()) {
+            System.out.println("- " + item);
+        }
+        
+        System.out.println("\n=== 无促销 ===");
+        cart.setPromotionStrategy(new NoPromotionStrategy());
+        cart.calculateTotalAfterDiscount();
+        
+        System.out.println("\n=== 满减促销 ===");
+        cart.setPromotionStrategy(new FullReductionStrategy(8000, 500));
+        cart.calculateTotalAfterDiscount();
+        
+        System.out.println("\n=== 折扣促销 ===");
+        cart.setPromotionStrategy(new DiscountStrategy(0.1)); // 10%折扣
+        cart.calculateTotalAfterDiscount();
+        
+        System.out.println("\n=== 包邮促销 ===");
+        cart.setPromotionStrategy(new FreeShippingStrategy(8000, 20)); // 满8000包邮，运费20元
+        cart.calculateTotalAfterDiscount();
+        
+        System.out.println("\n=== 促销策略切换演示 ===");
+        // 根据购物车金额动态选择促销策略
+        double total = cart.calculateTotal();
+        if (total >= 8000) {
+            System.out.println("检测到购物车金额较高，推荐满减促销");
+            cart.setPromotionStrategy(new FullReductionStrategy(8000, 500));
+        } else if (total >= 5000) {
+            System.out.println("检测到购物车金额中等，推荐折扣促销");
+            cart.setPromotionStrategy(new DiscountStrategy(0.05)); // 5%折扣
+        } else {
+            System.out.println("检测到购物车金额较低，推荐包邮促销");
+            cart.setPromotionStrategy(new FreeShippingStrategy(5000, 15));
+        }
+        cart.calculateTotalAfterDiscount();
+    }
+}</pre>
+            
+            <h3>2. 排序算法策略</h3>
+            <p>使用策略模式实现不同的排序算法：</p>
+            <pre>// 抽象策略接口
+interface SortStrategy {
+    void sort(int[] array);
+    String getStrategyName();
+}
+
+// 环境类
+class SortContext {
+    private SortStrategy strategy;
+    
+    public SortContext(SortStrategy strategy) {
+        this.strategy = strategy;
+    }
+    
+    public void setStrategy(SortStrategy strategy) {
+        this.strategy = strategy;
+    }
+    
+    public void executeSort(int[] array) {
+        System.out.println("使用 " + strategy.getStrategyName() + " 进行排序");
+        long startTime = System.currentTimeMillis();
+        strategy.sort(array);
+        long endTime = System.currentTimeMillis();
+        System.out.println("排序完成，耗时: " + (endTime - startTime) + " 毫秒");
+    }
+    
+    public void printArray(int[] array) {
+        System.out.println("数组内容: " + Arrays.toString(array));
+    }
+}
+
+// 具体策略 - 冒泡排序
+class BubbleSortStrategy implements SortStrategy {
+    @Override
+    public void sort(int[] array) {
+        int n = array.length;
+        for (int i = 0; i < n - 1; i++) {
+            for (int j = 0; j < n - i - 1; j++) {
+                if (array[j] > array[j + 1]) {
+                    // 交换元素
+                    int temp = array[j];
+                    array[j] = array[j + 1];
+                    array[j + 1] = temp;
+                }
+            }
+        }
+    }
+    
+    @Override
+    public String getStrategyName() {
+        return "冒泡排序";
+    }
+}
+
+// 具体策略 - 选择排序
+class SelectionSortStrategy implements SortStrategy {
+    @Override
+    public void sort(int[] array) {
+        int n = array.length;
+        for (int i = 0; i < n - 1; i++) {
+            int minIndex = i;
+            for (int j = i + 1; j < n; j++) {
+                if (array[j] < array[minIndex]) {
+                    minIndex = j;
+                }
+            }
+            // 交换元素
+            int temp = array[minIndex];
+            array[minIndex] = array[i];
+            array[i] = temp;
+        }
+    }
+    
+    @Override
+    public String getStrategyName() {
+        return "选择排序";
+    }
+}
+
+// 具体策略 - 插入排序
+class InsertionSortStrategy implements SortStrategy {
+    @Override
+    public void sort(int[] array) {
+        int n = array.length;
+        for (int i = 1; i < n; i++) {
+            int key = array[i];
+            int j = i - 1;
+            
+            while (j >= 0 && array[j] > key) {
+                array[j + 1] = array[j];
+                j = j - 1;
+            }
+            array[j + 1] = key;
+        }
+    }
+    
+    @Override
+    public String getStrategyName() {
+        return "插入排序";
+    }
+}
+
+// 具体策略 - 快速排序
+class QuickSortStrategy implements SortStrategy {
+    @Override
+    public void sort(int[] array) {
+        quickSort(array, 0, array.length - 1);
+    }
+    
+    private void quickSort(int[] array, int low, int high) {
+        if (low < high) {
+            int pi = partition(array, low, high);
+            quickSort(array, low, pi - 1);
+            quickSort(array, pi + 1, high);
+        }
+    }
+    
+    private int partition(int[] array, int low, int high) {
+        int pivot = array[high];
+        int i = (low - 1);
+        
+        for (int j = low; j < high; j++) {
+            if (array[j] <= pivot) {
+                i++;
+                int temp = array[i];
+                array[i] = array[j];
+                array[j] = temp;
+            }
+        }
+        
+        int temp = array[i + 1];
+        array[i + 1] = array[high];
+        array[high] = temp;
+        
+        return i + 1;
+    }
+    
+    @Override
+    public String getStrategyName() {
+        return "快速排序";
+    }
+}
+
+// 具体策略 - 归并排序
+class MergeSortStrategy implements SortStrategy {
+    @Override
+    public void sort(int[] array) {
+        mergeSort(array, 0, array.length - 1);
+    }
+    
+    private void mergeSort(int[] array, int left, int right) {
+        if (left < right) {
+            int middle = (left + right) / 2;
+            mergeSort(array, left, middle);
+            mergeSort(array, middle + 1, right);
+            merge(array, left, middle, right);
+        }
+    }
+    
+    private void merge(int[] array, int left, int middle, int right) {
+        int n1 = middle - left + 1;
+        int n2 = right - middle;
+        
+        int[] leftArray = new int[n1];
+        int[] rightArray = new int[n2];
+        
+        for (int i = 0; i < n1; i++) {
+            leftArray[i] = array[left + i];
+        }
+        for (int j = 0; j < n2; j++) {
+            rightArray[j] = array[middle + 1 + j];
+        }
+        
+        int i = 0, j = 0;
+        int k = left;
+        
+        while (i < n1 && j < n2) {
+            if (leftArray[i] <= rightArray[j]) {
+                array[k] = leftArray[i];
+                i++;
+            } else {
+                array[k] = rightArray[j];
+                j++;
+            }
+            k++;
+        }
+        
+        while (i < n1) {
+            array[k] = leftArray[i];
+            i++;
+            k++;
+        }
+        
+        while (j < n2) {
+            array[k] = rightArray[j];
+            j++;
+            k++;
+        }
+    }
+    
+    @Override
+    public String getStrategyName() {
+        return "归并排序";
+    }
+}
+
+// 客户端代码
+public class SortingStrategyDemo {
+    public static void main(String[] args) {
+        SortContext context = new SortContext(null);
+        
+        // 测试不同大小的数组
+        int[] smallArray = {64, 34, 25, 12, 22, 11, 90};
+        int[] mediumArray = generateRandomArray(1000);
+        int[] largeArray = generateRandomArray(10000);
+        
+        System.out.println("=== 小数组排序测试 ===");
+        testSorting(context, smallArray.clone(), new BubbleSortStrategy());
+        testSorting(context, smallArray.clone(), new SelectionSortStrategy());
+        testSorting(context, smallArray.clone(), new InsertionSortStrategy());
+        
+        System.out.println("\n=== 中等数组排序测试 ===");
+        testSorting(context, mediumArray.clone(), new QuickSortStrategy());
+        testSorting(context, mediumArray.clone(), new MergeSortStrategy());
+        
+        System.out.println("\n=== 大数组排序测试 ===");
+        testSorting(context, largeArray.clone(), new QuickSortStrategy());
+        testSorting(context, largeArray.clone(), new MergeSortStrategy());
+        
+        // 根据数组大小自动选择排序策略
+        System.out.println("\n=== 自适应排序策略 ===");
+        int[] adaptiveArray = generateRandomArray(500);
+        SortStrategy strategy = chooseStrategy(adaptiveArray.length);
+        context.setStrategy(strategy);
+        context.executeSort(adaptiveArray);
+    }
+    
+    private static void testSorting(SortContext context, int[] array, SortStrategy strategy) {
+        context.setStrategy(strategy);
+        context.executeSort(array);
+    }
+    
+    private static int[] generateRandomArray(int size) {
+        Random random = new Random();
+        int[] array = new int[size];
+        for (int i = 0; i < size; i++) {
+            array[i] = random.nextInt(1000);
+        }
+        return array;
+    }
+    
+    private static SortStrategy chooseStrategy(int size) {
+        if (size < 50) {
+            System.out.println("数组较小，选择插入排序");
+            return new InsertionSortStrategy();
+        } else if (size < 1000) {
+            System.out.println("数组中等，选择快速排序");
+            return new QuickSortStrategy();
+        } else {
+            System.out.println("数组较大，选择归并排序");
+            return new MergeSortStrategy();
+        }
+    }
+}</pre>
+            
+            <h3>3. 支付方式策略</h3>
+            <p>使用策略模式实现不同的支付方式：</p>
+            <pre>// 抽象策略接口
+interface PaymentStrategy {
+    boolean pay(double amount);
+    String getPaymentMethod();
+    void collectPaymentDetails();
+}
+
+// 环境类
+class PaymentProcessor {
+    private PaymentStrategy strategy;
+    
+    public PaymentProcessor(PaymentStrategy strategy) {
+        this.strategy = strategy;
+    }
+    
+    public void setPaymentStrategy(PaymentStrategy strategy) {
+        this.strategy = strategy;
+    }
+    
+    public boolean processPayment(double amount) {
+        System.out.println("开始处理支付，金额: " + amount);
+        System.out.println("使用支付方式: " + strategy.getPaymentMethod());
+        
+        // 收集支付详情
+        strategy.collectPaymentDetails();
+        
+        // 执行支付
+        boolean result = strategy.pay(amount);
+        
+        if (result) {
+            System.out.println("支付成功!");
+        } else {
+            System.out.println("支付失败!");
+        }
+        
+        return result;
+    }
+}
+
+// 具体策略 - 信用卡支付
+class CreditCardStrategy implements PaymentStrategy {
+    private String name;
+    private String cardNumber;
+    private String cvv;
+    private String dateOfExpiry;
+    
+    @Override
+    public void collectPaymentDetails() {
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("请输入持卡人姓名: ");
+        this.name = scanner.nextLine();
+        System.out.print("请输入卡号: ");
+        this.cardNumber = scanner.nextLine();
+        System.out.print("请输入CVV: ");
+        this.cvv = scanner.nextLine();
+        System.out.print("请输入有效期 (MM/YY): ");
+        this.dateOfExpiry = scanner.nextLine();
+        System.out.println("信用卡信息已收集");
+    }
+    
+    @Override
+    public boolean pay(double amount) {
+        System.out.println("使用信用卡支付 " + amount + " 元");
+        System.out.println("持卡人: " + name);
+        System.out.println("卡号: " + cardNumber);
+        // 模拟支付处理
+        return processCreditCardPayment(amount);
+    }
+    
+    private boolean processCreditCardPayment(double amount) {
+        // 模拟支付处理逻辑
+        System.out.println("正在处理信用卡支付...");
+        try {
+            Thread.sleep(2000); // 模拟处理时间
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        // 模拟80%成功率
+        return Math.random() > 0.2;
+    }
+    
+    @Override
+    public String getPaymentMethod() {
+        return "信用卡支付";
+    }
+}
+
+// 具体策略 - 支付宝支付
+class AlipayStrategy implements PaymentStrategy {
+    private String mobileNumber;
+    private String password;
+    
+    @Override
+    public void collectPaymentDetails() {
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("请输入支付宝账号(手机号): ");
+        this.mobileNumber = scanner.nextLine();
+        System.out.print("请输入支付密码: ");
+        this.password = scanner.nextLine();
+        System.out.println("支付宝信息已收集");
+    }
+    
+    @Override
+    public boolean pay(double amount) {
+        System.out.println("使用支付宝支付 " + amount + " 元");
+        System.out.println("账号: " + mobileNumber);
+        // 模拟支付处理
+        return processAlipayPayment(amount);
+    }
+    
+    private boolean processAlipayPayment(double amount) {
+        // 模拟支付处理逻辑
+        System.out.println("正在连接支付宝服务器...");
+        try {
+            Thread.sleep(1500); // 模拟处理时间
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        // 模拟85%成功率
+        return Math.random() > 0.15;
+    }
+    
+    @Override
+    public String getPaymentMethod() {
+        return "支付宝支付";
+    }
+}
+
+// 具体策略 - 微信支付
+class WechatPayStrategy implements PaymentStrategy {
+    private String wechatId;
+    private String paymentCode;
+    
+    @Override
+    public void collectPaymentDetails() {
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("请输入微信账号: ");
+        this.wechatId = scanner.nextLine();
+        System.out.print("请输入支付密码或使用指纹/面部识别: ");
+        this.paymentCode = scanner.nextLine();
+        System.out.println("微信支付信息已收集");
+    }
+    
+    @Override
+    public boolean pay(double amount) {
+        System.out.println("使用微信支付 " + amount + " 元");
+        System.out.println("账号: " + wechatId);
+        // 模拟支付处理
+        return processWechatPayPayment(amount);
+    }
+    
+    private boolean processWechatPayPayment(double amount) {
+        // 模拟支付处理逻辑
+        System.out.println("正在连接微信支付服务器...");
+        try {
+            Thread.sleep(1000); // 模拟处理时间
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        // 模拟90%成功率
+        return Math.random() > 0.1;
+    }
+    
+    @Override
+    public String getPaymentMethod() {
+        return "微信支付";
+    }
+}
+
+// 具体策略 - PayPal支付
+class PayPalStrategy implements PaymentStrategy {
+    private String email;
+    private String password;
+    
+    @Override
+    public void collectPaymentDetails() {
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("请输入PayPal邮箱: ");
+        this.email = scanner.nextLine();
+        System.out.print("请输入密码: ");
+        this.password = scanner.nextLine();
+        System.out.println("PayPal信息已收集");
+    }
+    
+    @Override
+    public boolean pay(double amount) {
+        System.out.println("使用PayPal支付 " + amount + " 元");
+        System.out.println("邮箱: " + email);
+        // 模拟支付处理
+        return processPayPalPayment(amount);
+    }
+    
+    private boolean processPayPalPayment(double amount) {
+        // 模拟支付处理逻辑
+        System.out.println("正在连接PayPal服务器...");
+        try {
+            Thread.sleep(1800); // 模拟处理时间
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        // 模拟88%成功率
+        return Math.random() > 0.12;
+    }
+    
+    @Override
+    public String getPaymentMethod() {
+        return "PayPal支付";
+    }
+}
+
+// 具体策略 - 现金支付
+class CashPaymentStrategy implements PaymentStrategy {
+    @Override
+    public void collectPaymentDetails() {
+        System.out.println("请选择现金支付，无需输入详细信息");
+    }
+    
+    @Override
+    public boolean pay(double amount) {
+        System.out.println("使用现金支付 " + amount + " 元");
+        return processCashPayment(amount);
+    }
+    
+    private boolean processCashPayment(double amount) {
+        // 现金支付几乎总是成功
+        System.out.println("请交付现金...");
+        try {
+            Thread.sleep(1000); // 模拟处理时间
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+        return true;
+    }
+    
+    @Override
+    public String getPaymentMethod() {
+        return "现金支付";
+    }
+}
+
+// 订单类
+class Order {
+    private String orderId;
+    private double amount;
+    private String description;
+    
+    public Order(String orderId, double amount, String description) {
+        this.orderId = orderId;
+        this.amount = amount;
+        this.description = description;
+    }
+    
+    public String getOrderId() {
+        return orderId;
+    }
+    
+    public double getAmount() {
+        return amount;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+    
+    @Override
+    public String toString() {
+        return "订单{" +
+                "编号='" + orderId + '\'' +
+                ", 金额=" + amount +
+                ", 描述='" + description + '\'' +
+                '}';
+    }
+}
+
+// 客户端代码
+public class PaymentStrategyDemo {
+    public static void main(String[] args) {
+        // 创建订单
+        Order order1 = new Order("ORD001", 299.99, "智能手机");
+        Order order2 = new Order("ORD002", 899.99, "笔记本电脑");
+        Order order3 = new Order("ORD003", 19.99, "电子书");
+        
+        System.out.println("=== 支付策略演示 ===");
+        System.out.println("订单1: " + order1);
+        System.out.println("订单2: " + order2);
+        System.out.println("订单3: " + order3);
+        
+        // 测试不同支付方式
+        System.out.println("\n=== 信用卡支付 ===");
+        PaymentProcessor processor1 = new PaymentProcessor(new CreditCardStrategy());
+        processor1.processPayment(order1.getAmount());
+        
+        System.out.println("\n=== 支付宝支付 ===");
+        PaymentProcessor processor2 = new PaymentProcessor(new AlipayStrategy());
+        processor2.processPayment(order2.getAmount());
+        
+        System.out.println("\n=== 微信支付 ===");
+        PaymentProcessor processor3 = new PaymentProcessor(new WechatPayStrategy());
+        processor3.processPayment(order3.getAmount());
+        
+        System.out.println("\n=== PayPal支付 ===");
+        PaymentProcessor processor4 = new PaymentProcessor(new PayPalStrategy());
+        processor4.processPayment(199.99);
+        
+        System.out.println("\n=== 现金支付 ===");
+        PaymentProcessor processor5 = new PaymentProcessor(new CashPaymentStrategy());
+        processor5.processPayment(49.99);
+        
+        // 动态切换支付策略
+        System.out.println("\n=== 动态切换支付策略 ===");
+        PaymentProcessor dynamicProcessor = new PaymentProcessor(new CreditCardStrategy());
+        
+        // 根据订单金额选择支付方式
+        Order largeOrder = new Order("ORD004", 5000.00, "高端电脑设备");
+        System.out.println("\n大额订单: " + largeOrder);
+        
+        if (largeOrder.getAmount() > 1000) {
+            System.out.println("检测到大额订单，推荐使用信用卡支付以获得积分");
+            dynamicProcessor.setPaymentStrategy(new CreditCardStrategy());
+        } else if (largeOrder.getAmount() > 100) {
+            System.out.println("检测到中等金额订单，推荐使用支付宝或微信支付");
+            dynamicProcessor.setPaymentStrategy(new AlipayStrategy());
+        } else {
+            System.out.println("检测到小额订单，推荐使用微信支付");
+            dynamicProcessor.setPaymentStrategy(new WechatPayStrategy());
+        }
+        
+        dynamicProcessor.processPayment(largeOrder.getAmount());
+        
+        // 支付失败后的备选方案
+        System.out.println("\n=== 支付失败后的备选方案 ===");
+        PaymentProcessor failoverProcessor = new PaymentProcessor(new AlipayStrategy());
+        boolean success = failoverProcessor.processPayment(299.99);
+        
+        if (!success) {
+            System.out.println("支付宝支付失败，尝试切换到微信支付");
+            failoverProcessor.setPaymentStrategy(new WechatPayStrategy());
+            failoverProcessor.processPayment(299.99);
+        }
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>算法可以自由切换</strong>：通过继承和多态，可以在运行时动态地切换算法</li>
+                    <li><strong>避免使用多重条件判断</strong>：将不同的算法封装成独立的类，避免了多重条件判断语句</li>
+                    <li><strong>扩展性良好</strong>：增加一个新的算法只需要增加一个新的策略类，符合开闭原则</li>
+                    <li><strong>提高了算法的保密性和安全性</strong>：算法的具体实现被封装在策略类中</li>
+                    <li><strong>符合单一职责原则</strong>：每个策略类只负责一个算法，职责明确</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>客户端必须知道所有的策略类</strong>：并自行决定使用哪一个策略类</li>
+                    <li><strong>会产生很多策略类</strong>：如果策略很多，会产生很多的策略类</li>
+                    <li><strong>所有的策略类都需要对外暴露</strong>：上层模块必须知道有哪些策略类，才能决定使用哪一个</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>策略模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与状态模式</strong>：状态模式是根据状态的变化来改变行为，而策略模式是根据算法的选择来改变行为</li>
+            <li><strong>与命令模式</strong>：命令模式将请求封装成对象，而策略模式将算法封装成对象</li>
+            <li><strong>与模板方法模式</strong>：模板方法模式定义算法骨架，而策略模式将算法的具体实现委托给不同的策略类</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>如果在一个系统里面有许多类，它们之间的区别仅在于它们的行为，那么使用策略模式可以动态地让一个对象在许多行为中选择一种行为</li>
+            <li>一个系统需要动态地在几种算法中选择一种</li>
+            <li>如果一个对象有很多的行为，如果不用恰当的模式，这些行为就只好使用多重的条件选择语句来实现</li>
+            <li>需要对算法进行封装，使得算法可以独立于使用它的客户端而变化</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>策略模式是一种非常实用的行为型设计模式，它定义了一系列算法，并将每个算法封装起来，使它们可以相互替换。策略模式让算法的变化独立于使用算法的客户，在实际项目中应用广泛。使用策略模式可以避免使用复杂的条件判断语句，提高代码的可维护性和可扩展性。在实际应用中，策略模式常与工厂模式结合使用来创建策略对象，与状态模式在某些场景下可以互相替代。</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>原型模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #004e92;
+        }
+        h1 {
+            text-align: center;
+            background: #004e92;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #004e92;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #003366;
+        }
+        pre {
+            background: #f4f4f4;
+            border-left: 4px solid #004e92;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>原型模式 (Prototype)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>原型模式（Prototype Pattern）是用于创建重复对象，同时又能保证性能的一种创建型设计模式。这种模式是实现了一个原型接口，该接口用于创建当前对象的克隆。当直接创建对象的代价比较大时，则采用这种模式。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>用原型实例指定创建对象的种类，并通过拷贝这些原型创建新的对象</li>
+            <li>不需要知道任何创建的细节，不调用构造函数</li>
+            <li>实现Cloneable接口，重写Object类中的clone方法</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>原型模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象原型类（Prototype）</strong>：规定了具体原型对象必须实现的接口（如果已经继承了某个类，则可以不用定义接口）</li>
+                <li><strong>具体原型类（ConcretePrototype）</strong>：实现抽象原型类的clone方法，它是可被复制的对象</li>
+                <li><strong>访问类（Client）</strong>：使用具体原型类中的clone方法来复制新的对象</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        
+        <h3>浅拷贝示例</h3>
+        <pre>import java.util.Date;
+
+// 原型类
+public class Resume implements Cloneable {
+    private String name;
+    private String sex;
+    private String age;
+    private String timeArea;
+    private String company;
+    
+    public Resume(String name) {
+        this.name = name;
+    }
+    
+    // 设置个人信息
+    public void setPersonalInfo(String sex, String age) {
+        this.sex = sex;
+        this.age = age;
+    }
+    
+    // 设置工作经历
+    public void setWorkExperience(String timeArea, String company) {
+        this.timeArea = timeArea;
+        this.company = company;
+    }
+    
+    // 展示信息
+    public void display() {
+        System.out.println(name + " " + sex + " " + age);
+        System.out.println("工作经历：" + timeArea + " " + company);
+    }
+    
+    // 浅拷贝
+    @Override
+    public Object clone() {
+        try {
+            return super.clone();
+        } catch (CloneNotSupportedException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+}
+
+// 客户端代码
+public class Client {
+    public static void main(String[] args) {
+        Resume a = new Resume("大鸟");
+        a.setPersonalInfo("男", "29");
+        a.setWorkExperience("1998-2000", "XX公司");
+        
+        Resume b = (Resume) a.clone();
+        b.setWorkExperience("2000-2003", "YY公司");
+        
+        Resume c = (Resume) a.clone();
+        c.setPersonalInfo("男", "24");
+        
+        a.display();
+        b.display();
+        c.display();
+    }
+}</pre>
+        
+        <h3>深拷贝示例</h3>
+        <pre>import java.util.Date;
+
+// 工作经历类
+public class WorkExperience implements Cloneable {
+    private String workDate;
+    private String company;
+    
+    public String getWorkDate() {
+        return workDate;
+    }
+    
+    public void setWorkDate(String workDate) {
+        this.workDate = workDate;
+    }
+    
+    public String getCompany() {
+        return company;
+    }
+    
+    public void setCompany(String company) {
+        this.company = company;
+    }
+    
+    @Override
+    public Object clone() {
+        try {
+            return super.clone();
+        } catch (CloneNotSupportedException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+}
+
+// 简历类
+public class Resume implements Cloneable {
+    private String name;
+    private String sex;
+    private String age;
+    private WorkExperience work;
+    
+    public Resume(String name) {
+        this.name = name;
+        work = new WorkExperience();
+    }
+    
+    // 设置个人信息
+    public void setPersonalInfo(String sex, String age) {
+        this.sex = sex;
+        this.age = age;
+    }
+    
+    // 设置工作经历
+    public void setWorkExperience(String workDate, String company) {
+        work.setWorkDate(workDate);
+        work.setCompany(company);
+    }
+    
+    // 展示信息
+    public void display() {
+        System.out.println(name + " " + sex + " " + age);
+        System.out.println("工作经历：" + work.getWorkDate() + " " + work.getCompany());
+    }
+    
+    // 深拷贝
+    @Override
+    public Object clone() {
+        try {
+            Resume obj = (Resume) super.clone();
+            obj.work = (WorkExperience) work.clone();
+            return obj;
+        } catch (CloneNotSupportedException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 文档编辑器中的复制粘贴</h3>
+            <p>在文档编辑器中，复制粘贴功能就是原型模式的典型应用。用户可以复制一个复杂的对象（如表格、图片等），然后粘贴生成新的对象：</p>
+            <pre>// 文档元素抽象类
+public abstract class DocumentElement implements Cloneable {
+    protected String content;
+    protected String style;
+    
+    public String getContent() {
+        return content;
+    }
+    
+    public void setContent(String content) {
+        this.content = content;
+    }
+    
+    public String getStyle() {
+        return style;
+    }
+    
+    public void setStyle(String style) {
+        this.style = style;
+    }
+    
+    // 克隆方法
+    public abstract DocumentElement clone();
+}
+
+// 文本元素
+public class TextElement extends DocumentElement {
+    public TextElement(String content) {
+        this.content = content;
+        this.style = "default";
+    }
+    
+    @Override
+    public TextElement clone() {
+        try {
+            TextElement clone = (TextElement) super.clone();
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            return null;
+        }
+    }
+}
+
+// 图片元素
+public class ImageElement extends DocumentElement {
+    private String imagePath;
+    private int width;
+    private int height;
+    
+    public ImageElement(String imagePath) {
+        this.imagePath = imagePath;
+    }
+    
+    public String getImagePath() {
+        return imagePath;
+    }
+    
+    public void setImagePath(String imagePath) {
+        this.imagePath = imagePath;
+    }
+    
+    public int getWidth() {
+        return width;
+    }
+    
+    public void setWidth(int width) {
+        this.width = width;
+    }
+    
+    public int getHeight() {
+        return height;
+    }
+    
+    public void setHeight(int height) {
+        this.height = height;
+    }
+    
+    @Override
+    public ImageElement clone() {
+        try {
+            ImageElement clone = (ImageElement) super.clone();
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            return null;
+        }
+    }
+}
+
+// 表格元素
+public class TableElement extends DocumentElement {
+    private int rows;
+    private int columns;
+    private String[][] data;
+    
+    public TableElement(int rows, int columns) {
+        this.rows = rows;
+        this.columns = columns;
+        this.data = new String[rows][columns];
+    }
+    
+    public void setData(int row, int col, String value) {
+        if (row >= 0 && row < rows && col >= 0 && col < columns) {
+            data[row][col] = value;
+        }
+    }
+    
+    public String getData(int row, int col) {
+        if (row >= 0 && row < rows && col >= 0 && col < columns) {
+            return data[row][col];
+        }
+        return null;
+    }
+    
+    @Override
+    public TableElement clone() {
+        try {
+            TableElement clone = (TableElement) super.clone();
+            // 深拷贝二维数组
+            clone.data = new String[rows][columns];
+            for (int i = 0; i < rows; i++) {
+                clone.data[i] = data[i].clone();
+            }
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            return null;
+        }
+    }
+}</pre>
+            
+            <h3>2. 游戏中的对象复制</h3>
+            <p>在游戏开发中，经常需要创建大量相似的对象，如敌人、子弹等，使用原型模式可以提高性能：</p>
+            <pre>// 游戏对象基类
+public abstract class GameObject implements Cloneable {
+    protected int x;
+    protected int y;
+    protected int speed;
+    protected boolean active;
+    
+    public int getX() {
+        return x;
+    }
+    
+    public void setX(int x) {
+        this.x = x;
+    }
+    
+    public int getY() {
+        return y;
+    }
+    
+    public void setY(int y) {
+        this.y = y;
+    }
+    
+    public int getSpeed() {
+        return speed;
+    }
+    
+    public void setSpeed(int speed) {
+        this.speed = speed;
+    }
+    
+    public boolean isActive() {
+        return active;
+    }
+    
+    public void setActive(boolean active) {
+        this.active = active;
+    }
+    
+    public abstract GameObject clone();
+    
+    public abstract void update();
+}
+
+// 敌人类
+public class Enemy extends GameObject {
+    private int health;
+    private String type;
+    
+    public Enemy(String type) {
+        this.type = type;
+        this.health = 100;
+        this.speed = 5;
+        this.active = true;
+    }
+    
+    @Override
+    public Enemy clone() {
+        try {
+            Enemy clone = (Enemy) super.clone();
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            return null;
+        }
+    }
+    
+    @Override
+    public void update() {
+        // 敌人移动逻辑
+        y += speed;
+    }
+    
+    public int getHealth() {
+        return health;
+    }
+    
+    public void setHealth(int health) {
+        this.health = health;
+    }
+    
+    public String getType() {
+        return type;
+    }
+}
+
+// 子弹类
+public class Bullet extends GameObject {
+    private int damage;
+    private String owner;
+    
+    public Bullet(String owner) {
+        this.owner = owner;
+        this.damage = 10;
+        this.speed = 15;
+        this.active = true;
+    }
+    
+    @Override
+    public Bullet clone() {
+        try {
+            Bullet clone = (Bullet) super.clone();
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            return null;
+        }
+    }
+    
+    @Override
+    public void update() {
+        // 子弹移动逻辑
+        y -= speed;
+    }
+    
+    public int getDamage() {
+        return damage;
+    }
+    
+    public String getOwner() {
+        return owner;
+    }
+}
+
+// 对象池管理器
+public class ObjectPool {
+    private Map<String, GameObject> prototypes = new HashMap<>();
+    private Map<String, Queue<GameObject>> pool = new HashMap<>();
+    
+    public void registerPrototype(String key, GameObject prototype) {
+        prototypes.put(key, prototype);
+        pool.put(key, new LinkedList<>());
+    }
+    
+    public GameObject getObject(String key) {
+        Queue<GameObject> queue = pool.get(key);
+        if (queue != null && !queue.isEmpty()) {
+            return queue.poll();
+        }
+        
+        GameObject prototype = prototypes.get(key);
+        if (prototype != null) {
+            return prototype.clone();
+        }
+        
+        return null;
+    }
+    
+    public void returnObject(String key, GameObject object) {
+        object.setActive(false);
+        Queue<GameObject> queue = pool.get(key);
+        if (queue != null) {
+            queue.offer(object);
+        }
+    }
+}</pre>
+            
+            <h3>3. 配置对象的复制</h3>
+            <p>在系统中，经常需要基于现有配置创建新的配置对象：</p>
+            <pre>// 配置对象
+public class Configuration implements Cloneable {
+    private String appName;
+    private String version;
+    private Map<String, String> settings;
+    private List<String> modules;
+    
+    public Configuration(String appName, String version) {
+        this.appName = appName;
+        this.version = version;
+        this.settings = new HashMap<>();
+        this.modules = new ArrayList<>();
+    }
+    
+    public void setSetting(String key, String value) {
+        settings.put(key, value);
+    }
+    
+    public String getSetting(String key) {
+        return settings.get(key);
+    }
+    
+    public void addModule(String module) {
+        modules.add(module);
+    }
+    
+    public List<String> getModules() {
+        return new ArrayList<>(modules);
+    }
+    
+    @Override
+    public Configuration clone() {
+        try {
+            Configuration clone = (Configuration) super.clone();
+            // 深拷贝
+            clone.settings = new HashMap<>(settings);
+            clone.modules = new ArrayList<>(modules);
+            return clone;
+        } catch (CloneNotSupportedException e) {
+            return null;
+        }
+    }
+    
+    // 基于现有配置创建测试配置
+    public Configuration createTestConfig() {
+        Configuration testConfig = this.clone();
+        testConfig.setSetting("environment", "test");
+        testConfig.setSetting("logLevel", "DEBUG");
+        return testConfig;
+    }
+    
+    // 基于现有配置创建生产配置
+    public Configuration createProdConfig() {
+        Configuration prodConfig = this.clone();
+        prodConfig.setSetting("environment", "production");
+        prodConfig.setSetting("logLevel", "ERROR");
+        return prodConfig;
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>性能提高</strong>：原型模式是在内存二进制流的拷贝，要比直接new一个对象性能好很多，特别是要在一个循环体内产生大量的对象时</li>
+                    <li><strong>逃避构造函数的约束</strong>：直接在内存中拷贝，构造函数是不会执行的</li>
+                    <li><strong>简化对象创建</strong>：创建对象过程更简单，使创建过程更加高效</li>
+                    <li><strong>动态加载</strong>：可以在运行时增加和删除产品</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>需要为每一个类配备一个克隆方法</strong>：而且这个克隆方法需要对类的功能进行通盘考虑，这对全新的类不是很难，但对已有的类进行改造时，不一定是件容易的事</li>
+                    <li><strong>深拷贝和浅拷贝问题</strong>：在实现深拷贝时需要编写较为复杂的代码</li>
+                    <li><strong>需要实现Cloneable接口</strong>：对某些类来说，实现Cloneable接口可能违反了类的设计原则</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>深拷贝与浅拷贝</h2>
+        <ul>
+            <li><strong>浅拷贝</strong>：被复制对象的所有变量都含有与原来的对象相同的值，而所有的对其他对象的引用仍然指向原来的对象</li>
+            <li><strong>深拷贝</strong>：被复制对象的所有变量都含有与原来的对象相同的值，除去那些引用其他对象的变量，那些引用其他对象的变量将指向被复制过的新对象，而不再是原有的那些被引用的对象</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>类初始化需要消化非常多的资源，这个资源包括数据、硬件资源等</li>
+            <li>通过new产生一个对象需要非常繁琐的数据准备或访问权限</li>
+            <li>一个对象需要提供给其他对象访问，而且各个调用者可能都需要修改其值时，可以考虑使用原型模式拷贝多个对象供调用者使用</li>
+            <li>在实际项目中，原型模式很少单独出现，一般是和工厂方法模式一起出现，通过clone的方法创建一个对象，然后由工厂方法提供给调用者</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>原型模式是一种创建型设计模式，它通过复制现有对象来创建新对象，避免了复杂的对象创建过程。在实际项目中，原型模式常用于需要大量创建相似对象的场景，如文档编辑器、游戏开发等。使用原型模式可以提高性能，简化对象创建过程。但需要注意深拷贝和浅拷贝的问题，确保复制的对象符合预期。原型模式通常与工厂方法模式结合使用，通过clone方法创建对象，然后由工厂方法提供给调用者。</p>
+    </div>
+</body>
+</html>

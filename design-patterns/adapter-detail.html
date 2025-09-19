@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>适配器模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #fff3e0;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #f57c00;
+        }
+        h1 {
+            text-align: center;
+            background: #f57c00;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #f57c00;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #e65100;
+        }
+        pre {
+            background: #ffecb3;
+            border-left: 4px solid #f57c00;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>适配器模式 (Adapter)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>适配器模式（Adapter Pattern）是作为两个不兼容的接口之间的桥梁。这种类型的设计模式属于结构型模式，它结合了两个独立接口的功能。适配器模式将一个类的接口转换成客户希望的另外一个接口，使得原本由于接口不兼容而不能一起工作的那些类可以一起工作。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>让不兼容的接口变得兼容</li>
+            <li>不需要修改原有接口的代码</li>
+            <li>提高类的复用性</li>
+            <li>增加了类的透明度和可复用性</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>适配器模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>目标接口（Target）</strong>：客户所期待的接口。目标可以是具体的或抽象的类，也可以是接口</li>
+                <li><strong>需要适配的类（Adaptee）</strong>：需要适配的类，它是一个已经存在的接口或抽象类</li>
+                <li><strong>适配器（Adapter）</strong>：通过包装一个需要适配的对象，把原接口转换成目标接口</li>
+                <li><strong>客户端（Client）</strong>：使用目标接口的类</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        
+        <h3>1. 类适配器模式</h3>
+        <pre>// 目标接口
+public interface MediaPlayer {
+    void play(String audioType, String fileName);
+}
+
+// 需要适配的类
+public class Mp3Player {
+    public void playMp3(String fileName) {
+        System.out.println("Playing mp3 file. Name: " + fileName);
+    }
+}
+
+// 适配器类
+public class MediaAdapter extends Mp3Player implements MediaPlayer {
+    public void play(String audioType, String fileName) {
+        if (audioType.equalsIgnoreCase("mp3")) {
+            playMp3(fileName);
+        } else if (audioType.equalsIgnoreCase("mp4")) {
+            System.out.println("Playing mp4 file. Name: " + fileName);
+        } else if (audioType.equalsIgnoreCase("vlc")) {
+            System.out.println("Playing vlc file. Name: " + fileName);
+        } else {
+            System.out.println("Invalid media. " + audioType + " format not supported");
+        }
+    }
+}
+
+// 客户端代码
+public class AudioPlayer implements MediaPlayer {
+    MediaAdapter mediaAdapter;
+    
+    @Override
+    public void play(String audioType, String fileName) {
+        // 播放mp3音乐文件的内置支持
+        if (audioType.equalsIgnoreCase("mp3")) {
+            System.out.println("Playing mp3 file. Name: " + fileName);
+        }
+        // mediaAdapter提供了播放其他文件格式的支持
+        else if (audioType.equalsIgnoreCase("vlc") || audioType.equalsIgnoreCase("mp4")) {
+            mediaAdapter = new MediaAdapter();
+            mediaAdapter.play(audioType, fileName);
+        } else {
+            System.out.println("Invalid media. " + audioType + " format not supported");
+        }
+    }
+}</pre>
+        
+        <h3>2. 对象适配器模式</h3>
+        <pre>// 目标接口
+public interface MediaPlayer {
+    void play(String audioType, String fileName);
+}
+
+// 需要适配的类
+public class Mp3Player {
+    public void playMp3(String fileName) {
+        System.out.println("Playing mp3 file. Name: " + fileName);
+    }
+}
+
+// 适配器类
+public class MediaAdapter implements MediaPlayer {
+    private Mp3Player mp3Player;
+    
+    public MediaAdapter() {
+        mp3Player = new Mp3Player();
+    }
+    
+    public void play(String audioType, String fileName) {
+        if (audioType.equalsIgnoreCase("mp3")) {
+            mp3Player.playMp3(fileName);
+        } else if (audioType.equalsIgnoreCase("mp4")) {
+            System.out.println("Playing mp4 file. Name: " + fileName);
+        } else if (audioType.equalsIgnoreCase("vlc")) {
+            System.out.println("Playing vlc file. Name: " + fileName);
+        } else {
+            System.out.println("Invalid media. " + audioType + " format not supported");
+        }
+    }
+}
+
+// 客户端代码
+public class AudioPlayer implements MediaPlayer {
+    MediaAdapter mediaAdapter;
+    
+    @Override
+    public void play(String audioType, String fileName) {
+        // 播放mp3音乐文件的内置支持
+        if (audioType.equalsIgnoreCase("mp3")) {
+            System.out.println("Playing mp3 file. Name: " + fileName);
+        }
+        // mediaAdapter提供了播放其他文件格式的支持
+        else if (audioType.equalsIgnoreCase("vlc") || audioType.equalsIgnoreCase("mp4")) {
+            mediaAdapter = new MediaAdapter();
+            mediaAdapter.play(audioType, fileName);
+        } else {
+            System.out.println("Invalid media. " + audioType + " format not supported");
+        }
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. Spring MVC中的适配器</h3>
+            <p>在Spring MVC框架中，DispatcherServlet通过HandlerAdapter来调用Controller中的方法，这是适配器模式的经典应用：</p>
+            <pre>// 控制器接口
+public interface Controller {
+    ModelAndView handleRequest(HttpServletRequest request, HttpServletResponse response) throws Exception;
+}
+
+// 具体控制器
+public class SimpleController implements Controller {
+    public ModelAndView handleRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        // 处理请求
+        return new ModelAndView("success");
+    }
+}
+
+// 处理器适配器接口
+public interface HandlerAdapter {
+    boolean supports(Object handler);
+    ModelAndView handle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception;
+}
+
+// 具体的处理器适配器
+public class SimpleControllerHandlerAdapter implements HandlerAdapter {
+    public boolean supports(Object handler) {
+        return (handler instanceof Controller);
+    }
+    
+    public ModelAndView handle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        return ((Controller) handler).handleRequest(request, response);
+    }
+}</pre>
+            
+            <h3>2. JDBC驱动适配</h3>
+            <p>在Java的JDBC中，不同的数据库厂商提供了不同的驱动实现，但都遵循JDBC规范：</p>
+            <pre>// JDBC接口
+public interface Connection {
+    Statement createStatement() throws SQLException;
+    PreparedStatement prepareStatement(String sql) throws SQLException;
+    void close() throws SQLException;
+    // 其他方法...
+}
+
+// MySQL驱动实现
+public class MySQLConnection implements Connection {
+    public Statement createStatement() throws SQLException {
+        // MySQL特定的实现
+        return new MySQLStatement();
+    }
+    
+    public PreparedStatement prepareStatement(String sql) throws SQLException {
+        // MySQL特定的实现
+        return new MySQLPreparedStatement();
+    }
+    
+    public void close() throws SQLException {
+        // MySQL特定的关闭逻辑
+    }
+}
+
+// Oracle驱动实现
+public class OracleConnection implements Connection {
+    public Statement createStatement() throws SQLException {
+        // Oracle特定的实现
+        return new OracleStatement();
+    }
+    
+    public PreparedStatement prepareStatement(String sql) throws SQLException {
+        // Oracle特定的实现
+        return new OraclePreparedStatement();
+    }
+    
+    public void close() throws SQLException {
+        // Oracle特定的关闭逻辑
+    }
+}</pre>
+            
+            <h3>3. 第三方支付适配</h3>
+            <p>在电商系统中，可能需要集成多种支付方式（支付宝、微信、银联等），每种支付方式的接口可能不同：</p>
+            <pre>// 目标接口
+public interface PaymentProcessor {
+    PaymentResult processPayment(PaymentRequest request);
+}
+
+// 支付宝支付类（第三方库）
+public class AlipayService {
+    public AlipayResponse pay(AlipayRequest request) {
+        // 支付宝支付逻辑
+        return new AlipayResponse();
+    }
+}
+
+// 微信支付类（第三方库）
+public class WechatPayService {
+    public WechatPayResponse pay(WechatPayRequest request) {
+        // 微信支付逻辑
+        return new WechatPayResponse();
+    }
+}
+
+// 支付宝适配器
+public class AlipayAdapter implements PaymentProcessor {
+    private AlipayService alipayService;
+    
+    public AlipayAdapter() {
+        this.alipayService = new AlipayService();
+    }
+    
+    public PaymentResult processPayment(PaymentRequest request) {
+        AlipayRequest alipayRequest = new AlipayRequest();
+        // 转换请求参数
+        alipayRequest.setAmount(request.getAmount());
+        alipayRequest.setOrderId(request.getOrderId());
+        
+        AlipayResponse response = alipayService.pay(alipayRequest);
+        
+        // 转换响应结果
+        PaymentResult result = new PaymentResult();
+        result.setSuccess(response.isSuccess());
+        result.setTransactionId(response.getTransactionId());
+        return result;
+    }
+}
+
+// 微信支付适配器
+public class WechatPayAdapter implements PaymentProcessor {
+    private WechatPayService wechatPayService;
+    
+    public WechatPayAdapter() {
+        this.wechatPayService = new WechatPayService();
+    }
+    
+    public PaymentResult processPayment(PaymentRequest request) {
+        WechatPayRequest wechatRequest = new WechatPayRequest();
+        // 转换请求参数
+        wechatRequest.setAmount(request.getAmount());
+        wechatRequest.setOrderId(request.getOrderId());
+        
+        WechatPayResponse response = wechatPayService.pay(wechatRequest);
+        
+        // 转换响应结果
+        PaymentResult result = new PaymentResult();
+        result.setSuccess(response.isSuccess());
+        result.setTransactionId(response.getTransactionId());
+        return result;
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>更好的复用性</strong>：系统需要使用现有的类，而此类的接口不符合系统的需要，通过适配器模式可以让这些代码得到复用</li>
+                    <li><strong>更好的扩展性</strong>：在实现适配器功能的时候，可以调用自己开发的功能，从而自然地扩展系统的功能</li>
+                    <li><strong>符合开闭原则</strong>：适配器模式可以让我们在不修改原有代码的基础上扩展功能</li>
+                    <li><strong>增加类的透明度</strong>：将具体的实现封装在适配者类中，对于客户端类来说是透明的</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>过多地使用适配器</strong>：会让系统非常零乱，不容易整体进行把握</li>
+                    <li><strong>类爆炸问题</strong>：在类适配器模式下，由于适配器需要继承被适配的类，因此当需要适配多个类时，会产生很多适配器类</li>
+                    <li><strong>增加系统复杂性</strong>：过多地使用适配器会使系统非常凌乱，程序员在阅读代码时可能需要跳转到适配器类才能理解代码</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>适配器模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与装饰器模式</strong>：装饰器模式增强功能，适配器模式改变接口</li>
+            <li><strong>与代理模式</strong>：代理模式控制访问，适配器模式改变接口</li>
+            <li><strong>与桥接模式</strong>：桥接模式分离抽象和实现，适配器模式使不兼容的接口兼容</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>系统需要使用现有的类，而这些类的接口不符合系统的需要</li>
+            <li>想要建立一个可以重复使用的类，用于与一些彼此之间没有太大关联的一些类</li>
+            <li>需要改变已有子类的接口时，可以考虑使用适配器模式</li>
+            <li>在设计初期，可以考虑适配器模式，作为连接不同接口的解决方案</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>适配器模式是一种非常实用的设计模式，在实际开发中应用广泛。它能够解决接口不兼容的问题，使得原本由于接口不匹配而无法一起工作的类可以协同工作。适配器模式在很多开源框架和系统中都有应用，如Spring MVC、JDBC等。使用适配器模式时需要注意避免过度使用，以免增加系统的复杂性。在实际项目中，适配器模式常用于集成第三方库、统一接口规范等场景。</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>工厂方法模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #004e92;
+        }
+        h1 {
+            text-align: center;
+            background: #004e92;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #004e92;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #003366;
+        }
+        pre {
+            background: #f4f4f4;
+            border-left: 4px solid #004e92;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>工厂方法模式 (Factory Method)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>工厂方法模式（Factory Method Pattern）又称为工厂模式，属于创建型设计模式。它定义了一个创建对象的接口，但由子类决定要实例化的类是哪一个。工厂方法让类把实例化推迟到子类。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>工厂方法模式是简单工厂模式的进一步抽象和扩展</li>
+            <li>在工厂方法模式中，核心的工厂类不再负责所有产品的创建，而是将具体创建工作交给子类去做</li>
+            <li>核心类仅负责给出具体工厂必须实现的接口，而不接触哪一个产品类应当被实例化这种细节</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>工厂方法模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象工厂（Abstract Factory）</strong>：声明工厂方法，该方法返回一个Product类型的对象</li>
+                <li><strong>具体工厂（Concrete Factory）</strong>：实现抽象工厂中的工厂方法，创建具体的产品对象</li>
+                <li><strong>抽象产品（Product）</strong>：定义产品的接口</li>
+                <li><strong>具体产品（Concrete Product）</strong>：实现抽象产品接口的具体产品</li>
+            </ul>
+        </div>
+        
+        <h2>代码示例</h2>
+        <pre>// 抽象产品接口
+public interface Shape {
+    void draw();
+}
+
+// 具体产品类
+public class Circle implements Shape {
+    @Override
+    public void draw() {
+        System.out.println("绘制圆形");
+    }
+}
+
+public class Rectangle implements Shape {
+    @Override
+    public void draw() {
+        System.out.println("绘制矩形");
+    }
+}
+
+public class Square implements Shape {
+    @Override
+    public void draw() {
+        System.out.println("绘制正方形");
+    }
+}
+
+// 抽象工厂
+public abstract class ShapeFactory {
+    public abstract Shape createShape();
+    
+    // 其他通用方法
+    public void doSomething() {
+        System.out.println("执行通用操作");
+    }
+}
+
+// 具体工厂类
+public class CircleFactory extends ShapeFactory {
+    @Override
+    public Shape createShape() {
+        return new Circle();
+    }
+}
+
+public class RectangleFactory extends ShapeFactory {
+    @Override
+    public Shape createShape() {
+        return new Rectangle();
+    }
+}
+
+public class SquareFactory extends ShapeFactory {
+    @Override
+    public Shape createShape() {
+        return new Square();
+    }
+}
+
+// 客户端代码
+public class Client {
+    public static void main(String[] args) {
+        ShapeFactory factory1 = new CircleFactory();
+        Shape shape1 = factory1.createShape();
+        shape1.draw();
+        
+        ShapeFactory factory2 = new RectangleFactory();
+        Shape shape2 = factory2.createShape();
+        shape2.draw();
+        
+        ShapeFactory factory3 = new SquareFactory();
+        Shape shape3 = factory3.createShape();
+        shape3.draw();
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 跨平台UI组件库</h3>
+            <p>在开发跨平台应用程序时，不同操作系统下的UI组件可能有不同实现，但对外接口一致。可以使用工厂方法模式为不同平台创建相应的UI组件：</p>
+            <pre>// 抽象产品
+public interface Button {
+    void render();
+    void onClick();
+}
+
+// 具体产品
+public class WindowsButton implements Button {
+    public void render() {
+        System.out.println("渲染Windows风格按钮");
+    }
+    
+    public void onClick() {
+        System.out.println("Windows按钮被点击");
+    }
+}
+
+public class MacButton implements Button {
+    public void render() {
+        System.out.println("渲染Mac风格按钮");
+    }
+    
+    public void onClick() {
+        System.out.println("Mac按钮被点击");
+    }
+}
+
+// 抽象工厂
+public abstract class Dialog {
+    public void render() {
+        Button okButton = createButton();
+        okButton.render();
+    }
+    
+    // 工厂方法
+    public abstract Button createButton();
+}
+
+// 具体工厂
+public class WindowsDialog extends Dialog {
+    public Button createButton() {
+        return new WindowsButton();
+    }
+}
+
+public class MacDialog extends Dialog {
+    public Button createButton() {
+        return new MacButton();
+    }
+}</pre>
+            
+            <h3>2. 数据库访问层</h3>
+            <p>在企业级应用中，可能需要支持多种数据库，每种数据库的连接和操作方式略有不同：</p>
+            <pre>// 抽象产品
+public interface Connection {
+    void connect();
+    void executeQuery(String sql);
+}
+
+// 具体产品
+public class MySqlConnection implements Connection {
+    public void connect() {
+        System.out.println("连接MySQL数据库");
+    }
+    
+    public void executeQuery(String sql) {
+        System.out.println("在MySQL中执行查询: " + sql);
+    }
+}
+
+public class OracleConnection implements Connection {
+    public void connect() {
+        System.out.println("连接Oracle数据库");
+    }
+    
+    public void executeQuery(String sql) {
+        System.out.println("在Oracle中执行查询: " + sql);
+    }
+}
+
+// 抽象工厂
+public abstract class DatabaseFactory {
+    public abstract Connection createConnection();
+}
+
+// 具体工厂
+public class MySQLFactory extends DatabaseFactory {
+    public Connection createConnection() {
+        return new MySqlConnection();
+    }
+}
+
+public class OracleFactory extends DatabaseFactory {
+    public Connection createConnection() {
+        return new OracleConnection();
+    }
+}</pre>
+            
+            <h3>3. 日志系统</h3>
+            <p>在大型系统中，可能需要根据不同的环境或配置使用不同的日志记录方式：</p>
+            <pre>// 抽象产品
+public interface Logger {
+    void log(String message);
+}
+
+// 具体产品
+public class FileLogger implements Logger {
+    public void log(String message) {
+        System.out.println("将日志写入文件: " + message);
+    }
+}
+
+public class DatabaseLogger implements Logger {
+    public void log(String message) {
+        System.out.println("将日志写入数据库: " + message);
+    }
+}
+
+public class ConsoleLogger implements Logger {
+    public void log(String message) {
+        System.out.println("在控制台输出日志: " + message);
+    }
+}
+
+// 抽象工厂
+public abstract class LoggerFactory {
+    public abstract Logger createLogger();
+}
+
+// 具体工厂
+public class FileLoggerFactory extends LoggerFactory {
+    public Logger createLogger() {
+        return new FileLogger();
+    }
+}
+
+public class DatabaseLoggerFactory extends LoggerFactory {
+    public Logger createLogger() {
+        return new DatabaseLogger();
+    }
+}
+
+public class ConsoleLoggerFactory extends LoggerFactory {
+    public Logger createLogger() {
+        return new ConsoleLogger();
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>符合开闭原则</strong>：新增产品时，只需添加具体产品类和对应的具体工厂类，无需修改已有代码</li>
+                    <li><strong>符合单一职责原则</strong>：每个工厂类只负责创建对应的产品</li>
+                    <li><strong>良好的封装性</strong>：客户端不需要知道所创建的具体产品类名，只需知道对应的工厂</li>
+                    <li><strong>良好的扩展性</strong>：增加新产品时，只需添加新的具体产品类和具体工厂类</li>
+                    <li><strong>解耦合</strong>：将产品对象的创建与使用分离</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>类的数量增加</strong>：每增加一个产品，就需要增加一个具体产品类和一个具体工厂类</li>
+                    <li><strong>增加了系统的抽象性和复杂度</strong>：引入了抽象层，需要使用反射或者配置文件来创建对象</li>
+                    <li><strong>客户端需要知道具体工厂类</strong>：客户端需要知道具体的工厂类才能创建相应的产品</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>客户端不知道它所需要的对象的类</li>
+            <li>抽象工厂类通过其子类来指定创建哪个对象</li>
+            <li>将产品的创建延迟到工厂子类中进行</li>
+            <li>需要将产品的创建和使用解耦</li>
+            <li>系统中有多于一个的产品族，而每次只使用其中某一产品族</li>
+        </ol>
+        
+        <h2>工厂方法模式与简单工厂模式的区别</h2>
+        <ul>
+            <li><strong>结构复杂度</strong>：简单工厂模式结构简单，工厂方法模式结构复杂</li>
+            <li><strong>开闭原则</strong>：简单工厂模式不符合开闭原则，工厂方法模式符合开闭原则</li>
+            <li><strong>扩展性</strong>：简单工厂模式扩展困难，工厂方法模式扩展容易</li>
+            <li><strong>适用场景</strong>：简单工厂模式适用于产品种类较少的情况，工厂方法模式适用于产品种类较多的情况</li>
+        </ul>
+        
+        <h2>总结</h2>
+        <p>工厂方法模式是应用非常广泛的设计模式之一，它是简单工厂模式的扩展。在很多开源框架和企业级应用中都能看到它的身影。工厂方法模式通过引入抽象层，将产品的创建和使用解耦，使系统更加灵活和可扩展。但同时也会增加系统的复杂度和类的数量，需要在实际项目中权衡使用。</p>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>状态模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #e8f5e9;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #388e3c;
+        }
+        h1 {
+            text-align: center;
+            background: #388e3c;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #388e3c;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #1b5e20;
+        }
+        pre {
+            background: #c8e6c9;
+            border-left: 4px solid #388e3c;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>状态模式 (State)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>状态模式（State Pattern）允许对象在内部状态改变时改变它的行为，对象看起来好像修改了它的类。状态模式属于行为型模式，它在有多种状态的场景下，把各个状态的逻辑分散到不同的状态类中，避免使用冗长的条件判断语句。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>将状态相关的行为局部化，并将不同状态的行为分割开来</li>
+            <li>使得状态转换显式化</li>
+            <li>状态对象可共享</li>
+            <li>符合开闭原则，易于增加新的状态</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>状态模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>环境类（Context）</strong>：也称为上下文，它定义了客户程序需要的接口，内部维护一个当前状态实例，并负责状态的切换</li>
+                <li><strong>抽象状态类（State）</strong>：定义一个接口以封装与Context的一个特定状态相关的行为</li>
+                <li><strong>具体状态类（ConcreteState）</strong>：每一个具体状态类都实现了环境（Context）的一个状态所对应的行为</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 抽象状态
+interface State {
+    void doAction(Context context);
+}
+
+// 环境类
+class Context {
+    private State state;
+    
+    public Context() {
+        state = null;
+    }
+    
+    public void setState(State state) {
+        this.state = state;
+    }
+    
+    public State getState() {
+        return state;
+    }
+}
+
+// 具体状态 - 开始状态
+class StartState implements State {
+    public void doAction(Context context) {
+        System.out.println("Player is in start state");
+        context.setState(this);
+    }
+    
+    public String toString() {
+        return "Start State";
+    }
+}
+
+// 具体状态 - 停止状态
+class StopState implements State {
+    public void doAction(Context context) {
+        System.out.println("Player is in stop state");
+        context.setState(this);
+    }
+    
+    public String toString() {
+        return "Stop State";
+    }
+}
+
+// 客户端代码
+public class StatePatternDemo {
+    public static void main(String[] args) {
+        Context context = new Context();
+        
+        StartState startState = new StartState();
+        startState.doAction(context);
+        System.out.println(context.getState().toString());
+        
+        StopState stopState = new StopState();
+        stopState.doAction(context);
+        System.out.println(context.getState().toString());
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 糖果机系统</h3>
+            <p>使用状态模式实现糖果机的工作状态：</p>
+            <pre>// 抽象状态接口
+interface State {
+    void insertQuarter();
+    void ejectQuarter();
+    void turnCrank();
+    void dispense();
+}
+
+// 环境类 - 糖果机
+class GumballMachine {
+    State soldOutState;
+    State noQuarterState;
+    State hasQuarterState;
+    State soldState;
+    
+    State state;
+    int count = 0;
+    
+    public GumballMachine(int numberGumballs) {
+        soldOutState = new SoldOutState(this);
+        noQuarterState = new NoQuarterState(this);
+        hasQuarterState = new HasQuarterState(this);
+        soldState = new SoldState(this);
+        
+        this.count = numberGumballs;
+        if (numberGumballs > 0) {
+            state = noQuarterState;
+        } else {
+            state = soldOutState;
+        }
+    }
+    
+    public void insertQuarter() {
+        state.insertQuarter();
+    }
+    
+    public void ejectQuarter() {
+        state.ejectQuarter();
+    }
+    
+    public void turnCrank() {
+        state.turnCrank();
+        state.dispense();
+    }
+    
+    void setState(State state) {
+        this.state = state;
+    }
+    
+    void releaseBall() {
+        System.out.println("一个糖果滚出来了");
+        if (count != 0) {
+            count = count - 1;
+        }
+    }
+    
+    // getter方法
+    int getCount() {
+        return count;
+    }
+    
+    void refill(int count) {
+        this.count = count;
+        state = noQuarterState;
+    }
+    
+    public State getState() {
+        return state;
+    }
+    
+    public State getSoldOutState() {
+        return soldOutState;
+    }
+    
+    public State getNoQuarterState() {
+        return noQuarterState;
+    }
+    
+    public State getHasQuarterState() {
+        return hasQuarterState;
+    }
+    
+    public State getSoldState() {
+        return soldState;
+    }
+    
+    public String toString() {
+        StringBuffer result = new StringBuffer();
+        result.append("\nMighty Gumball, Inc.");
+        result.append("\nJava-enabled Standing Gumball Model #2004");
+        result.append("\nInventory: " + count + " gumball");
+        if (count != 1) {
+            result.append("s");
+        }
+        result.append("\n");
+        result.append("Machine is " + state + "\n");
+        return result.toString();
+    }
+}
+
+// 具体状态 - 售罄状态
+class SoldOutState implements State {
+    GumballMachine gumballMachine;
+    
+    public SoldOutState(GumballMachine gumballMachine) {
+        this.gumballMachine = gumballMachine;
+    }
+    
+    public void insertQuarter() {
+        System.out.println("糖果已售罄，无法投币");
+    }
+    
+    public void ejectQuarter() {
+        System.out.println("糖果已售罄，无法退币");
+    }
+    
+    public void turnCrank() {
+        System.out.println("糖果已售罄，无法转动曲柄");
+    }
+    
+    public void dispense() {
+        System.out.println("糖果已售罄，无法发放糖果");
+    }
+    
+    public String toString() {
+        return "售罄";
+    }
+}
+
+// 具体状态 - 无硬币状态
+class NoQuarterState implements State {
+    GumballMachine gumballMachine;
+    
+    public NoQuarterState(GumballMachine gumballMachine) {
+        this.gumballMachine = gumballMachine;
+    }
+    
+    public void insertQuarter() {
+        System.out.println("投币成功");
+        gumballMachine.setState(gumballMachine.getHasQuarterState());
+    }
+    
+    public void ejectQuarter() {
+        System.out.println("尚未投币，无法退币");
+    }
+    
+    public void turnCrank() {
+        System.out.println("尚未投币，无法转动曲柄");
+    }
+    
+    public void dispense() {
+        System.out.println("尚未投币，无法发放糖果");
+    }
+    
+    public String toString() {
+        return "等待投币";
+    }
+}
+
+// 具体状态 - 有硬币状态
+class HasQuarterState implements State {
+    GumballMachine gumballMachine;
+    
+    public HasQuarterState(GumballMachine gumballMachine) {
+        this.gumballMachine = gumballMachine;
+    }
+    
+    public void insertQuarter() {
+        System.out.println("已经投过币了，请勿重复投币");
+    }
+    
+    public void ejectQuarter() {
+        System.out.println("退币成功");
+        gumballMachine.setState(gumballMachine.getNoQuarterState());
+    }
+    
+    public void turnCrank() {
+        System.out.println("转动曲柄成功");
+        gumballMachine.setState(gumballMachine.getSoldState());
+    }
+    
+    public void dispense() {
+        System.out.println("尚未转动曲柄，无法发放糖果");
+    }
+    
+    public String toString() {
+        return "等待转动曲柄";
+    }
+}
+
+// 具体状态 - 售出状态
+class SoldState implements State {
+    GumballMachine gumballMachine;
+    
+    public SoldState(GumballMachine gumballMachine) {
+        this.gumballMachine = gumballMachine;
+    }
+    
+    public void insertQuarter() {
+        System.out.println("正在发放糖果，请稍后再投币");
+    }
+    
+    public void ejectQuarter() {
+        System.out.println("正在发放糖果，无法退币");
+    }
+    
+    public void turnCrank() {
+        System.out.println("正在发放糖果，请勿重复转动曲柄");
+    }
+    
+    public void dispense() {
+        gumballMachine.releaseBall();
+        if (gumballMachine.getCount() > 0) {
+            gumballMachine.setState(gumballMachine.getNoQuarterState());
+        } else {
+            System.out.println("糖果已售罄");
+            gumballMachine.setState(gumballMachine.getSoldOutState());
+        }
+    }
+    
+    public String toString() {
+        return "正在发放糖果";
+    }
+}
+
+// 客户端代码
+public class GumballMachineTestDrive {
+    public static void main(String[] args) {
+        GumballMachine gumballMachine = new GumballMachine(5);
+        
+        System.out.println(gumballMachine);
+        
+        gumballMachine.insertQuarter();
+        gumballMachine.turnCrank();
+        
+        System.out.println(gumballMachine);
+        
+        gumballMachine.insertQuarter();
+        gumballMachine.turnCrank();
+        gumballMachine.insertQuarter();
+        gumballMachine.turnCrank();
+        
+        System.out.println(gumballMachine);
+        
+        // 测试各种状态下的操作
+        System.out.println("=== 测试各种操作 ===");
+        gumballMachine.ejectQuarter(); // 无硬币状态，无法退币
+        gumballMachine.turnCrank(); // 无硬币状态，无法转动曲柄
+        
+        gumballMachine.insertQuarter();
+        gumballMachine.insertQuarter(); // 已经投币，重复投币
+        gumballMachine.turnCrank();
+        
+        gumballMachine.insertQuarter();
+        gumballMachine.ejectQuarter(); // 退币
+        gumballMachine.turnCrank(); // 退币后转动曲柄
+    }
+}</pre>
+            
+            <h3>2. 订单状态管理系统</h3>
+            <p>使用状态模式实现电商订单的状态管理：</p>
+            <pre>// 抽象状态接口
+interface OrderState {
+    void confirmOrder(OrderContext order);
+    void cancelOrder(OrderContext order);
+    void payOrder(OrderContext order);
+    void shipOrder(OrderContext order);
+    void deliverOrder(OrderContext order);
+    void returnOrder(OrderContext order);
+    String getStateName();
+}
+
+// 环境类 - 订单上下文
+class OrderContext {
+    private OrderState state;
+    private String orderId;
+    private double amount;
+    private String customerName;
+    
+    public OrderContext(String orderId, double amount, String customerName) {
+        this.orderId = orderId;
+        this.amount = amount;
+        this.customerName = customerName;
+        this.state = new PendingState(); // 初始状态为待确认
+    }
+    
+    // 状态转换方法
+    public void confirmOrder() {
+        state.confirmOrder(this);
+    }
+    
+    public void cancelOrder() {
+        state.cancelOrder(this);
+    }
+    
+    public void payOrder() {
+        state.payOrder(this);
+    }
+    
+    public void shipOrder() {
+        state.shipOrder(this);
+    }
+    
+    public void deliverOrder() {
+        state.deliverOrder(this);
+    }
+    
+    public void returnOrder() {
+        state.returnOrder(this);
+    }
+    
+    // 状态设置方法
+    public void setState(OrderState state) {
+        System.out.println("订单 " + orderId + " 状态从 '" + this.state.getStateName() + 
+                          "' 变更为 '" + state.getStateName() + "'");
+        this.state = state;
+    }
+    
+    // getter方法
+    public OrderState getState() {
+        return state;
+    }
+    
+    public String getOrderId() {
+        return orderId;
+    }
+    
+    public double getAmount() {
+        return amount;
+    }
+    
+    public String getCustomerName() {
+        return customerName;
+    }
+    
+    @Override
+    public String toString() {
+        return "订单{" +
+                "订单号='" + orderId + '\'' +
+                ", 金额=" + amount +
+                ", 客户='" + customerName + '\'' +
+                ", 状态='" + state.getStateName() + '\'' +
+                '}';
+    }
+}
+
+// 具体状态 - 待确认状态
+class PendingState implements OrderState {
+    @Override
+    public void confirmOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已确认");
+        order.setState(new ConfirmedState());
+    }
+    
+    @Override
+    public void cancelOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已取消");
+        order.setState(new CancelledState());
+    }
+    
+    @Override
+    public void payOrder(OrderContext order) {
+        System.out.println("请先确认订单再进行支付");
+    }
+    
+    @Override
+    public void shipOrder(OrderContext order) {
+        System.out.println("订单尚未确认，无法发货");
+    }
+    
+    @Override
+    public void deliverOrder(OrderContext order) {
+        System.out.println("订单尚未确认，无法送达");
+    }
+    
+    @Override
+    public void returnOrder(OrderContext order) {
+        System.out.println("订单尚未确认，无法退货");
+    }
+    
+    @Override
+    public String getStateName() {
+        return "待确认";
+    }
+}
+
+// 具体状态 - 已确认状态
+class ConfirmedState implements OrderState {
+    @Override
+    public void confirmOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已经确认过了");
+    }
+    
+    @Override
+    public void cancelOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已取消");
+        order.setState(new CancelledState());
+    }
+    
+    @Override
+    public void payOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 支付成功，金额: " + order.getAmount());
+        order.setState(new PaidState());
+    }
+    
+    @Override
+    public void shipOrder(OrderContext order) {
+        System.out.println("请先支付订单再进行发货");
+    }
+    
+    @Override
+    public void deliverOrder(OrderContext order) {
+        System.out.println("订单尚未支付，无法送达");
+    }
+    
+    @Override
+    public void returnOrder(OrderContext order) {
+        System.out.println("订单尚未支付，无法退货");
+    }
+    
+    @Override
+    public String getStateName() {
+        return "已确认";
+    }
+}
+
+// 具体状态 - 已支付状态
+class PaidState implements OrderState {
+    @Override
+    public void confirmOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已支付，无需再次确认");
+    }
+    
+    @Override
+    public void cancelOrder(OrderContext order) {
+        System.out.println("订单已支付，如需取消请联系客服");
+    }
+    
+    @Override
+    public void payOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已经支付过了");
+    }
+    
+    @Override
+    public void shipOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已发货");
+        order.setState(new ShippedState());
+    }
+    
+    @Override
+    public void deliverOrder(OrderContext order) {
+        System.out.println("订单尚未发货，无法送达");
+    }
+    
+    @Override
+    public void returnOrder(OrderContext order) {
+        System.out.println("订单尚未发货，无法退货");
+    }
+    
+    @Override
+    public String getStateName() {
+        return "已支付";
+    }
+}
+
+// 具体状态 - 已发货状态
+class ShippedState implements OrderState {
+    @Override
+    public void confirmOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已发货，无需再次确认");
+    }
+    
+    @Override
+    public void cancelOrder(OrderContext order) {
+        System.out.println("订单已发货，如需取消请联系客服");
+    }
+    
+    @Override
+    public void payOrder(OrderContext order) {
+        System.out.println("订单已发货，无需再次支付");
+    }
+    
+    @Override
+    public void shipOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已经发货了");
+    }
+    
+    @Override
+    public void deliverOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已送达");
+        order.setState(new DeliveredState());
+    }
+    
+    @Override
+    public void returnOrder(OrderContext order) {
+        System.out.println("订单在运输途中，无法退货");
+    }
+    
+    @Override
+    public String getStateName() {
+        return "已发货";
+    }
+}
+
+// 具体状态 - 已送达状态
+class DeliveredState implements OrderState {
+    @Override
+    public void confirmOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已送达，无需再次确认");
+    }
+    
+    @Override
+    public void cancelOrder(OrderContext order) {
+        System.out.println("订单已送达，如需取消请联系客服");
+    }
+    
+    @Override
+    public void payOrder(OrderContext order) {
+        System.out.println("订单已送达，无需再次支付");
+    }
+    
+    @Override
+    public void shipOrder(OrderContext order) {
+        System.out.println("订单已送达，无需再次发货");
+    }
+    
+    @Override
+    public void deliverOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已经送达了");
+    }
+    
+    @Override
+    public void returnOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 申请退货");
+        order.setState(new ReturnRequestedState());
+    }
+    
+    @Override
+    public String getStateName() {
+        return "已送达";
+    }
+}
+
+// 具体状态 - 退货申请状态
+class ReturnRequestedState implements OrderState {
+    @Override
+    public void confirmOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 处于退货申请状态，无法确认");
+    }
+    
+    @Override
+    public void cancelOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 处于退货申请状态，无法取消");
+    }
+    
+    @Override
+    public void payOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 处于退货申请状态，无法支付");
+    }
+    
+    @Override
+    public void shipOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 处于退货申请状态，无法发货");
+    }
+    
+    @Override
+    public void deliverOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 处于退货申请状态，无法送达");
+    }
+    
+    @Override
+    public void returnOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 退货已完成");
+        order.setState(new ReturnedState());
+    }
+    
+    @Override
+    public String getStateName() {
+        return "退货申请中";
+    }
+}
+
+// 具体状态 - 已退货状态
+class ReturnedState implements OrderState {
+    @Override
+    public void confirmOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已退货，无法确认");
+    }
+    
+    @Override
+    public void cancelOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已退货，无法取消");
+    }
+    
+    @Override
+    public void payOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已退货，无法支付");
+    }
+    
+    @Override
+    public void shipOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已退货，无法发货");
+    }
+    
+    @Override
+    public void deliverOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已退货，无法送达");
+    }
+    
+    @Override
+    public void returnOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已经退货了");
+    }
+    
+    @Override
+    public String getStateName() {
+        return "已退货";
+    }
+}
+
+// 具体状态 - 已取消状态
+class CancelledState implements OrderState {
+    @Override
+    public void confirmOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已取消，无法确认");
+    }
+    
+    @Override
+    public void cancelOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已经取消了");
+    }
+    
+    @Override
+    public void payOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已取消，无法支付");
+    }
+    
+    @Override
+    public void shipOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已取消，无法发货");
+    }
+    
+    @Override
+    public void deliverOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已取消，无法送达");
+    }
+    
+    @Override
+    public void returnOrder(OrderContext order) {
+        System.out.println("订单 " + order.getOrderId() + " 已取消，无法退货");
+    }
+    
+    @Override
+    public String getStateName() {
+        return "已取消";
+    }
+}
+
+// 客户端代码
+public class OrderStateDemo {
+    public static void main(String[] args) {
+        System.out.println("=== 电商订单状态管理系统演示 ===");
+        
+        // 创建订单
+        OrderContext order1 = new OrderContext("ORD001", 299.99, "张三");
+        System.out.println("创建订单: " + order1);
+        
+        // 正常流程
+        System.out.println("\n=== 正常订单流程 ===");
+        order1.confirmOrder();  // 确认订单
+        order1.payOrder();      // 支付订单
+        order1.shipOrder();     // 发货
+        order1.deliverOrder();  // 送达
+        System.out.println("最终订单状态: " + order1);
+        
+        // 退货流程
+        System.out.println("\n=== 退货流程 ===");
+        order1.returnOrder();   // 申请退货
+        order1.returnOrder();   // 完成退货
+        System.out.println("退货后订单状态: " + order1);
+        
+        // 创建新订单并取消
+        System.out.println("\n=== 取消订单流程 ===");
+        OrderContext order2 = new OrderContext("ORD002", 199.99, "李四");
+        System.out.println("创建订单: " + order2);
+        order2.cancelOrder();   // 取消订单
+        System.out.println("取消后订单状态: " + order2);
+        
+        // 测试非法操作
+        System.out.println("\n=== 测试非法操作 ===");
+        order2.payOrder();      // 已取消的订单无法支付
+        order2.shipOrder();     // 已取消的订单无法发货
+        
+        // 创建订单并测试中途取消
+        System.out.println("\n=== 中途取消订单 ===");
+        OrderContext order3 = new OrderContext("ORD003", 399.99, "王五");
+        System.out.println("创建订单: " + order3);
+        order3.confirmOrder();  // 确认订单
+        order3.cancelOrder();   // 取消已确认的订单
+        System.out.println("取消后订单状态: " + order3);
+    }
+}</pre>
+            
+            <h3>3. 媒体播放器状态控制</h3>
+            <p>使用状态模式实现媒体播放器的状态控制：</p>
+            <pre>// 抽象状态接口
+interface MediaPlayerState {
+    void play(MediaPlayer player);
+    void pause(MediaPlayer player);
+    void stop(MediaPlayer player);
+    void forward(MediaPlayer player);
+    void rewind(MediaPlayer player);
+    String getStateName();
+}
+
+// 环境类 - 媒体播放器
+class MediaPlayer {
+    private MediaPlayerState state;
+    private String currentMedia;
+    private int currentPosition;
+    private int mediaDuration;
+    
+    public MediaPlayer() {
+        this.state = new StoppedState();
+        this.currentMedia = "";
+        this.currentPosition = 0;
+        this.mediaDuration = 0;
+    }
+    
+    // 状态操作方法
+    public void play() {
+        state.play(this);
+    }
+    
+    public void pause() {
+        state.pause(this);
+    }
+    
+    public void stop() {
+        state.stop(this);
+    }
+    
+    public void forward() {
+        state.forward(this);
+    }
+    
+    public void rewind() {
+        state.rewind(this);
+    }
+    
+    // 状态设置方法
+    public void setState(MediaPlayerState state) {
+        System.out.println("播放器状态从 '" + this.state.getStateName() + 
+                          "' 变更为 '" + state.getStateName() + "'");
+        this.state = state;
+    }
+    
+    // 媒体控制方法
+    public void loadMedia(String media, int duration) {
+        this.currentMedia = media;
+        this.mediaDuration = duration;
+        this.currentPosition = 0;
+        System.out.println("加载媒体: " + media + " (时长: " + duration + "秒)");
+    }
+    
+    public void setCurrentPosition(int position) {
+        if (position >= 0 && position <= mediaDuration) {
+            this.currentPosition = position;
+            System.out.println("定位到 " + position + " 秒");
+        }
+    }
+    
+    public void simulatePlayback() {
+        if (currentPosition < mediaDuration) {
+            currentPosition++;
+            System.out.println("播放进度: " + currentPosition + "/" + mediaDuration + " 秒");
+        }
+    }
+    
+    // getter方法
+    public MediaPlayerState getState() {
+        return state;
+    }
+    
+    public String getCurrentMedia() {
+        return currentMedia;
+    }
+    
+    public int getCurrentPosition() {
+        return currentPosition;
+    }
+    
+    public int getMediaDuration() {
+        return mediaDuration;
+    }
+    
+    @Override
+    public String toString() {
+        return "MediaPlayer{" +
+                "media='" + currentMedia + '\'' +
+                ", position=" + currentPosition +
+                "/" + mediaDuration +
+                "s, state='" + state.getStateName() + '\'' +
+                '}';
+    }
+}
+
+// 具体状态 - 停止状态
+class StoppedState implements MediaPlayerState {
+    @Override
+    public void play(MediaPlayer player) {
+        if (player.getCurrentMedia().isEmpty()) {
+            System.out.println("请先加载媒体文件");
+            return;
+        }
+        System.out.println("开始播放: " + player.getCurrentMedia());
+        player.setState(new PlayingState());
+        // 模拟播放
+        player.simulatePlayback();
+    }
+    
+    @Override
+    public void pause(MediaPlayer player) {
+        System.out.println("播放器已停止，无法暂停");
+    }
+    
+    @Override
+    public void stop(MediaPlayer player) {
+        System.out.println("播放器已经停止");
+    }
+    
+    @Override
+    public void forward(MediaPlayer player) {
+        System.out.println("播放器已停止，无法快进");
+    }
+    
+    @Override
+    public void rewind(MediaPlayer player) {
+        System.out.println("播放器已停止，无法快退");
+    }
+    
+    @Override
+    public String getStateName() {
+        return "停止";
+    }
+}
+
+// 具体状态 - 播放状态
+class PlayingState implements MediaPlayerState {
+    @Override
+    public void play(MediaPlayer player) {
+        System.out.println("正在播放: " + player.getCurrentMedia());
+    }
+    
+    @Override
+    public void pause(MediaPlayer player) {
+        System.out.println("暂停播放: " + player.getCurrentMedia());
+        player.setState(new PausedState());
+    }
+    
+    @Override
+    public void stop(MediaPlayer player) {
+        System.out.println("停止播放: " + player.getCurrentMedia());
+        player.setState(new StoppedState());
+        player.setCurrentPosition(0);
+    }
+    
+    @Override
+    public void forward(MediaPlayer player) {
+        int newPosition = player.getCurrentPosition() + 10;
+        if (newPosition > player.getMediaDuration()) {
+            newPosition = player.getMediaDuration();
+        }
+        player.setCurrentPosition(newPosition);
+        System.out.println("快进10秒");
+    }
+    
+    @Override
+    public void rewind(MediaPlayer player) {
+        int newPosition = player.getCurrentPosition() - 10;
+        if (newPosition < 0) {
+            newPosition = 0;
+        }
+        player.setCurrentPosition(newPosition);
+        System.out.println("快退10秒");
+    }
+    
+    @Override
+    public String getStateName() {
+        return "播放";
+    }
+}
+
+// 具体状态 - 暂停状态
+class PausedState implements MediaPlayerState {
+    @Override
+    public void play(MediaPlayer player) {
+        System.out.println("继续播放: " + player.getCurrentMedia());
+        player.setState(new PlayingState());
+        player.simulatePlayback();
+    }
+    
+    @Override
+    public void pause(MediaPlayer player) {
+        System.out.println("播放已暂停: " + player.getCurrentMedia());
+    }
+    
+    @Override
+    public void stop(MediaPlayer player) {
+        System.out.println("停止播放: " + player.getCurrentMedia());
+        player.setState(new StoppedState());
+        player.setCurrentPosition(0);
+    }
+    
+    @Override
+    public void forward(MediaPlayer player) {
+        int newPosition = player.getCurrentPosition() + 10;
+        if (newPosition > player.getMediaDuration()) {
+            newPosition = player.getMediaDuration();
+        }
+        player.setCurrentPosition(newPosition);
+        System.out.println("快进10秒 (暂停状态下)");
+    }
+    
+    @Override
+    public void rewind(MediaPlayer player) {
+        int newPosition = player.getCurrentPosition() - 10;
+        if (newPosition < 0) {
+            newPosition = 0;
+        }
+        player.setCurrentPosition(newPosition);
+        System.out.println("快退10秒 (暂停状态下)");
+    }
+    
+    @Override
+    public String getStateName() {
+        return "暂停";
+    }
+}
+
+// 客户端代码
+public class MediaPlayerDemo {
+    public static void main(String[] args) throws InterruptedException {
+        System.out.println("=== 媒体播放器状态控制演示 ===");
+        
+        MediaPlayer player = new MediaPlayer();
+        System.out.println("初始状态: " + player);
+        
+        // 尝试在停止状态下播放（无媒体文件）
+        System.out.println("\n=== 尝试播放无媒体文件 ===");
+        player.play();
+        
+        // 加载媒体文件
+        System.out.println("\n=== 加载媒体文件 ===");
+        player.loadMedia("音乐.mp3", 180); // 3分钟
+        System.out.println("加载后状态: " + player);
+        
+        // 开始播放
+        System.out.println("\n=== 开始播放 ===");
+        player.play();
+        System.out.println("播放后状态: " + player);
+        
+        // 暂停播放
+        System.out.println("\n=== 暂停播放 ===");
+        player.pause();
+        System.out.println("暂停后状态: " + player);
+        
+        // 继续播放
+        System.out.println("\n=== 继续播放 ===");
+        player.play();
+        System.out.println("继续播放后状态: " + player);
+        
+        // 快进
+        System.out.println("\n=== 快进 ===");
+        player.forward();
+        System.out.println("快进后状态: " + player);
+        
+        // 快退
+        System.out.println("\n=== 快退 ===");
+        player.rewind();
+        System.out.println("快退后状态: " + player);
+        
+        // 停止播放
+        System.out.println("\n=== 停止播放 ===");
+        player.stop();
+        System.out.println("停止后状态: " + player);
+        
+        // 测试在停止状态下操作
+        System.out.println("\n=== 停止状态下操作测试 ===");
+        player.pause();   // 停止状态下无法暂停
+        player.forward(); // 停止状态下无法快进
+        player.rewind();  // 停止状态下无法快退
+        
+        // 重新播放
+        System.out.println("\n=== 重新播放 ===");
+        player.play();
+        System.out.println("重新播放后状态: " + player);
+        
+        // 暂停后快进快退
+        System.out.println("\n=== 暂停状态下的快进快退 ===");
+        player.pause();
+        player.forward();
+        player.rewind();
+        System.out.println("暂停状态下操作后状态: " + player);
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>封装了状态转换规则</strong>：将状态转换逻辑封装在状态类中，避免了冗长的条件判断语句</li>
+                    <li><strong>符合开闭原则</strong>：增加新的状态类非常容易，不需要修改已有的状态类和环境类</li>
+                    <li><strong>状态类可共享</strong>：状态对象可以被多个环境对象共享</li>
+                    <li><strong>每个状态都是一个子类，易于增加新的状态</strong>：每个状态都是一个类，易于增加新的状态</li>
+                    <li><strong>使多个环境对象共享一个状态对象</strong>：可以减少系统中对象的数量</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>状态模式的使用会增加系统类和对象的个数</strong>：状态模式的结构相对复杂，会增加系统中类和对象的个数</li>
+                    <li><strong>状态类之间存在依赖关系</strong>：状态类之间存在依赖关系，需要考虑状态转换的逻辑</li>
+                    <li><strong>状态模式的结构与实现都较为复杂</strong>：如果使用不当将导致程序结构和代码混乱</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>状态模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与策略模式</strong>：策略模式是让用户指定更换算法，而状态模式是状态在满足条件下自动更换算法</li>
+            <li><strong>与有限状态机</strong>：状态模式是面向对象的实现方式，有限状态机是数学模型</li>
+            <li><strong>与观察者模式</strong>：观察者模式是当一个对象状态改变时通知其他对象，而状态模式是对象自身状态改变时改变行为</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>对象的行为依赖于它的状态，并且可以根据状态的变化改变其行为</li>
+            <li>代码中包含大量与对象状态有关的条件语句，这些条件语句的出现，会导致代码的可维护性和灵活性变差</li>
+            <li>系统中对象的状态经常发生变化，需要根据状态改变对象的行为</li>
+            <li>需要将复杂的状态机逻辑分解到不同的状态类中</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>状态模式是一种非常实用的行为型设计模式，它允许对象在内部状态改变时改变它的行为，使对象看起来好像修改了它的类。状态模式在实际项目中应用广泛，特别是在需要处理复杂状态转换逻辑的场景中，如工作流系统、游戏状态管理、订单处理系统等。使用状态模式可以将状态相关的代码局部化到各个状态类中，避免使用复杂的条件判断语句，提高代码的可维护性和可扩展性。在实际应用中，状态模式常与策略模式结合使用来实现更灵活的行为控制，与有限状态机概念结合来处理复杂的状态转换逻辑。</p>
+    </div>
+</body>
+</html>

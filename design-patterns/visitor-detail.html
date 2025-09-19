@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>访问者模式详解 - 23种设计模式</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            background: #e8f5e9;
+            color: #333;
+            line-height: 1.6;
+        }
+        h1, h2, h3 {
+            color: #388e3c;
+        }
+        h1 {
+            text-align: center;
+            background: #388e3c;
+            color: #fff;
+            margin: 0 0 20px;
+            padding: 20px;
+        }
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 20px auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,.1);
+            padding: 20px;
+        }
+        .back-button {
+            display: inline-block;
+            margin: 20px;
+            cursor: pointer;
+            color: #388e3c;
+            text-decoration: underline;
+            font-size: 1.1em;
+        }
+        .back-button:hover {
+            color: #1b5e20;
+        }
+        pre {
+            background: #c8e6c9;
+            border-left: 4px solid #388e3c;
+            padding: 15px;
+            overflow: auto;
+            font-size: 0.9em;
+        }
+        .example {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .use-case {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .pros-cons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .pros, .cons {
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .pros {
+            background: #e8f5e9;
+        }
+        .cons {
+            background: #ffebee;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        code {
+            background: #eee;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <a class="back-button" href="design-patterns-cheatsheet.html">← 返回设计模式速查表</a>
+    <h1>访问者模式 (Visitor)</h1>
+    
+    <div class="container">
+        <h2>定义</h2>
+        <p>访问者模式（Visitor Pattern）表示一个作用于某对象结构中的各元素的操作。它使你可以在不改变各元素类的前提下定义作用于这些元素的新操作。访问者模式属于行为型模式，它将数据结构与数据操作分离，使得可以在不修改现有类的情况下为对象结构增加新的操作。</p>
+        
+        <h2>特点</h2>
+        <ul>
+            <li>符合单一职责原则</li>
+            <li>优秀的扩展性</li>
+            <li>灵活性高</li>
+            <li>能够对功能进行统一，可以做报表、UI、拦截器与过滤器</li>
+        </ul>
+        
+        <h2>结构</h2>
+        <div class="example">
+            <p>访问者模式主要包含以下角色：</p>
+            <ul>
+                <li><strong>抽象访问者（Visitor）</strong>：声明一个或多个访问操作，使得所有具体访问者必须实现</li>
+                <li><strong>具体访问者（ConcreteVisitor）</strong>：实现抽象访问者声明的操作，每个操作实现算法的一部分</li>
+                <li><strong>抽象元素（Element）</strong>：定义一个accept操作，以一个访问者为参数</li>
+                <li><strong>具体元素（ConcreteElement）</strong>：实现accept操作，通过调用访问者的visit方法实现对元素的访问</li>
+                <li><strong>对象结构（ObjectStructure）</strong>：能够枚举其内部元素，提供一个高层接口允许访问者访问其元素</li>
+            </ul>
+        </div>
+        
+        <h2>实现方式</h2>
+        <pre>// 抽象访问者
+interface ComputerPartVisitor {
+    void visit(Computer computer);
+    void visit(Mouse mouse);
+    void visit(Keyboard keyboard);
+    void visit(Monitor monitor);
+}
+
+// 抽象元素
+interface ComputerPart {
+    void accept(ComputerPartVisitor computerPartVisitor);
+}
+
+// 具体元素
+class Keyboard implements ComputerPart {
+    @Override
+    public void accept(ComputerPartVisitor computerPartVisitor) {
+        computerPartVisitor.visit(this);
+    }
+}
+
+class Monitor implements ComputerPart {
+    @Override
+    public void accept(ComputerPartVisitor computerPartVisitor) {
+        computerPartVisitor.visit(this);
+    }
+}
+
+class Mouse implements ComputerPart {
+    @Override
+    public void accept(ComputerPartVisitor computerPartVisitor) {
+        computerPartVisitor.visit(this);
+    }
+}
+
+class Computer implements ComputerPart {
+    ComputerPart[] parts;
+    
+    public Computer() {
+        parts = new ComputerPart[] {new Mouse(), new Keyboard(), new Monitor()};
+    }
+    
+    @Override
+    public void accept(ComputerPartVisitor computerPartVisitor) {
+        for (int i = 0; i < parts.length; i++) {
+            parts[i].accept(computerPartVisitor);
+        }
+        computerPartVisitor.visit(this);
+    }
+}
+
+// 具体访问者 - 显示访问者
+class ComputerPartDisplayVisitor implements ComputerPartVisitor {
+    @Override
+    public void visit(Computer computer) {
+        System.out.println("Displaying Computer.");
+    }
+    
+    @Override
+    public void visit(Mouse mouse) {
+        System.out.println("Displaying Mouse.");
+    }
+    
+    @Override
+    public void visit(Keyboard keyboard) {
+        System.out.println("Displaying Keyboard.");
+    }
+    
+    @Override
+    public void visit(Monitor monitor) {
+        System.out.println("Displaying Monitor.");
+    }
+}
+
+// 客户端代码
+public class VisitorPatternDemo {
+    public static void main(String[] args) {
+        ComputerPart computer = new Computer();
+        computer.accept(new ComputerPartDisplayVisitor());
+    }
+}</pre>
+        
+        <h2>实际应用场景</h2>
+        <div class="use-case">
+            <h3>1. 员工绩效考核系统</h3>
+            <p>使用访问者模式实现不同类型的员工绩效考核：</p>
+            <pre>// 抽象元素接口
+interface Employee {
+    void accept(EmployeeVisitor visitor);
+    String getName();
+    double getSalary();
+}
+
+// 抽象访问者接口
+interface EmployeeVisitor {
+    void visit(Manager manager);
+    void visit(Engineer engineer);
+    void visit(Salesperson salesperson);
+}
+
+// 具体元素 - 管理者
+class Manager implements Employee {
+    private String name;
+    private double salary;
+    private int teamSize;
+    private int projectsCompleted;
+    
+    public Manager(String name, double salary, int teamSize, int projectsCompleted) {
+        this.name = name;
+        this.salary = salary;
+        this.teamSize = teamSize;
+        this.projectsCompleted = projectsCompleted;
+    }
+    
+    @Override
+    public void accept(EmployeeVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    @Override
+    public String getName() {
+        return name;
+    }
+    
+    @Override
+    public double getSalary() {
+        return salary;
+    }
+    
+    public int getTeamSize() {
+        return teamSize;
+    }
+    
+    public int getProjectsCompleted() {
+        return projectsCompleted;
+    }
+}
+
+// 具体元素 - 工程师
+class Engineer implements Employee {
+    private String name;
+    private double salary;
+    private int linesOfCode;
+    private int bugsFixed;
+    
+    public Engineer(String name, double salary, int linesOfCode, int bugsFixed) {
+        this.name = name;
+        this.salary = salary;
+        this.linesOfCode = linesOfCode;
+        this.bugsFixed = bugsFixed;
+    }
+    
+    @Override
+    public void accept(EmployeeVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    @Override
+    public String getName() {
+        return name;
+    }
+    
+    @Override
+    public double getSalary() {
+        return salary;
+    }
+    
+    public int getLinesOfCode() {
+        return linesOfCode;
+    }
+    
+    public int getBugsFixed() {
+        return bugsFixed;
+    }
+}
+
+// 具体元素 - 销售员
+class Salesperson implements Employee {
+    private String name;
+    private double salary;
+    private double salesAmount;
+    private int clientsAcquired;
+    
+    public Salesperson(String name, double salary, double salesAmount, int clientsAcquired) {
+        this.name = name;
+        this.salary = salary;
+        this.salesAmount = salesAmount;
+        this.clientsAcquired = clientsAcquired;
+    }
+    
+    @Override
+    public void accept(EmployeeVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    @Override
+    public String getName() {
+        return name;
+    }
+    
+    @Override
+    public double getSalary() {
+        return salary;
+    }
+    
+    public double getSalesAmount() {
+        return salesAmount;
+    }
+    
+    public int getClientsAcquired() {
+        return clientsAcquired;
+    }
+}
+
+// 具体访问者 - 绩效考核访问者
+class PerformanceReviewVisitor implements EmployeeVisitor {
+    @Override
+    public void visit(Manager manager) {
+        System.out.println("=== 管理者绩效考核 ===");
+        System.out.println("姓名: " + manager.getName());
+        System.out.println("基本工资: " + manager.getSalary());
+        
+        // 管理者考核标准
+        double teamPerformance = manager.getTeamSize() * 0.1;
+        double projectPerformance = manager.getProjectsCompleted() * 0.5;
+        double performanceScore = teamPerformance + projectPerformance;
+        
+        System.out.println("团队规模评分: " + teamPerformance);
+        System.out.println("完成项目评分: " + projectPerformance);
+        System.out.println("综合绩效评分: " + performanceScore);
+        
+        double bonus = performanceScore * 1000;
+        System.out.println("绩效奖金: " + bonus);
+        System.out.println();
+    }
+    
+    @Override
+    public void visit(Engineer engineer) {
+        System.out.println("=== 工程师绩效考核 ===");
+        System.out.println("姓名: " + engineer.getName());
+        System.out.println("基本工资: " + engineer.getSalary());
+        
+        // 工程师考核标准
+        double codeQuality = engineer.getLinesOfCode() / 1000.0 * 0.2;
+        double bugFixing = engineer.getBugsFixed() * 0.3;
+        double performanceScore = codeQuality + bugFixing;
+        
+        System.out.println("代码量评分: " + codeQuality);
+        System.out.println("修复bug评分: " + bugFixing);
+        System.out.println("综合绩效评分: " + performanceScore);
+        
+        double bonus = performanceScore * 800;
+        System.out.println("绩效奖金: " + bonus);
+        System.out.println();
+    }
+    
+    @Override
+    public void visit(Salesperson salesperson) {
+        System.out.println("=== 销售员绩效考核 ===");
+        System.out.println("姓名: " + salesperson.getName());
+        System.out.println("基本工资: " + salesperson.getSalary());
+        
+        // 销售员考核标准
+        double salesPerformance = salesperson.getSalesAmount() / 10000.0 * 0.4;
+        double clientAcquisition = salesperson.getClientsAcquired() * 0.2;
+        double performanceScore = salesPerformance + clientAcquisition;
+        
+        System.out.println("销售额评分: " + salesPerformance);
+        System.out.println("客户获取评分: " + clientAcquisition);
+        System.out.println("综合绩效评分: " + performanceScore);
+        
+        double bonus = performanceScore * 1200;
+        System.out.println("绩效奖金: " + bonus);
+        System.out.println();
+    }
+}
+
+// 具体访问者 - 薪资计算访问者
+class SalaryCalculationVisitor implements EmployeeVisitor {
+    private double totalSalary = 0;
+    
+    @Override
+    public void visit(Manager manager) {
+        double performanceBonus = (manager.getTeamSize() * 0.1 + manager.getProjectsCompleted() * 0.5) * 1000;
+        double total = manager.getSalary() + performanceBonus;
+        System.out.println("管理者 " + manager.getName() + " 总薪资: " + total);
+        totalSalary += total;
+    }
+    
+    @Override
+    public void visit(Engineer engineer) {
+        double performanceBonus = (engineer.getLinesOfCode() / 1000.0 * 0.2 + engineer.getBugsFixed() * 0.3) * 800;
+        double total = engineer.getSalary() + performanceBonus;
+        System.out.println("工程师 " + engineer.getName() + " 总薪资: " + total);
+        totalSalary += total;
+    }
+    
+    @Override
+    public void visit(Salesperson salesperson) {
+        double performanceBonus = (salesperson.getSalesAmount() / 10000.0 * 0.4 + salesperson.getClientsAcquired() * 0.2) * 1200;
+        double total = salesperson.getSalary() + performanceBonus;
+        System.out.println("销售员 " + salesperson.getName() + " 总薪资: " + total);
+        totalSalary += total;
+    }
+    
+    public double getTotalSalary() {
+        return totalSalary;
+    }
+}
+
+// 具体访问者 - 培训需求分析访问者
+class TrainingNeedsVisitor implements EmployeeVisitor {
+    @Override
+    public void visit(Manager manager) {
+        System.out.println("管理者 " + manager.getName() + " 培训需求:");
+        System.out.println("- 领导力培训");
+        System.out.println("- 项目管理进阶");
+        System.out.println("- 团队建设与激励");
+        System.out.println();
+    }
+    
+    @Override
+    public void visit(Engineer engineer) {
+        System.out.println("工程师 " + engineer.getName() + " 培训需求:");
+        System.out.println("- 新技术学习");
+        System.out.println("- 代码重构技巧");
+        System.out.println("- 系统架构设计");
+        System.out.println();
+    }
+    
+    @Override
+    public void visit(Salesperson salesperson) {
+        System.out.println("销售员 " + salesperson.getName() + " 培训需求:");
+        System.out.println("- 销售技巧提升");
+        System.out.println("- 客户关系管理");
+        System.out.println("- 产品知识培训");
+        System.out.println();
+    }
+}
+
+// 对象结构 - 公司
+class Company {
+    private List<Employee> employees;
+    
+    public Company() {
+        employees = new ArrayList<>();
+    }
+    
+    public void addEmployee(Employee employee) {
+        employees.add(employee);
+    }
+    
+    public void removeEmployee(Employee employee) {
+        employees.remove(employee);
+    }
+    
+    public void accept(EmployeeVisitor visitor) {
+        for (Employee employee : employees) {
+            employee.accept(visitor);
+        }
+    }
+    
+    public List<Employee> getEmployees() {
+        return new ArrayList<>(employees);
+    }
+}
+
+// 客户端代码
+public class EmployeeEvaluationDemo {
+    public static void main(String[] args) {
+        // 创建公司和员工
+        Company company = new Company();
+        
+        company.addEmployee(new Manager("张经理", 15000, 10, 5));
+        company.addEmployee(new Engineer("李工程师", 12000, 50000, 30));
+        company.addEmployee(new Engineer("王工程师", 10000, 40000, 25));
+        company.addEmployee(new Salesperson("赵销售", 8000, 500000, 20));
+        company.addEmployee(new Salesperson("钱销售", 7500, 300000, 15));
+        
+        System.out.println("=== 员工绩效考核 ===");
+        company.accept(new PerformanceReviewVisitor());
+        
+        System.out.println("=== 薪资计算 ===");
+        SalaryCalculationVisitor salaryVisitor = new SalaryCalculationVisitor();
+        company.accept(salaryVisitor);
+        System.out.println("公司总薪资支出: " + salaryVisitor.getTotalSalary());
+        
+        System.out.println("=== 培训需求分析 ===");
+        company.accept(new TrainingNeedsVisitor());
+    }
+}</pre>
+            
+            <h3>2. 文档处理系统</h3>
+            <p>使用访问者模式实现不同类型的文档元素处理：</p>
+            <pre>// 抽象元素接口
+interface DocumentElement {
+    void accept(DocumentVisitor visitor);
+}
+
+// 抽象访问者接口
+interface DocumentVisitor {
+    void visit(PlainText plainText);
+    void visit(BoldText boldText);
+    void visit(ItalicText italicText);
+    void visit(Hyperlink hyperlink);
+    void visit(Image image);
+    void visit(Table table);
+}
+
+// 具体元素 - 纯文本
+class PlainText implements DocumentElement {
+    private String content;
+    
+    public PlainText(String content) {
+        this.content = content;
+    }
+    
+    @Override
+    public void accept(DocumentVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    public String getContent() {
+        return content;
+    }
+}
+
+// 具体元素 - 粗体文本
+class BoldText implements DocumentElement {
+    private String content;
+    
+    public BoldText(String content) {
+        this.content = content;
+    }
+    
+    @Override
+    public void accept(DocumentVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    public String getContent() {
+        return content;
+    }
+}
+
+// 具体元素 - 斜体文本
+class ItalicText implements DocumentElement {
+    private String content;
+    
+    public ItalicText(String content) {
+        this.content = content;
+    }
+    
+    @Override
+    public void accept(DocumentVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    public String getContent() {
+        return content;
+    }
+}
+
+// 具体元素 - 超链接
+class Hyperlink implements DocumentElement {
+    private String text;
+    private String url;
+    
+    public Hyperlink(String text, String url) {
+        this.text = text;
+        this.url = url;
+    }
+    
+    @Override
+    public void accept(DocumentVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    public String getText() {
+        return text;
+    }
+    
+    public String getUrl() {
+        return url;
+    }
+}
+
+// 具体元素 - 图片
+class Image implements DocumentElement {
+    private String src;
+    private String alt;
+    private int width;
+    private int height;
+    
+    public Image(String src, String alt, int width, int height) {
+        this.src = src;
+        this.alt = alt;
+        this.width = width;
+        this.height = height;
+    }
+    
+    @Override
+    public void accept(DocumentVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    public String getSrc() {
+        return src;
+    }
+    
+    public String getAlt() {
+        return alt;
+    }
+    
+    public int getWidth() {
+        return width;
+    }
+    
+    public int getHeight() {
+        return height;
+    }
+}
+
+// 具体元素 - 表格
+class Table implements DocumentElement {
+    private List<List<String>> data;
+    private int rows;
+    private int cols;
+    
+    public Table(List<List<String>> data) {
+        this.data = data;
+        this.rows = data.size();
+        this.cols = data.isEmpty() ? 0 : data.get(0).size();
+    }
+    
+    @Override
+    public void accept(DocumentVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    public List<List<String>> getData() {
+        return data;
+    }
+    
+    public int getRows() {
+        return rows;
+    }
+    
+    public int getCols() {
+        return cols;
+    }
+}
+
+// 具体访问者 - HTML渲染访问者
+class HTMLRenderVisitor implements DocumentVisitor {
+    private StringBuilder html;
+    
+    public HTMLRenderVisitor() {
+        this.html = new StringBuilder();
+    }
+    
+    @Override
+    public void visit(PlainText plainText) {
+        html.append(plainText.getContent());
+    }
+    
+    @Override
+    public void visit(BoldText boldText) {
+        html.append("<strong>").append(boldText.getContent()).append("</strong>");
+    }
+    
+    @Override
+    public void visit(ItalicText italicText) {
+        html.append("<em>").append(italicText.getContent()).append("</em>");
+    }
+    
+    @Override
+    public void visit(Hyperlink hyperlink) {
+        html.append("<a href=\"").append(hyperlink.getUrl()).append("\">")
+            .append(hyperlink.getText()).append("</a>");
+    }
+    
+    @Override
+    public void visit(Image image) {
+        html.append("<img src=\"").append(image.getSrc())
+            .append("\" alt=\"").append(image.getAlt())
+            .append("\" width=\"").append(image.getWidth())
+            .append("\" height=\"").append(image.getHeight())
+            .append("\">");
+    }
+    
+    @Override
+    public void visit(Table table) {
+        html.append("<table border=\"1\">");
+        for (List<String> row : table.getData()) {
+            html.append("<tr>");
+            for (String cell : row) {
+                html.append("<td>").append(cell).append("</td>");
+            }
+            html.append("</tr>");
+        }
+        html.append("</table>");
+    }
+    
+    public String getHTML() {
+        return html.toString();
+    }
+}
+
+// 具体访问者 - 纯文本提取访问者
+class PlainTextExtractVisitor implements DocumentVisitor {
+    private StringBuilder text;
+    
+    public PlainTextExtractVisitor() {
+        this.text = new StringBuilder();
+    }
+    
+    @Override
+    public void visit(PlainText plainText) {
+        text.append(plainText.getContent());
+    }
+    
+    @Override
+    public void visit(BoldText boldText) {
+        text.append(boldText.getContent());
+    }
+    
+    @Override
+    public void visit(ItalicText italicText) {
+        text.append(italicText.getContent());
+    }
+    
+    @Override
+    public void visit(Hyperlink hyperlink) {
+        text.append(hyperlink.getText()).append(" (").append(hyperlink.getUrl()).append(")");
+    }
+    
+    @Override
+    public void visit(Image image) {
+        text.append("[图片: ").append(image.getAlt()).append("]");
+    }
+    
+    @Override
+    public void visit(Table table) {
+        text.append("\n[表格开始]\n");
+        for (List<String> row : table.getData()) {
+            text.append(String.join(" | ", row)).append("\n");
+        }
+        text.append("[表格结束]\n");
+    }
+    
+    public String getPlainText() {
+        return text.toString();
+    }
+}
+
+// 具体访问者 - 统计信息访问者
+class StatisticsVisitor implements DocumentVisitor {
+    private int characterCount = 0;
+    private int wordCount = 0;
+    private int imageCount = 0;
+    private int linkCount = 0;
+    private int tableCount = 0;
+    
+    @Override
+    public void visit(PlainText plainText) {
+        updateCounts(plainText.getContent());
+    }
+    
+    @Override
+    public void visit(BoldText boldText) {
+        updateCounts(boldText.getContent());
+    }
+    
+    @Override
+    public void visit(ItalicText italicText) {
+        updateCounts(italicText.getContent());
+    }
+    
+    @Override
+    public void visit(Hyperlink hyperlink) {
+        updateCounts(hyperlink.getText());
+        linkCount++;
+    }
+    
+    @Override
+    public void visit(Image image) {
+        imageCount++;
+    }
+    
+    @Override
+    public void visit(Table table) {
+        tableCount++;
+        for (List<String> row : table.getData()) {
+            for (String cell : row) {
+                updateCounts(cell);
+            }
+        }
+    }
+    
+    private void updateCounts(String content) {
+        characterCount += content.length();
+        wordCount += content.trim().isEmpty() ? 0 : content.trim().split("\\s+").length;
+    }
+    
+    public void printStatistics() {
+        System.out.println("=== 文档统计信息 ===");
+        System.out.println("字符数: " + characterCount);
+        System.out.println("单词数: " + wordCount);
+        System.out.println("图片数: " + imageCount);
+        System.out.println("链接数: " + linkCount);
+        System.out.println("表格数: " + tableCount);
+    }
+}
+
+// 具体访问者 - 拼写检查访问者
+class SpellCheckVisitor implements DocumentVisitor {
+    private List<String> dictionary;
+    private List<String> misspelledWords;
+    
+    public SpellCheckVisitor() {
+        // 简化的字典
+        this.dictionary = Arrays.asList(
+            "设计", "模式", "访问者", "文本", "图片", "链接", "表格", "HTML", "渲染", "统计",
+            "拼写", "检查", "文档", "元素", "抽象", "具体", "实现", "接口", "方法", "类"
+        );
+        this.misspelledWords = new ArrayList<>();
+    }
+    
+    @Override
+    public void visit(PlainText plainText) {
+        checkSpelling(plainText.getContent());
+    }
+    
+    @Override
+    public void visit(BoldText boldText) {
+        checkSpelling(boldText.getContent());
+    }
+    
+    @Override
+    public void visit(ItalicText italicText) {
+        checkSpelling(italicText.getContent());
+    }
+    
+    @Override
+    public void visit(Hyperlink hyperlink) {
+        checkSpelling(hyperlink.getText());
+    }
+    
+    @Override
+    public void visit(Image image) {
+        checkSpelling(image.getAlt());
+    }
+    
+    @Override
+    public void visit(Table table) {
+        for (List<String> row : table.getData()) {
+            for (String cell : row) {
+                checkSpelling(cell);
+            }
+        }
+    }
+    
+    private void checkSpelling(String content) {
+        if (content == null || content.isEmpty()) return;
+        
+        String[] words = content.split("[\\s\\p{Punct}]+");
+        for (String word : words) {
+            if (!word.isEmpty() && !dictionary.contains(word)) {
+                if (!misspelledWords.contains(word)) {
+                    misspelledWords.add(word);
+                }
+            }
+        }
+    }
+    
+    public void printMisspelledWords() {
+        System.out.println("=== 拼写检查结果 ===");
+        if (misspelledWords.isEmpty()) {
+            System.out.println("未发现拼写错误");
+        } else {
+            System.out.println("发现以下可能的拼写错误:");
+            for (String word : misspelledWords) {
+                System.out.println("- " + word);
+            }
+        }
+    }
+}
+
+// 文档类
+class Document {
+    private List<DocumentElement> elements;
+    
+    public Document() {
+        this.elements = new ArrayList<>();
+    }
+    
+    public void addElement(DocumentElement element) {
+        elements.add(element);
+    }
+    
+    public void removeElement(DocumentElement element) {
+        elements.remove(element);
+    }
+    
+    public void accept(DocumentVisitor visitor) {
+        for (DocumentElement element : elements) {
+            element.accept(visitor);
+        }
+    }
+    
+    public List<DocumentElement> getElements() {
+        return new ArrayList<>(elements);
+    }
+}
+
+// 客户端代码
+public class DocumentProcessingDemo {
+    public static void main(String[] args) {
+        // 创建文档
+        Document document = new Document();
+        
+        // 添加文档元素
+        document.addElement(new PlainText("这是一个 "));
+        document.addElement(new BoldText("访问者模式"));
+        document.addElement(new PlainText(" 的示例文档。"));
+        document.addElement(new ItalicText("设计模式"));
+        document.addElement(new PlainText(" 是软件开发中的重要概念。"));
+        
+        document.addElement(new Hyperlink("了解更多", "https://example.com/design-patterns"));
+        
+        document.addElement(new Image("image.jpg", "示例图片", 200, 150));
+        
+        List<List<String>> tableData = new ArrayList<>();
+        tableData.add(Arrays.asList("姓名", "年龄", "职位"));
+        tableData.add(Arrays.asList("张三", "30", "工程师"));
+        tableData.add(Arrays.asList("李四", "25", "设计师"));
+        document.addElement(new Table(tableData));
+        
+        System.out.println("=== HTML渲染 ===");
+        HTMLRenderVisitor htmlVisitor = new HTMLRenderVisitor();
+        document.accept(htmlVisitor);
+        System.out.println(htmlVisitor.getHTML());
+        
+        System.out.println("\n=== 纯文本提取 ===");
+        PlainTextExtractVisitor textVisitor = new PlainTextExtractVisitor();
+        document.accept(textVisitor);
+        System.out.println(textVisitor.getPlainText());
+        
+        System.out.println("\n=== 统计信息 ===");
+        StatisticsVisitor statsVisitor = new StatisticsVisitor();
+        document.accept(statsVisitor);
+        statsVisitor.printStatistics();
+        
+        System.out.println("\n=== 拼写检查 ===");
+        SpellCheckVisitor spellVisitor = new SpellCheckVisitor();
+        document.accept(spellVisitor);
+        spellVisitor.printMisspelledWords();
+    }
+}</pre>
+            
+            <h3>3. 电商订单处理系统</h3>
+            <p>使用访问者模式实现订单的不同处理操作：</p>
+            <pre>// 抽象元素接口
+interface OrderElement {
+    void accept(OrderVisitor visitor);
+}
+
+// 抽象访问者接口
+interface OrderVisitor {
+    void visit(Order order);
+    void visit(OrderItem orderItem);
+    void visit(ShippingInfo shippingInfo);
+    void visit(PaymentInfo paymentInfo);
+    void visit(CustomerInfo customerInfo);
+}
+
+// 订单项
+class OrderItem implements OrderElement {
+    private String productId;
+    private String productName;
+    private int quantity;
+    private double unitPrice;
+    
+    public OrderItem(String productId, String productName, int quantity, double unitPrice) {
+        this.productId = productId;
+        this.productName = productName;
+        this.quantity = quantity;
+        this.unitPrice = unitPrice;
+    }
+    
+    @Override
+    public void accept(OrderVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    public String getProductId() {
+        return productId;
+    }
+    
+    public String getProductName() {
+        return productName;
+    }
+    
+    public int getQuantity() {
+        return quantity;
+    }
+    
+    public double getUnitPrice() {
+        return unitPrice;
+    }
+    
+    public double getTotalPrice() {
+        return quantity * unitPrice;
+    }
+}
+
+// 配送信息
+class ShippingInfo implements OrderElement {
+    private String address;
+    private String phone;
+    private String shippingMethod;
+    private double shippingCost;
+    
+    public ShippingInfo(String address, String phone, String shippingMethod, double shippingCost) {
+        this.address = address;
+        this.phone = phone;
+        this.shippingMethod = shippingMethod;
+        this.shippingCost = shippingCost;
+    }
+    
+    @Override
+    public void accept(OrderVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    public String getAddress() {
+        return address;
+    }
+    
+    public String getPhone() {
+        return phone;
+    }
+    
+    public String getShippingMethod() {
+        return shippingMethod;
+    }
+    
+    public double getShippingCost() {
+        return shippingCost;
+    }
+}
+
+// 支付信息
+class PaymentInfo implements OrderElement {
+    private String paymentMethod;
+    private String transactionId;
+    private double amount;
+    private String status;
+    
+    public PaymentInfo(String paymentMethod, String transactionId, double amount, String status) {
+        this.paymentMethod = paymentMethod;
+        this.transactionId = transactionId;
+        this.amount = amount;
+        this.status = status;
+    }
+    
+    @Override
+    public void accept(OrderVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+    
+    public String getTransactionId() {
+        return transactionId;
+    }
+    
+    public double getAmount() {
+        return amount;
+    }
+    
+    public String getStatus() {
+        return status;
+    }
+}
+
+// 客户信息
+class CustomerInfo implements OrderElement {
+    private String customerId;
+    private String customerName;
+    private String email;
+    private String phone;
+    private String membershipLevel;
+    
+    public CustomerInfo(String customerId, String customerName, String email, String phone, String membershipLevel) {
+        this.customerId = customerId;
+        this.customerName = customerName;
+        this.email = email;
+        this.phone = phone;
+        this.membershipLevel = membershipLevel;
+    }
+    
+    @Override
+    public void accept(OrderVisitor visitor) {
+        visitor.visit(this);
+    }
+    
+    public String getCustomerId() {
+        return customerId;
+    }
+    
+    public String getCustomerName() {
+        return customerName;
+    }
+    
+    public String getEmail() {
+        return email;
+    }
+    
+    public String getPhone() {
+        return phone;
+    }
+    
+    public String getMembershipLevel() {
+        return membershipLevel;
+    }
+}
+
+// 订单
+class Order implements OrderElement {
+    private String orderId;
+    private Date orderDate;
+    private List<OrderItem> items;
+    private ShippingInfo shippingInfo;
+    private PaymentInfo paymentInfo;
+    private CustomerInfo customerInfo;
+    private String status;
+    
+    public Order(String orderId, Date orderDate, CustomerInfo customerInfo) {
+        this.orderId = orderId;
+        this.orderDate = orderDate;
+        this.customerInfo = customerInfo;
+        this.items = new ArrayList<>();
+        this.status = "已创建";
+    }
+    
+    public void addItem(OrderItem item) {
+        items.add(item);
+    }
+    
+    public void setShippingInfo(ShippingInfo shippingInfo) {
+        this.shippingInfo = shippingInfo;
+    }
+    
+    public void setPaymentInfo(PaymentInfo paymentInfo) {
+        this.paymentInfo = paymentInfo;
+    }
+    
+    @Override
+    public void accept(OrderVisitor visitor) {
+        // 按顺序访问订单的各个组成部分
+        visitor.visit(this);
+        if (customerInfo != null) customerInfo.accept(visitor);
+        for (OrderItem item : items) {
+            item.accept(visitor);
+        }
+        if (shippingInfo != null) shippingInfo.accept(visitor);
+        if (paymentInfo != null) paymentInfo.accept(visitor);
+    }
+    
+    public String getOrderId() {
+        return orderId;
+    }
+    
+    public Date getOrderDate() {
+        return orderDate;
+    }
+    
+    public List<OrderItem> getItems() {
+        return new ArrayList<>(items);
+    }
+    
+    public ShippingInfo getShippingInfo() {
+        return shippingInfo;
+    }
+    
+    public PaymentInfo getPaymentInfo() {
+        return paymentInfo;
+    }
+    
+    public CustomerInfo getCustomerInfo() {
+        return customerInfo;
+    }
+    
+    public String getStatus() {
+        return status;
+    }
+    
+    public void setStatus(String status) {
+        this.status = status;
+    }
+    
+    public double getTotalAmount() {
+        double total = items.stream().mapToDouble(OrderItem::getTotalPrice).sum();
+        if (shippingInfo != null) {
+            total += shippingInfo.getShippingCost();
+        }
+        return total;
+    }
+}
+
+// 具体访问者 - 订单验证访问者
+class OrderValidationVisitor implements OrderVisitor {
+    private List<String> errors;
+    private boolean isValid;
+    
+    public OrderValidationVisitor() {
+        this.errors = new ArrayList<>();
+        this.isValid = true;
+    }
+    
+    @Override
+    public void visit(Order order) {
+        if (order.getItems().isEmpty()) {
+            errors.add("订单不能为空");
+            isValid = false;
+        }
+        System.out.println("验证订单: " + order.getOrderId());
+    }
+    
+    @Override
+    public void visit(OrderItem orderItem) {
+        if (orderItem.getQuantity() <= 0) {
+            errors.add("商品数量必须大于0: " + orderItem.getProductName());
+            isValid = false;
+        }
+        if (orderItem.getUnitPrice() <= 0) {
+            errors.add("商品价格必须大于0: " + orderItem.getProductName());
+            isValid = false;
+        }
+    }
+    
+    @Override
+    public void visit(ShippingInfo shippingInfo) {
+        if (shippingInfo.getAddress() == null || shippingInfo.getAddress().isEmpty()) {
+            errors.add("配送地址不能为空");
+            isValid = false;
+        }
+        if (shippingInfo.getPhone() == null || shippingInfo.getPhone().isEmpty()) {
+            errors.add("联系电话不能为空");
+            isValid = false;
+        }
+    }
+    
+    @Override
+    public void visit(PaymentInfo paymentInfo) {
+        if (paymentInfo.getAmount() <= 0) {
+            errors.add("支付金额必须大于0");
+            isValid = false;
+        }
+        if (paymentInfo.getTransactionId() == null || paymentInfo.getTransactionId().isEmpty()) {
+            errors.add("交易ID不能为空");
+            isValid = false;
+        }
+    }
+    
+    @Override
+    public void visit(CustomerInfo customerInfo) {
+        if (customerInfo.getCustomerName() == null || customerInfo.getCustomerName().isEmpty()) {
+            errors.add("客户姓名不能为空");
+            isValid = false;
+        }
+        if (customerInfo.getEmail() == null || customerInfo.getEmail().isEmpty()) {
+            errors.add("客户邮箱不能为空");
+            isValid = false;
+        }
+    }
+    
+    public boolean isValid() {
+        return isValid;
+    }
+    
+    public List<String> getErrors() {
+        return new ArrayList<>(errors);
+    }
+    
+    public void printValidationResult() {
+        System.out.println("=== 订单验证结果 ===");
+        if (isValid) {
+            System.out.println("订单验证通过");
+        } else {
+            System.out.println("订单验证失败:");
+            for (String error : errors) {
+                System.out.println("- " + error);
+            }
+        }
+    }
+}
+
+// 具体访问者 - 订单处理访问者
+class OrderProcessingVisitor implements OrderVisitor {
+    private StringBuilder processLog;
+    
+    public OrderProcessingVisitor() {
+        this.processLog = new StringBuilder();
+    }
+    
+    @Override
+    public void visit(Order order) {
+        processLog.append("开始处理订单: ").append(order.getOrderId()).append("\n");
+        processLog.append("订单状态更新为: 处理中\n");
+        order.setStatus("处理中");
+    }
+    
+    @Override
+    public void visit(OrderItem orderItem) {
+        processLog.append("处理商品: ").append(orderItem.getProductName())
+                  .append(" x ").append(orderItem.getQuantity()).append("\n");
+    }
+    
+    @Override
+    public void visit(ShippingInfo shippingInfo) {
+        processLog.append("安排配送: ").append(shippingInfo.getShippingMethod())
+                  .append(" 到 ").append(shippingInfo.getAddress()).append("\n");
+    }
+    
+    @Override
+    public void visit(PaymentInfo paymentInfo) {
+        processLog.append("处理支付: ").append(paymentInfo.getPaymentMethod())
+                  .append(" 金额: ").append(paymentInfo.getAmount()).append("\n");
+        processLog.append("支付状态: ").append(paymentInfo.getStatus()).append("\n");
+    }
+    
+    @Override
+    public void visit(CustomerInfo customerInfo) {
+        processLog.append("客户信息: ").append(customerInfo.getCustomerName())
+                  .append(" (会员等级: ").append(customerInfo.getMembershipLevel()).append(")\n");
+    }
+    
+    public void printProcessLog() {
+        System.out.println("=== 订单处理日志 ===");
+        System.out.println(processLog.toString());
+    }
+}
+
+// 具体访问者 - 发票生成访问者
+class InvoiceGenerationVisitor implements OrderVisitor {
+    private StringBuilder invoice;
+    
+    public InvoiceGenerationVisitor() {
+        this.invoice = new StringBuilder();
+    }
+    
+    @Override
+    public void visit(Order order) {
+        invoice.append("=====================================\n");
+        invoice.append("              发票\n");
+        invoice.append("=====================================\n");
+        invoice.append("订单号: ").append(order.getOrderId()).append("\n");
+        invoice.append("订单日期: ").append(order.getOrderDate()).append("\n");
+        invoice.append("-------------------------------------\n");
+    }
+    
+    @Override
+    public void visit(OrderItem orderItem) {
+        invoice.append(String.format("%-20s %3d x %8.2f = %8.2f\n",
+                orderItem.getProductName(),
+                orderItem.getQuantity(),
+                orderItem.getUnitPrice(),
+                orderItem.getTotalPrice()));
+    }
+    
+    @Override
+    public void visit(ShippingInfo shippingInfo) {
+        invoice.append("-------------------------------------\n");
+        invoice.append(String.format("%-20s %15.2f\n", "配送费", shippingInfo.getShippingCost()));
+    }
+    
+    @Override
+    public void visit(PaymentInfo paymentInfo) {
+        // 发票中不包含支付信息
+    }
+    
+    @Override
+    public void visit(CustomerInfo customerInfo) {
+        invoice.append("客户: ").append(customerInfo.getCustomerName()).append("\n");
+        invoice.append("地址: ").append(customerInfo.getEmail()).append("\n");
+        invoice.append("电话: ").append(customerInfo.getPhone()).append("\n");
+        invoice.append("会员等级: ").append(customerInfo.getMembershipLevel()).append("\n");
+    }
+    
+    public void printInvoice(Order order) {
+        // 添加总计行
+        invoice.append("-------------------------------------\n");
+        invoice.append(String.format("%-20s %15.2f\n", "总计", order.getTotalAmount()));
+        invoice.append("=====================================\n");
+        
+        System.out.println(invoice.toString());
+    }
+}
+
+// 具体访问者 - 数据导出访问者
+class DataExportVisitor implements OrderVisitor {
+    private Map<String, Object> exportData;
+    private List<Map<String, Object>> itemsData;
+    
+    public DataExportVisitor() {
+        this.exportData = new HashMap<>();
+        this.itemsData = new ArrayList<>();
+    }
+    
+    @Override
+    public void visit(Order order) {
+        exportData.put("orderId", order.getOrderId());
+        exportData.put("orderDate", order.getOrderDate());
+        exportData.put("status", order.getStatus());
+        exportData.put("totalAmount", order.getTotalAmount());
+    }
+    
+    @Override
+    public void visit(OrderItem orderItem) {
+        Map<String, Object> itemData = new HashMap<>();
+        itemData.put("productId", orderItem.getProductId());
+        itemData.put("productName", orderItem.getProductName());
+        itemData.put("quantity", orderItem.getQuantity());
+        itemData.put("unitPrice", orderItem.getUnitPrice());
+        itemData.put("totalPrice", orderItem.getTotalPrice());
+        itemsData.add(itemData);
+    }
+    
+    @Override
+    public void visit(ShippingInfo shippingInfo) {
+        Map<String, Object> shippingData = new HashMap<>();
+        shippingData.put("address", shippingInfo.getAddress());
+        shippingData.put("phone", shippingInfo.getPhone());
+        shippingData.put("shippingMethod", shippingInfo.getShippingMethod());
+        shippingData.put("shippingCost", shippingInfo.getShippingCost());
+        exportData.put("shippingInfo", shippingData);
+    }
+    
+    @Override
+    public void visit(PaymentInfo paymentInfo) {
+        Map<String, Object> paymentData = new HashMap<>();
+        paymentData.put("paymentMethod", paymentInfo.getPaymentMethod());
+        paymentData.put("transactionId", paymentInfo.getTransactionId());
+        paymentData.put("amount", paymentInfo.getAmount());
+        paymentData.put("status", paymentInfo.getStatus());
+        exportData.put("paymentInfo", paymentData);
+    }
+    
+    @Override
+    public void visit(CustomerInfo customerInfo) {
+        Map<String, Object> customerData = new HashMap<>();
+        customerData.put("customerId", customerInfo.getCustomerId());
+        customerData.put("customerName", customerInfo.getCustomerName());
+        customerData.put("email", customerInfo.getEmail());
+        customerData.put("phone", customerInfo.getPhone());
+        customerData.put("membershipLevel", customerInfo.getMembershipLevel());
+        exportData.put("customerInfo", customerData);
+    }
+    
+    public void exportToJSON() {
+        exportData.put("items", itemsData);
+        
+        System.out.println("=== JSON格式导出 ===");
+        System.out.println("{");
+        for (Map.Entry<String, Object> entry : exportData.entrySet()) {
+            System.out.println("  \"" + entry.getKey() + "\": " + formatValue(entry.getValue()) + ",");
+        }
+        System.out.println("}");
+    }
+    
+    private String formatValue(Object value) {
+        if (value instanceof String) {
+            return "\"" + value + "\"";
+        } else if (value instanceof Map) {
+            return "{...}"; // 简化显示
+        } else if (value instanceof List) {
+            return "[...]"; // 简化显示
+        } else {
+            return String.valueOf(value);
+        }
+    }
+}
+
+// 客户端代码
+public class OrderProcessingDemo {
+    public static void main(String[] args) {
+        // 创建订单
+        CustomerInfo customer = new CustomerInfo("C001", "张三", "zhangsan@example.com", "13800138000", "金牌会员");
+        Order order = new Order("ORD20231001", new Date(), customer);
+        
+        // 添加商品
+        order.addItem(new OrderItem("P001", "智能手机", 1, 5999.00));
+        order.addItem(new OrderItem("P002", "无线耳机", 2, 299.00));
+        order.addItem(new OrderItem("P003", "手机壳", 1, 39.00));
+        
+        // 设置配送信息
+        order.setShippingInfo(new ShippingInfo("北京市朝阳区xxx街道", "13800138000", "快递", 15.00));
+        
+        // 设置支付信息
+        order.setPaymentInfo(new PaymentInfo("支付宝", "TXN20231001001", 6652.00, "已支付"));
+        
+        System.out.println("=== 电商订单处理系统演示 ===");
+        
+        // 订单验证
+        System.out.println("\n1. 订单验证:");
+        OrderValidationVisitor validationVisitor = new OrderValidationVisitor();
+        order.accept(validationVisitor);
+        validationVisitor.printValidationResult();
+        
+        // 订单处理
+        System.out.println("\n2. 订单处理:");
+        OrderProcessingVisitor processingVisitor = new OrderProcessingVisitor();
+        order.accept(processingVisitor);
+        processingVisitor.printProcessLog();
+        
+        // 生成发票
+        System.out.println("\n3. 生成发票:");
+        InvoiceGenerationVisitor invoiceVisitor = new InvoiceGenerationVisitor();
+        order.accept(invoiceVisitor);
+        invoiceVisitor.printInvoice(order);
+        
+        // 数据导出
+        System.out.println("\n4. 数据导出:");
+        DataExportVisitor exportVisitor = new DataExportVisitor();
+        order.accept(exportVisitor);
+        exportVisitor.exportToJSON();
+    }
+}</pre>
+        </div>
+        
+        <h2>优缺点</h2>
+        <div class="pros-cons">
+            <div class="pros">
+                <h3>优点</h3>
+                <ul>
+                    <li><strong>符合单一职责原则</strong>：通过将操作分离到访问者中，使得类的职责更加单一</li>
+                    <li><strong>优秀的扩展性</strong>：可以在不修改对象结构的前提下定义新的操作</li>
+                    <li><strong>灵活性高</strong>：可以在运行时选择不同的访问者来执行不同的操作</li>
+                    <li><strong>能够对功能进行统一</strong>：可以做报表、UI、拦截器与过滤器等</li>
+                    <li><strong>增加新的操作很容易</strong>：只需要增加一个新的访问者类</li>
+                </ul>
+            </div>
+            
+            <div class="cons">
+                <h3>缺点</h3>
+                <ul>
+                    <li><strong>具体元素对访问者公布了细节</strong>：访问者关注了元素的内部细节，破坏了封装性</li>
+                    <li><strong>违反了依赖倒置原则</strong>：访问者依赖具体元素类，而不是抽象</li>
+                    <li><strong>违反了迪米特法则</strong>：访问者直接访问了具体元素，增加了耦合</li>
+                    <li><strong>增加新的元素类很困难</strong>：每增加一个新的元素类，都要在每一个访问者类中增加相应的操作</li>
+                    <li><strong>使代码更加复杂</strong>：引入了额外的复杂性</li>
+                </ul>
+            </div>
+        </div>
+        
+        <h2>访问者模式与其他模式的区别</h2>
+        <ul>
+            <li><strong>与组合模式</strong>：访问者模式常与组合模式一起使用，通过访问者可以遍历组合对象的结构</li>
+            <li><strong>与迭代器模式</strong>：访问者模式可以通过迭代器模式来遍历对象结构</li>
+            <li><strong>与策略模式</strong>：策略模式改变的是算法，而访问者模式改变的是操作</li>
+        </ul>
+        
+        <h2>适用场景</h2>
+        <ol>
+            <li>对象结构中对象对应的类很少改变，但经常需要在此对象结构上定义新的操作</li>
+            <li>需要对一个对象结构中的对象进行很多不同的并且不相关的操作，而需要避免让这些操作"污染"这些对象的类</li>
+            <li>对象结构定义一个接口，可以被访问者访问</li>
+            <li>系统中存在一个较为稳定的对象结构，而且经常需要定义新的操作</li>
+        </ol>
+        
+        <h2>总结</h2>
+        <p>访问者模式是一种相对复杂但非常强大的行为型设计模式，它表示一个作用于某对象结构中的各元素的操作。它使你可以在不改变各元素类的前提下定义作用于这些元素的新操作。访问者模式在实际项目中应用广泛，特别是在需要对复杂对象结构进行多种不同操作的场景中。使用访问者模式可以将数据结构与数据操作分离，提高系统的扩展性和维护性。然而，访问者模式也有其缺点，如增加了系统复杂性，违反了某些设计原则等。在实际应用中，访问者模式常与组合模式结合使用来遍历复杂对象结构，与迭代器模式结合使用来访问对象结构中的元素。</p>
+    </div>
+</body>
+</html>
