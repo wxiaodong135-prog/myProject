@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>23种设计模式图形化速查表</title>
+    <style>
+        body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f5f7fa;color:#333}
+        h1{text-align:center;background:#004e92;color:#fff;margin:0 0 20px;padding:20px}
+        .tabs{display:flex;justify-content:center;margin-bottom:20px}
+        .tab{cursor:pointer;padding:10px 20px;margin:0 5px;background:#dbe6f6;border-radius:6px}
+        .tab.active{background:#004e92;color:#fff}
+        .container{display:none;width:90%;max-width:1200px;margin:auto}
+        .container.active{display:block}
+        .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+        .card{background:#fff;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.1);padding:15px;display:flex;flex-direction:column}
+        .card h3{margin-top:0;color:#004e92}
+        .uml{flex:1;text-align:center;margin:10px 0}
+        .uml svg{max-width:100%;height:auto;border:1px solid #e0e0e0;border-radius:4px}
+        .scenario{margin-top:10px;font-size:.9em;color:#555}
+        pre{background:#f4f4f4;border-left:4px solid #004e92;padding:10px;font-size:.85em;overflow:auto}
+    </style>
+</head>
+<body>
+<h1>23种设计模式图形化速查表</h1>
+<div class="tabs">
+    <div class="tab active" onclick="switchTab('creational')">创建型（5种）</div>
+    <div class="tab" onclick="switchTab('structural')">结构型（7种）</div>
+    <div class="tab" onclick="switchTab('behavioral')">行为型（11种）</div>
+</div>
+
+<!-- 创建型 -->
+<div id="creational" class="container active">
+    <div class="grid">
+        <!-- 1 简单工厂 -->
+        <div class="card">
+            <h3>1. 简单工厂（Simple Factory）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 260 160">
+                    <rect x="10" y="10" width="240" height="140" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+                    <text x="130" y="30" text-anchor="middle" font-weight="bold">简单工厂</text>
+                    <rect x="30" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="70" y="70" text-anchor="middle">Creator</text>
+                    <rect x="150" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="190" y="70" text-anchor="middle">Product</text>
+                    <path d="M110 65 h30" stroke="#333" marker-end="url(#arrow)"/>
+                    <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：由一个工厂类根据参数决定创建哪一种产品类的实例。</p>
+            <div class="scenario">场景：需根据配置或输入生成不同对象，且创建逻辑较集中。</div>
+            <pre>// 简单示例
+public class SimpleFactory {
+    public static Product create(String type){
+        if("A".equals(type)) return new ProductA();
+        if("B".equals(type)) return new ProductB();
+        throw new IllegalArgumentException();
+    }
+}</pre>
+        </div>
+
+        <!-- 2 工厂方法 -->
+        <div class="card">
+            <h3>2. 工厂方法（Factory Method）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 180">
+                    <rect x="10" y="10" width="280" height="160" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">工厂方法</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Creator</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Product</text>
+                    <rect x="40" y="120" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="140" text-anchor="middle">ConcreteCreator</text>
+                    <rect x="180" y="120" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="140" text-anchor="middle">ConcreteProduct</text>
+                    <path d="M80 80 V110" stroke="#333" marker-end="url(#arrow2)"/>
+                    <path d="M220 80 V110" stroke="#333" marker-end="url(#arrow2)"/>
+                    <defs><marker id="arrow2" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：定义创建对象的接口，让子类决定实例化哪一个类。</p>
+            <div class="scenario">场景：当类无法预见需创建的对象类时，交由子类实现。</div>
+            <pre>interface Creator {
+    Product factoryMethod();
+}
+class ConcreteCreator implements Creator {
+    public Product factoryMethod(){ return new ConcreteProduct(); }
+}</pre>
+        </div>
+
+        <!-- 3 抽象工厂 -->
+        <div class="card">
+            <h3>3. 抽象工厂（Abstract Factory）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 320 180">
+                    <rect x="10" y="10" width="300" height="160" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+                    <text x="160" y="30" text-anchor="middle" font-weight="bold">抽象工厂</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">AbstractFactory</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">AbstractProduct</text>
+                    <rect x="40" y="120" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="140" text-anchor="middle">ConcreteFactory</text>
+                    <rect x="180" y="120" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="140" text-anchor="middle">ConcreteProduct</text>
+                    <path d="M80 80 V110" stroke="#333" marker-end="url(#arrow3)"/>
+                    <path d="M220 80 V110" stroke="#333" marker-end="url(#arrow3)"/>
+                    <defs><marker id="arrow3" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：提供创建一系列相关或相互依赖对象的接口，无需指定具体类。</p>
+            <div class="scenario">场景：系统需有多套产品族，且一次性使用同一族产品时。</div>
+            <pre>interface GUIFactory { Button createButton(); CheckBox createCheckBox(); }
+class WinFactory implements GUIFactory {
+    public Button createButton(){ return new WinButton(); }
+    public CheckBox createCheckBox(){ return new WinCheckBox(); }
+}</pre>
+        </div>
+
+        <!-- 4 单例 -->
+        <div class="card">
+            <h3>4. 单例（Singleton）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 200 140">
+                    <rect x="10" y="10" width="180" height="120" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+                    <text x="100" y="30" text-anchor="middle" font-weight="bold">单例</text>
+                    <rect x="60" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="100" y="70" text-anchor="middle">Singleton</text>
+                    <text x="100" y="110" text-anchor="middle" font-size="12">-instance:Singleton</text>
+                </svg>
+            </div>
+            <p>定义：确保一个类仅有一个实例，并提供全局访问点。</p>
+            <div class="scenario">场景：配置类、连接池、日志器等全局唯一资源。</div>
+            <pre>public enum Singleton {
+    INSTANCE;
+    public void doSomething(){}
+}</pre>
+        </div>
+
+        <!-- 5 原型 -->
+        <div class="card">
+            <h3>5. 原型（Prototype）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 240 140">
+                    <rect x="10" y="10" width="220" height="120" fill="#e3f2fd" stroke="#1976d2" stroke-width="2"/>
+                    <text x="120" y="30" text-anchor="middle" font-weight="bold">原型</text>
+                    <rect x="70" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="110" y="70" text-anchor="middle">Prototype</text>
+                    <text x="110" y="110" text-anchor="middle" font-size="12">+clone():Prototype</text>
+                </svg>
+            </div>
+            <p>定义：用原型实例指定创建对象的种类，并通过复制创建新对象。</p>
+            <div class="scenario">场景：对象创建成本高，且状态差异较小时。</div>
+            <pre>class Circle implements Cloneable {
+    public Circle clone(){ return (Circle) super.clone(); }
+}</pre>
+        </div>
+    </div>
+</div>
+
+<!-- 结构型 -->
+<div id="structural" class="container">
+    <div class="grid">
+        <!-- 6 适配器 -->
+        <div class="card">
+            <h3>6. 适配器（Adapter）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">适配器</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Client</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Target</text>
+                    <rect x="180" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="130" text-anchor="middle">Adaptee</text>
+                    <path d="M80 80 h90" stroke="#333" marker-end="url(#arrow4)"/>
+                    <path d="M220 80 V100" stroke="#333" marker-end="url(#arrow4)"/>
+                    <defs><marker id="arrow4" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：将一个类的接口转换成客户希望的另一接口。</p>
+            <div class="scenario">场景：复用旧类但接口不一致时。</div>
+            <pre>class Adapter implements Target {
+    private Adaptee adaptee = new Adaptee();
+    public void request(){ adaptee.specificRequest(); }
+}</pre>
+        </div>
+
+        <!-- 7 桥接 -->
+        <div class="card">
+            <h3>7. 桥接（Bridge）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">桥接</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Abstraction</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Implementor</text>
+                    <rect x="40" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="130" text-anchor="middle">RefinedAbstraction</text>
+                    <rect x="180" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="130" text-anchor="middle">ConcreteImplementor</text>
+                    <path d="M80 80 V100" stroke="#333" marker-end="url(#arrow5)"/>
+                    <path d="M220 80 V100" stroke="#333" marker-end="url(#arrow5)"/>
+                    <defs><marker id="arrow5" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：将抽象与其实现分离，使二者可独立变化。</p>
+            <div class="scenario">场景：多维度变化，避免类爆炸。</div>
+            <pre>abstract class Shape {
+    protected DrawAPI api;
+    public Shape(DrawAPI api){ this.api = api; }
+    public abstract void draw();
+}</pre>
+        </div>
+
+        <!-- 8 组合 -->
+        <div class="card">
+            <h3>8. 组合（Composite）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 260 160">
+                    <rect x="10" y="10" width="240" height="140" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+                    <text x="130" y="30" text-anchor="middle" font-weight="bold">组合</text>
+                    <rect x="80" y="50" width="100" height="30" fill="#fff" stroke="#333"/>
+                    <text x="130" y="70" text-anchor="middle">Component</text>
+                    <rect x="50" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="90" y="130" text-anchor="middle">Leaf</text>
+                    <rect x="130" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="170" y="130" text-anchor="middle">Composite</text>
+                    <path d="M90 80 V100" stroke="#333" marker-end="url(#arrow6)"/>
+                    <path d="M170 80 V100" stroke="#333" marker-end="url(#arrow6)"/>
+                    <defs><marker id="arrow6" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：将对象组合成树形结构以表示“部分-整体”层次。</p>
+            <div class="scenario">场景：目录树、GUI容器、组织架构。</div>
+            <pre>interface Component {
+    void operation();
+}
+class Composite implements Component {
+    private List&lt;Component&gt; children = new ArrayList&lt;&gt;();
+    public void add(Component c){ children.add(c); }
+    public void operation(){ children.forEach(Component::operation); }
+}</pre>
+        </div>
+
+        <!-- 9 装饰 -->
+        <div class="card">
+            <h3>9. 装饰（Decorator）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">装饰</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Component</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Decorator</text>
+                    <rect x="180" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="130" text-anchor="middle">ConcreteDecorator</text>
+                    <path d="M80 80 h90" stroke="#333" marker-end="url(#arrow7)"/>
+                    <path d="M220 80 V100" stroke="#333" marker-end="url(#arrow7)"/>
+                    <defs><marker id="arrow7" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：动态地给对象添加额外职责。</p>
+            <div class="scenario">场景：需透明且动态扩展功能，避免子类爆炸。</div>
+            <pre>interface Coffee { double cost(); }
+class MilkDecorator implements Coffee {
+    private Coffee coffee;
+    public MilkDecorator(Coffee c){ this.coffee = c; }
+    public double cost(){ return coffee.cost() + 0.5; }
+}</pre>
+        </div>
+
+        <!-- 10 外观 -->
+        <div class="card">
+            <h3>10. 外观（Facade）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 260 160">
+                    <rect x="10" y="10" width="240" height="140" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+                    <text x="130" y="30" text-anchor="middle" font-weight="bold">外观</text>
+                    <rect x="80" y="50" width="100" height="30" fill="#fff" stroke="#333"/>
+                    <text x="130" y="70" text-anchor="middle">Facade</text>
+                    <rect x="50" y="110" width="60" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="130" text-anchor="middle">SubA</text>
+                    <rect x="130" y="110" width="60" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="160" y="130" text-anchor="middle">SubB</text>
+                    <path d="M100 80 L80 100" stroke="#333" marker-end="url(#arrow8)"/>
+                    <path d="M160 80 L160 100" stroke="#333" marker-end="url(#arrow8)"/>
+                    <defs><marker id="arrow8" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：为子系统中的一组接口提供统一高层接口。</p>
+            <div class="scenario">场景：简化复杂子系统调用，降低耦合。</div>
+            <pre>class HomeTheaterFacade {
+    private DVD dvd = new DVD();
+    private Projector proj = new Projector();
+    public void watchMovie(){
+        dvd.on(); proj.on();
+    }
+}</pre>
+        </div>
+
+        <!-- 11 享元 -->
+        <div class="card">
+            <h3>11. 享元（Flyweight）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 260 160">
+                    <rect x="10" y="10" width="240" height="140" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+                    <text x="130" y="30" text-anchor="middle" font-weight="bold">享元</text>
+                    <rect x="80" y="50" width="100" height="30" fill="#fff" stroke="#333"/>
+                    <text x="130" y="70" text-anchor="middle">Flyweight</text>
+                    <rect x="50" y="110" width="60" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="130" text-anchor="middle">Concrete</text>
+                    <rect x="130" y="110" width="60" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="160" y="130" text-anchor="middle">Factory</text>
+                    <path d="M100 80 L80 100" stroke="#333" marker-end="url(#arrow9)"/>
+                    <path d="M160 80 L160 100" stroke="#333" marker-end="url(#arrow9)"/>
+                    <defs><marker id="arrow9" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：运用共享技术有效地支持大量细粒度对象。</p>
+            <div class="scenario">场景：大量相似对象导致内存开销大，如字符池。</div>
+            <pre>class FlyweightFactory {
+    private Map&lt;String,Flyweight&gt; pool = new HashMap&lt;&gt;();
+    public Flyweight get(String key){
+        return pool.computeIfAbsent(key, k-&gt; new ConcreteFlyweight(k));
+    }
+}</pre>
+        </div>
+
+        <!-- 12 代理 -->
+        <div class="card">
+            <h3>12. 代理（Proxy）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 260 160">
+                    <rect x="10" y="10" width="240" height="140" fill="#fff3e0" stroke="#f57c00" stroke-width="2"/>
+                    <text x="130" y="30" text-anchor="middle" font-weight="bold">代理</text>
+                    <rect x="80" y="50" width="100" height="30" fill="#fff" stroke="#333"/>
+                    <text x="130" y="70" text-anchor="middle">Subject</text>
+                    <rect x="50" y="110" width="60" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="130" text-anchor="middle">Proxy</text>
+                    <rect x="130" y="110" width="60" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="160" y="130" text-anchor="middle">RealSubject</text>
+                    <path d="M100 80 L80 100" stroke="#333" marker-end="url(#arrow10)"/>
+                    <path d="M160 80 L160 100" stroke="#333" marker-end="url(#arrow10)"/>
+                    <defs><marker id="arrow10" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：为其他对象提供代理以控制对其的访问。</p>
+            <div class="scenario">场景：远程代理、安全代理、延迟加载。</div>
+            <pre>interface Image { void display(); }
+class ProxyImage implements Image {
+    private RealImage real;
+    public void display(){
+        if(real==null) real = new RealImage();
+        real.display();
+    }
+}</pre>
+        </div>
+    </div>
+</div>
+
+<!-- 行为型 -->
+<div id="behavioral" class="container">
+    <div class="grid">
+        <!-- 13 责任链 -->
+        <div class="card">
+            <h3>13. 责任链（Chain of Responsibility）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">责任链</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Handler</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="70" text-anchor="middle">ConcreteHandler</text>
+                    <path d="M80 80 h90" stroke="#333" marker-end="url(#arrow11)"/>
+                    <defs><marker id="arrow11" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：使多个对象都有机会处理请求，避免请求发送者与接收者耦合。</p>
+            <div class="scenario">场景：审批流、事件冒泡、过滤器链。</div>
+            <pre>abstract class Handler {
+    protected Handler next;
+    public void setNext(Handler h){ next = h; }
+    public abstract void handle(Request r);
+}</pre>
+        </div>
+
+        <!-- 14 命令 -->
+        <div class="card">
+            <h3>14. 命令（Command）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">命令</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Command</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Receiver</text>
+                    <rect x="180" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="130" text-anchor="middle">ConcreteCommand</text>
+                    <path d="M80 80 h90" stroke="#333" marker-end="url(#arrow12)"/>
+                    <path d="M220 80 V100" stroke="#333" marker-end="url(#arrow12)"/>
+                    <defs><marker id="arrow12" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：将请求封装为对象，以便参数化、排队、记录日志及支持撤销。</p>
+            <div class="scenario">场景：遥控器、菜单项、宏命令。</div>
+            <pre>interface Command { void execute(); }
+class LightOnCommand implements Command {
+    private Light light;
+    public void execute(){ light.on(); }
+}</pre>
+        </div>
+
+        <!-- 15 解释器 -->
+        <div class="card">
+            <h3>15. 解释器（Interpreter）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 260 160">
+                    <rect x="10" y="10" width="240" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="130" y="30" text-anchor="middle" font-weight="bold">解释器</text>
+                    <rect x="80" y="50" width="100" height="30" fill="#fff" stroke="#333"/>
+                    <text x="130" y="70" text-anchor="middle">Expression</text>
+                    <rect x="50" y="110" width="60" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="130" text-anchor="middle">Terminal</text>
+                    <rect x="130" y="110" width="60" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="160" y="130" text-anchor="middle">NonTerminal</text>
+                    <path d="M100 80 L80 100" stroke="#333" marker-end="url(#arrow13)"/>
+                    <path d="M160 80 L160 100" stroke="#333" marker-end="url(#arrow13)"/>
+                    <defs><marker id="arrow13" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：为语言创建解释器，通常用于简单语法。</p>
+            <div class="scenario">场景：表达式计算、SQL解析、配置文件。</div>
+            <pre>interface Expression { int interpret(); }
+class Number implements Expression {
+    private int val;
+    public int interpret(){ return val; }
+}</pre>
+        </div>
+
+        <!-- 16 迭代器 -->
+        <div class="card">
+            <h3>16. 迭代器（Iterator）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">迭代器</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Iterator</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Aggregate</text>
+                    <rect x="40" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="130" text-anchor="middle">ConcreteIterator</text>
+                    <rect x="180" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="130" text-anchor="middle">ConcreteAggregate</text>
+                    <path d="M80 80 V100" stroke="#333" marker-end="url(#arrow14)"/>
+                    <path d="M220 80 V100" stroke="#333" marker-end="url(#arrow14)"/>
+                    <defs><marker id="arrow14" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：提供顺序访问聚合对象元素的方法，不暴露内部表示。</p>
+            <div class="scenario">场景：集合遍历、分页、数据流。</div>
+            <pre>interface Iterator&lt;T&gt; { boolean hasNext(); T next(); }
+class ArrayIterator&lt;T&gt; implements Iterator&lt;T&gt; {
+    private T[] arr; private int idx;
+    public boolean hasNext(){ return idx &lt; arr.length; }
+    public T next(){ return arr[idx++]; }
+}</pre>
+        </div>
+
+        <!-- 17 中介者 -->
+        <div class="card">
+            <h3>17. 中介者（Mediator）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">中介者</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Mediator</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Colleague</text>
+                    <rect x="40" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="130" text-anchor="middle">ConcreteMediator</text>
+                    <rect x="180" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="130" text-anchor="middle">ConcreteColleague</text>
+                    <path d="M80 80 V100" stroke="#333" marker-end="url(#arrow15)"/>
+                    <path d="M220 80 V100" stroke="#333" marker-end="url(#arrow15)"/>
+                    <defs><marker id="arrow15" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：用中介对象封装一系列对象交互，使各对象不需显式引用。</p>
+            <div class="scenario">场景：聊天室、MVC控制器、调度中心。</div>
+            <pre>interface Mediator { void send(String msg, Colleague c); }
+class ChatRoom implements Mediator {
+    public void send(String msg, Colleague c){ /* broadcast */ }
+}</pre>
+        </div>
+
+        <!-- 18 备忘录 -->
+        <div class="card">
+            <h3>18. 备忘录（Memento）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">备忘录</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Originator</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Memento</text>
+                    <rect x="110" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="150" y="130" text-anchor="middle">Caretaker</text>
+                    <path d="M80 80 h90" stroke="#333" marker-end="url(#arrow16)"/>
+                    <path d="M150 80 V100" stroke="#333" marker-end="url(#arrow16)"/>
+                    <defs><marker id="arrow16" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：捕获对象内部状态并在对象之外保存，以便恢复。</p>
+            <div class="scenario">场景：存档、撤销/重做、事务回滚。</div>
+            <pre>class Memento {
+    private final String state;
+    public Memento(String s){ state = s; }
+    public String getState(){ return state; }
+}</pre>
+        </div>
+
+        <!-- 19 观察者 -->
+        <div class="card">
+            <h3>19. 观察者（Observer）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">观察者</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Subject</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Observer</text>
+                    <rect x="40" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="130" text-anchor="middle">ConcreteSubject</text>
+                    <rect x="180" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="130" text-anchor="middle">ConcreteObserver</text>
+                    <path d="M80 80 V100" stroke="#333" marker-end="url(#arrow17)"/>
+                    <path d="M220 80 V100" stroke="#333" marker-end="url(#arrow17)"/>
+                    <defs><marker id="arrow17" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：定义对象间一对多依赖，状态改变时自动通知并更新。</p>
+            <div class="scenario">场景：事件系统、模型-视图、发布-订阅。</div>
+            <pre>interface Observer { void update(String msg); }
+class ConcreteSubject implements Subject {
+    private List&lt;Observer&gt; list = new ArrayList&lt;&gt;();
+    public void attach(Observer o){ list.add(o); }
+    public void notifyObservers(){ list.forEach(o-&gt;o.update("new state")); }
+}</pre>
+        </div>
+
+        <!-- 20 状态 -->
+        <div class="card">
+            <h3>20. 状态（State）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">状态</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Context</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">State</text>
+                    <rect x="180" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="130" text-anchor="middle">ConcreteState</text>
+                    <path d="M80 80 h90" stroke="#333" marker-end="url(#arrow18)"/>
+                    <path d="M220 80 V100" stroke="#333" marker-end="url(#arrow18)"/>
+                    <defs><marker id="arrow18" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：允许对象在内部状态改变时改变其行为，对象看起来似修改了类。</p>
+            <div class="scenario">场景：订单状态、游戏角色、网络连接。</div>
+            <pre>interface State { void handle(Context c); }
+class Context {
+    private State state;
+    public void setState(State s){ state = s; }
+    public void request(){ state.handle(this); }
+}</pre>
+        </div>
+
+        <!-- 21 策略 -->
+        <div class="card">
+            <h3>21. 策略（Strategy）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">策略</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Context</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Strategy</text>
+                    <rect x="180" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="130" text-anchor="middle">ConcreteStrategy</text>
+                    <path d="M80 80 h90" stroke="#333" marker-end="url(#arrow19)"/>
+                    <path d="M220 80 V100" stroke="#333" marker-end="url(#arrow19)"/>
+                    <defs><marker id="arrow19" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：定义算法族，分别封装，使可互换，算法变化不影响客户。</p>
+            <div class="scenario">场景：支付算法、排序策略、促销规则。</div>
+            <pre>interface PayStrategy { void pay(int amt); }
+class AliPay implements PayStrategy {
+    public void pay(int amt){ System.out.println("AliPay:" + amt); }
+}</pre>
+        </div>
+
+        <!-- 22 模板方法 -->
+        <div class="card">
+            <h3>22. 模板方法（Template Method）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 260 160">
+                    <rect x="10" y="10" width="240" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="130" y="30" text-anchor="middle" font-weight="bold">模板方法</text>
+                    <rect x="80" y="50" width="100" height="30" fill="#fff" stroke="#333"/>
+                    <text x="130" y="70" text-anchor="middle">AbstractClass</text>
+                    <rect x="80" y="110" width="100" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="130" y="130" text-anchor="middle">ConcreteClass</text>
+                    <path d="M130 80 V100" stroke="#333" marker-end="url(#arrow20)"/>
+                    <defs><marker id="arrow20" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：在父类定义算法骨架，子类可重写特定步骤。</p>
+            <div class="scenario">场景：复用算法结构，步骤差异由子类实现。</div>
+            <pre>abstract class DataMiner {
+    public final void mine(){
+        openFile(); extract(); parse(); closeFile();
+    }
+    protected abstract void parse();
+}</pre>
+        </div>
+
+        <!-- 23 访问者 -->
+        <div class="card">
+            <h3>23. 访问者（Visitor）</h3>
+            <div class="uml">
+                <svg viewBox="0 0 300 160">
+                    <rect x="10" y="10" width="280" height="140" fill="#e8f5e9" stroke="#388e3c" stroke-width="2"/>
+                    <text x="150" y="30" text-anchor="middle" font-weight="bold">访问者</text>
+                    <rect x="40" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="80" y="70" text-anchor="middle">Element</text>
+                    <rect x="180" y="50" width="80" height="30" fill="#fff" stroke="#333"/>
+                    <text x="220" y="70" text-anchor="middle">Visitor</text>
+                    <rect x="40" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="80" y="130" text-anchor="middle">ConcreteElement</text>
+                    <rect x="180" y="110" width="80" height="30" fill="#fff" stroke="#333" stroke-dasharray="4"/>
+                    <text x="220" y="130" text-anchor="middle">ConcreteVisitor</text>
+                    <path d="M80 80 V100" stroke="#333" marker-end="url(#arrow21)"/>
+                    <path d="M220 80 V100" stroke="#333" marker-end="url(#arrow21)"/>
+                    <defs><marker id="arrow21" markerWidth="10" markerHeight="10" refX="10" refY="3" orient="auto" markerUnits="strokeWidth">
+                        <path d="M0 0 L10 3 L0 6 z" fill="#333"/>
+                    </marker></defs>
+                </svg>
+            </div>
+            <p>定义：表示作用于某对象结构中各元素的操作，可在不改变类前提下定义新操作。</p>
+            <div class="scenario">场景：编译器、报表导出、对象结构稳定但操作易变。</div>
+            <pre>interface Visitor { void visit(ConcreteElement e); }
+class ConcreteVisitor implements Visitor {
+    public void visit(ConcreteElement e){ /* new algo */ }
+}</pre>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(type){
+        document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+        document.querySelectorAll('.container').forEach(c=>c.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById(type).classList.add('active');
+    }
+</script>
+</body>
+</html>
